@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793675702447,
+      "tag": "0000_ledger_month_flags_and_net_worth",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793864392328,
+      "tag": "0001_add_amount_override_to_net_worth_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796477819627,
+      "tag": "0002_user_page_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796530852731,
+      "tag": "0003_month_scoped_ledger_removal",
+      "breakpoints": true
+    }
+  ]
+}

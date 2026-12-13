@@ -1,0 +1,132 @@
+import { useNavigate } from 'react-router-dom';
+import { useAllSavings, SAVINGS_TYPES, collectSavingsTypes } from '@/hooks/useSavings';
+import { useCurrency } from '@/contexts/CurrencyContext';
+import { useMonthYear } from '@/contexts/MonthYearContext';
+import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
+import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { Badge } from '@/components/ui/badge';
+import CurrentValueDropdown from '@/components/CurrentValueDropdown';
+import { useMemo } from 'react';
+import { Briefcase, ChevronRight, TrendingUp, Calculator, Flame, Scale } from 'lucide-react';
+import EmergencyFundCard from '@/components/EmergencyFundCard';
+import ThisMonthSavedCard from '@/components/ThisMonthSavedCard';
+
+export default function SavingsPage() {
+  const nav = useNavigate();
+  const { month, year, label } = useMonthYear();
+  const { data: allSavings } = useAllSavings();
+  const { formatAmount } = useCurrency();
+  const { features } = useBetaFeatures();
+  const { project, isAnyOn } = useCurrentValue();
+
+  const cvTypes = useMemo(() => [...collectSavingsTypes(allSavings), 'Emergency Fund'], [allSavings]);
+
+  const allTimeTotal = (allSavings || [])
+    .filter(s => s.type !== 'Emergency Fund')
+    .reduce((s, r) => s + project(Number(r.amount_invested), r.month, r.year, r.type), 0);
+
+  return (
+    <div className="space-y-4 animate-float-up">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-500 to-emerald-400 bg-clip-text text-transparent">Savings</h1>
+          <Badge variant="secondary" className="text-[10px] mt-1">{label}</Badge>
+        </div>
+        <CurrentValueDropdown types={cvTypes} />
+      </div>
+
+      {/* Portfolio big card */}
+      {features.portfolio && (
+        <button
+          onClick={() => nav('/portfolio')}
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-indigo-500/15 via-violet-500/15 to-fuchsia-500/15 dark:from-indigo-900/30 dark:to-fuchsia-900/30 active:scale-[0.98] transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-md">
+                <Briefcase className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Portfolio</p>
+                <p className="text-xs text-muted-foreground">All-time savings &amp; investments</p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </div>
+          <div className="mt-4 flex items-end justify-between">
+            <div>
+              <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(allTimeTotal)}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{isAnyOn(cvTypes) ? 'Current value · per-category rates — tap for charts & breakdowns' : 'Tap to view charts & breakdowns'}</p>
+            </div>
+            <TrendingUp className="w-6 h-6 text-fuchsia-500" />
+          </div>
+        </button>
+      )}
+
+      {/* Net Worth big card */}
+      <button
+        onClick={() => nav('/net-worth')}
+        className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-emerald-500/15 via-teal-500/15 to-cyan-500/15 dark:from-emerald-900/30 dark:to-cyan-900/30 active:scale-[0.98] transition"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center shadow-md">
+              <Scale className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Net Worth</p>
+              <p className="text-xs text-muted-foreground">Assets &amp; liabilities — auto-tracked from your app</p>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+        </div>
+      </button>
+
+      {/* Big Spendings card */}
+      {features.bigSpendings && (
+        <button
+          onClick={() => nav('/big-spendings')}
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-rose-500/15 via-orange-500/15 to-amber-500/15 dark:from-rose-900/30 dark:to-amber-900/30 active:scale-[0.98] transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-md">
+                <Flame className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Big Spendings</p>
+                <p className="text-xs text-muted-foreground">Track your large one-off expenses</p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </div>
+        </button>
+      )}
+
+      {/* Calculators big card */}
+      {features.calculators && (
+        <button
+          onClick={() => nav('/calculators')}
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-amber-500/15 via-orange-500/15 to-rose-500/15 dark:from-amber-900/30 dark:to-rose-900/30 active:scale-[0.98] transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-500 flex items-center justify-center shadow-md">
+                <Calculator className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calculators</p>
+                <p className="text-xs text-muted-foreground">SIP · SWP · Lump Sum · Future · Tax · Loan</p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </div>
+        </button>
+      )}
+
+      <ThisMonthSavedCard month={month} year={year} />
+
+      <EmergencyFundCard month={month} year={year} />
+    </div>
+  );
+}
