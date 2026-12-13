@@ -1,5 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMonthYear } from '@/contexts/MonthYearContext';
+import { usePageAccess } from '@/contexts/PageAccessContext';
 import { Calendar, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 
@@ -23,6 +24,8 @@ const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
 
 const MonthYearSelector = ({ month, year, onMonthChange, onYearChange, hideAmounts, onHideToggle }: MonthYearSelectorProps) => {
   const { useCycle, setUseCycle, salaryDate, cycleLabel } = useMonthYear();
+  const { isEnabled } = usePageAccess();
+  const budgetEnabled = isEnabled('budget');
   const showHide = typeof hideAmounts === 'boolean' && !!onHideToggle;
   return (
     <div className="flex flex-col gap-1.5 items-end">
@@ -37,7 +40,7 @@ const MonthYearSelector = ({ month, year, onMonthChange, onYearChange, hideAmoun
         </Select>
       </div>
       <div className="flex items-center gap-1.5 flex-wrap justify-end">
-        {salaryDate && (
+        {budgetEnabled && salaryDate && (
           <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 text-[10px]">
             {useCycle ? <RefreshCw className="w-3 h-3 text-primary" /> : <Calendar className="w-3 h-3 text-primary" />}
             <span className="text-foreground/80 font-medium">{useCycle ? 'Cycle' : 'Month'}</span>
@@ -52,7 +55,7 @@ const MonthYearSelector = ({ month, year, onMonthChange, onYearChange, hideAmoun
           </div>
         )}
       </div>
-      {useCycle && salaryDate && (
+      {budgetEnabled && useCycle && salaryDate && (
         <span className="text-[10px] text-muted-foreground">{cycleLabel}</span>
       )}
     </div>

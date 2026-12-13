@@ -19,7 +19,7 @@ import { useNetWorthSummary } from '@/hooks/useNetWorth';
 import { useCustomLedgers } from '@/hooks/useCustomLedgers';
 import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
-import { calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage } from '@/lib/pageSettings';
+import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage } from '@/lib/pageSettings';
 
 const COLORS = ['hsl(217, 91%, 60%)', 'hsl(152, 60%, 52%)', 'hsl(38, 92%, 50%)', 'hsl(0, 72%, 51%)', 'hsl(280, 60%, 55%)', 'hsl(180, 60%, 50%)'];
 const SAVINGS_COLORS = ['hsl(217, 91%, 60%)', 'hsl(152, 60%, 52%)', 'hsl(38, 92%, 50%)', 'hsl(280, 60%, 55%)', 'hsl(0, 72%, 51%)', 'hsl(180, 60%, 50%)', 'hsl(330, 60%, 55%)'];
@@ -203,9 +203,9 @@ const Dashboard = () => {
       const { data } = await supabase.from('profiles').select('monthly_salary').eq('user_id', __dashUser!.id).maybeSingle();
       return Number(data?.monthly_salary || 0);
     },
-    enabled: !!__dashUser,
+    enabled: !!__dashUser && isEnabled('budget') && isEnabled('savings'),
   });
-  const monthlySalary = profileQ.data || 0;
+  const monthlySalary = (isEnabled('budget') && isEnabled('savings')) ? (profileQ.data || 0) : 0;
   // Investment % = THIS MONTH investments / monthly salary
   const investmentPct = monthlySalary > 0 ? (totalSavings / monthlySalary) * 100 : 0;
 
@@ -255,17 +255,37 @@ const Dashboard = () => {
 
   const incomeRatio = totalIncoming > 0 ? (discretionarySpending / totalIncoming) * 100 : 0;
 
-  const financialContext = `Income: ${formatAmount(totalIncoming)}, Outgoing: ${formatAmount(totalOutgoing)}, Remaining Balance: ${formatAmount(remainingBalance)}, Budget Planned: ${formatAmount(totalPlanned)}, Budget Spent: ${formatAmount(totalActual)}, Budget Remaining: ${formatAmount(totalVariance)}, Total Savings: ${formatAmount(totalSavings)}, Emergency Fund: ${formatAmount(emergencyFund)}, Savings Rate: ${savingsRate.toFixed(1)}%, Borrowed: ${formatAmount(isEnabled('outgoing') ? borrowed.total : 0)}, Lended: ${formatAmount(isEnabled('incoming') ? lended.total : 0)}.
-CYCLE INFO: ${useCycle && salaryDate ? `Salary cycle (day ${salaryDate} of month). ` : 'Calendar month. '}Cycle length: ${totalCycleDays} days. Days elapsed: ${daysElapsed}. Days remaining until next salary/cycle: ${daysRemaining}. Safe daily spend remaining: ${formatAmount(dailySafeSpend)}/day.
-BUDGET STATUS: ${budgetStatusLines}.
-GOOD SPENDING (investments, rent, utilities, health, education etc.) totalling ${formatAmount(goodSpendingTotal)}: ${goodSpendingList}.
-Discretionary spending: ${formatAmount(discretionarySpending)} (${incomeRatio.toFixed(0)}% of income — ${incomeRatio > 40 ? 'HIGH, roast-worthy if asked' : 'reasonable'}).
-Recent transactions: ${recentTxSummary}.
-All categories breakdown: ${Object.entries(dashboardActualMap).map(([k, v]) => `${k}: ${formatAmount(v)}`).join(', ') || 'none'}.
-CURRENT BADGES: ${earnedBadges.map(b => `${b.code} (${b.name})`).join(', ') || 'none'}.
-`;
+  const financialContext = buildFinancialContext({
+    enabled: pageSettings,
+    formatAmount,
+    totalIncoming,
+    totalOutgoing,
+    remainingBalance,
+    totalPlanned,
+    totalActual,
+    totalVariance,
+    totalSavings,
+    emergencyFund,
+    savingsRate,
+    borrowedTotal: isEnabled('outgoing') ? borrowed.total : 0,
+    lendedTotal: isEnabled('incoming') ? lended.total : 0,
+    useCycle,
+    salaryDate,
+    totalCycleDays,
+    daysElapsed,
+    daysRemaining,
+    dailySafeSpend,
+    budgetStatusLines,
+    goodSpendingTotal,
+    goodSpendingList,
+    discretionarySpending,
+    incomeRatio,
+    recentTxSummary,
+    categoryBreakdown: Object.entries(dashboardActualMap).map(([k, v]) => `${k}: ${formatAmount(v)}`).join(', '),
+    badgesSummary: earnedBadges.map(b => `${b.code} (${b.name})`).join(', ') || 'none',
+  });
 
-  // Personalized greeting that changes by hour + activity (rotates several times a day)
+  // Personalized greeting that changes by hour + activity and respects enabled pages
   const profileNameQ = useQuery({
     queryKey: ['profile_name', __dashUser?.id],
     queryFn: async () => {
@@ -279,15 +299,20 @@ CURRENT BADGES: ${earnedBadges.map(b => `${b.code} (${b.name})`).join(', ') || '
     const hour = new Date().getHours();
     const tod = hour < 5 ? 'Burning the midnight oil' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Late night check-in';
     const variants: string[] = [];
-    if (investmentPct >= 20) variants.push(`${tod}, ${name}! 🌟 You've invested ${investmentPct.toFixed(0)}% of your salary this month — top tier.`);
-    else if (investmentPct >= 10) variants.push(`${tod}, ${name}! You're at ${investmentPct.toFixed(0)}% savings rate. Push a bit more?`);
-    else if (monthlySalary > 0) variants.push(`${tod}, ${name}! Savings rate is ${investmentPct.toFixed(0)}% — let's get it higher.`);
-    else variants.push(`${tod}, ${name}! Set your salary in Profile so I can coach you better.`);
+    if (isEnabled('budget') && isEnabled('savings')) {
+      if (investmentPct >= 20) variants.push(`${tod}, ${name}! 🌟 You've invested ${investmentPct.toFixed(0)}% of your salary this month — top tier.`);
+      else if (investmentPct >= 10) variants.push(`${tod}, ${name}! You're at ${investmentPct.toFixed(0)}% savings rate. Push a bit more?`);
+      else if (monthlySalary > 0) variants.push(`${tod}, ${name}! Savings rate is ${investmentPct.toFixed(0)}% — let's get it higher.`);
+      else variants.push(`${tod}, ${name}! Set your salary in Profile so I can coach you better.`);
+    }
 
-    if (remainingBalance < 0) variants.push(`${name}, you're ${formatAmount(Math.abs(remainingBalance))} in the red — let's tighten things up.`);
-    else variants.push(`${name}, you have ${formatAmount(remainingBalance)} left for the rest of the cycle (${daysRemaining}d).`);
-    if (totalSavings > 0) variants.push(`Nice — ${formatAmount(totalSavings)} parked into savings this month, ${name}. Keep stacking.`);
-    if (isEnabled('transactions') && (transactions.data || []).length === 0) variants.push(`${name}, no transactions logged yet this cycle. Add one to keep tracking sharp.`);
+    if (isEnabled('incoming') || isEnabled('outgoing')) {
+      if (remainingBalance < 0) variants.push(`${name}, you're ${formatAmount(Math.abs(remainingBalance))} in the red — let's tighten things up.`);
+      else variants.push(`${name}, you have ${formatAmount(remainingBalance)} remaining for this period (${daysRemaining}d left).`);
+    }
+    if (isEnabled('savings') && totalSavings > 0) variants.push(`Nice — ${formatAmount(totalSavings)} parked into savings this month, ${name}. Keep stacking.`);
+    if (isEnabled('transactions') && (transactions.data || []).length === 0) variants.push(`${name}, no transactions logged yet this period. Add one to keep tracking sharp.`);
+    if (variants.length === 0) variants.push(`${tod}, ${name}! Ask me anything about your finances.`);
 
     const seed = hour + (new Date().getDate() * 7);
     return variants[seed % variants.length];
@@ -415,15 +440,17 @@ CURRENT BADGES: ${earnedBadges.map(b => `${b.code} (${b.name})`).join(', ') || '
             </div>
           </button>
 
-          <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-indigo-50/30 dark:to-indigo-950/20 rounded-2xl">
-            <CardContent className="p-4 space-y-3">
-              <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-indigo-500" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
-              <div className="text-center py-1">
-                <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
-                <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-emerald-500' : investmentPct >= 10 ? 'text-amber-500' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
-              </div>
-            </CardContent>
-          </Card>
+          {dashboardTotals.showFinancialHealth && (
+            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-indigo-50/30 dark:to-indigo-950/20 rounded-2xl">
+              <CardContent className="p-4 space-y-3">
+                <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-indigo-500" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
+                <div className="text-center py-1">
+                  <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
+                  <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-emerald-500' : investmentPct >= 10 ? 'text-amber-500' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
 

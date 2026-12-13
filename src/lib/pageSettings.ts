@@ -68,12 +68,12 @@ export function calculateDashboardTotals(enabled: PageSettings, source: Dashboar
     showBudgetRemaining: enabled.budget && enabled.transactions,
     showRemaining: enabled.budget || enabled.transactions,
     showMoneyToSpend: enabled.incoming || enabled.outgoing || enabled.budget,
-    showFinancialHealth: enabled.savings,
+    showFinancialHealth: enabled.savings && enabled.budget && enabled.transactions,
   };
 }
 
 export function visibleBottomTabs(enabled: PageSettings): PageKey[] {
-  return (['savings', 'incoming', 'outgoing'] as const).filter(key => enabled[key]);
+  return PAGE_SETTINGS.filter(({ key }) => enabled[key]).map(({ key }) => key);
 }
 
 export function hasAnyEnabledPage(enabled: PageSettings): boolean {
@@ -112,4 +112,108 @@ export function getStatsGridLayout(count: number): {
       return 'col-span-2 sm:col-span-3';
     },
   };
+}
+
+export interface FinancialContextInput {
+  enabled: PageSettings;
+  formatAmount: (n: number) => string;
+  totalIncoming: number;
+  totalOutgoing: number;
+  remainingBalance: number;
+  totalPlanned: number;
+  totalActual: number;
+  totalVariance: number;
+  totalSavings: number;
+  emergencyFund: number;
+  savingsRate: number;
+  borrowedTotal: number;
+  lendedTotal: number;
+  useCycle: boolean;
+  salaryDate: number | null;
+  totalCycleDays: number;
+  daysElapsed: number;
+  daysRemaining: number;
+  dailySafeSpend: number;
+  budgetStatusLines: string;
+  goodSpendingTotal: number;
+  goodSpendingList: string;
+  discretionarySpending: number;
+  incomeRatio: number;
+  recentTxSummary: string;
+  categoryBreakdown: string;
+  badgesSummary: string;
+}
+
+/**
+ * Builds the AI financial context strictly from currently enabled pages so
+ * disabled modules (like salary/budget or transactions) are never sent to AI.
+ */
+export function buildFinancialContext(input: FinancialContextInput): string {
+  const { enabled, formatAmount } = input;
+  const enabledNames = PAGE_SETTINGS.filter(p => enabled[p.key]).map(p => p.label);
+
+  const summaryParts: string[] = [];
+  if (enabled.incoming) {
+    summaryParts.push(`Income: ${formatAmount(input.totalIncoming)}`);
+    summaryParts.push(`Lended: ${formatAmount(input.lendedTotal)}`);
+  }
+  if (enabled.outgoing) {
+    summaryParts.push(`Outgoing: ${formatAmount(input.totalOutgoing)}`);
+    summaryParts.push(`Borrowed: ${formatAmount(input.borrowedTotal)}`);
+  }
+  if (enabled.incoming || enabled.outgoing) {
+    summaryParts.push(`Remaining Balance: ${formatAmount(input.remainingBalance)}`);
+  }
+  if (enabled.budget) {
+    summaryParts.push(`Budget Planned: ${formatAmount(input.totalPlanned)}`);
+    if (enabled.transactions) {
+      summaryParts.push(`Budget Spent: ${formatAmount(input.totalActual)}`);
+      summaryParts.push(`Budget Remaining: ${formatAmount(input.totalVariance)}`);
+    }
+  }
+  if (enabled.savings) {
+    summaryParts.push(`Total Savings: ${formatAmount(input.totalSavings)}`);
+    summaryParts.push(`Emergency Fund: ${formatAmount(input.emergencyFund)}`);
+    if (enabled.budget) {
+      summaryParts.push(`Savings Rate: ${input.savingsRate.toFixed(1)}%`);
+    }
+  }
+
+  const lines: string[] = [
+    `ENABLED MODULES: ${enabledNames.join(', ') || 'none'}.`,
+  ];
+  if (summaryParts.length > 0) lines.push(summaryParts.join(', ') + '.');
+
+  if (enabled.budget) {
+    const cyclePrefix = input.useCycle && input.salaryDate ? `Salary cycle (day ${input.salaryDate} of month). ` : 'Calendar month. ';
+    const dailyPart = (enabled.incoming || enabled.outgoing)
+      ? ` Safe daily spend remaining: ${formatAmount(input.dailySafeSpend)}/day.`
+      : '';
+    lines.push(
+      `CYCLE INFO: ${cyclePrefix}Cycle length: ${input.totalCycleDays} days. Days elapsed: ${input.daysElapsed}. Days remaining until next salary/cycle: ${input.daysRemaining}.${dailyPart}`,
+    );
+    if (enabled.transactions) {
+      lines.push(`BUDGET STATUS: ${input.budgetStatusLines}.`);
+    }
+  } else {
+    const dailyPart = (enabled.incoming || enabled.outgoing)
+      ? ` Safe daily spend remaining: ${formatAmount(input.dailySafeSpend)}/day.`
+      : '';
+    lines.push(
+      `PERIOD INFO: Calendar month. Period length: ${input.totalCycleDays} days. Days elapsed: ${input.daysElapsed}. Days remaining in month: ${input.daysRemaining}.${dailyPart}`,
+    );
+  }
+
+  if (enabled.transactions) {
+    lines.push(`GOOD SPENDING (investments, rent, utilities, health, education etc.) totalling ${formatAmount(input.goodSpendingTotal)}: ${input.goodSpendingList}.`);
+    const discretionaryTail = enabled.incoming
+      ? ` (${input.incomeRatio.toFixed(0)}% of income — ${input.incomeRatio > 40 ? 'HIGH, roast-worthy if asked' : 'reasonable'})`
+      : '';
+    lines.push(`Discretionary spending: ${formatAmount(input.discretionarySpending)}${discretionaryTail}.`);
+    lines.push(`Recent transactions: ${input.recentTxSummary}.`);
+    lines.push(`All categories breakdown: ${input.categoryBreakdown || 'none'}.`);
+  }
+
+  lines.push(`CURRENT BADGES: ${input.badgesSummary}.`);
+  return lines.join('\n');
 }

@@ -1,8 +1,6 @@
-
-
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, Menu, Moon, Sun } from 'lucide-react';
+import { Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, ArrowRightLeft, Menu, Moon, Sun } from 'lucide-react';
 import ClearDataDialog from '@/components/ClearDataDialog';
 import { cn } from '@/lib/utils';
 import { useSalaryBudget, useIncoming, useOutgoing, useTransactions, useActualByCategory } from '@/hooks/useBudgetData';
@@ -10,28 +8,19 @@ import { useSavings, useAllSavings } from '@/hooks/useSavings';
 import { useBadges, SYSTEM_BADGES } from '@/hooks/useBadges';
 import { useSwipeNavigation } from '@/hooks/useSwipeNavigation';
 import { useAppearance } from '@/contexts/AppearanceContext';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import BadgesDialog, { type BadgeDef } from '@/components/BadgesDialog';
 import FloatingCalculator from '@/components/FloatingCalculator';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 
 const tabs = [
+  { key: 'budget', path: '/budget', label: 'Budget', icon: Wallet },
+  { key: 'transactions', path: '/transactions', label: 'Txns', icon: ArrowRightLeft },
   { key: 'savings', path: '/savings', label: 'Save', icon: PiggyBank },
   { key: 'incoming', path: '/incoming', label: 'In', icon: ArrowDownCircle },
   { key: 'outgoing', path: '/outgoing', label: 'Out', icon: ArrowUpCircle },
 ] as const;
-
-const SYSTEM_BADGE_CHECKS: Record<string, (ctx: any) => boolean> = {
-  good_budgeter: ctx => ctx.totalVariance >= 0 && ctx.totalPlanned > 0,
-  great_saver: ctx => ctx.savingsRate >= 20,
-  super_saver: ctx => ctx.savingsRate >= 30,
-  investor: ctx => ctx.totalSavings > 0,
-  diversified: ctx => ctx.savingsTypeCount >= 3,
-  emergency_ready: ctx => ctx.emergencyFund > 0,
-  income_tracker: ctx => ctx.totalIncoming > 0,
-  frugal: ctx => ctx.totalIncoming > 0 && (ctx.totalActual / ctx.totalIncoming) < 0.7,
-};
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
@@ -54,6 +43,8 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
 
   const visibleTabs = tabs.filter(({ key }) => isEnabled(key));
   const hasBottomNav = visibleTabs.length > 0;
+
+  // Compute badge context
   const totalPlanned = isEnabled('budget') ? budget.data?.reduce((s, r) => s + Number(r.planned), 0) || 0 : 0;
   const totalActual = isEnabled('budget') && isEnabled('transactions') ? Object.values(actualMap).reduce((s, v) => s + v, 0) : 0;
   const totalIncoming = isEnabled('incoming') ? incoming.data?.reduce((s, r) => s + Number(r.amount), 0) || 0 : 0;
@@ -65,9 +56,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const savingsRate = totalPlanned > 0 ? (totalSavingsVal / totalPlanned) * 100 : 0;
   const savingsTypeCount = isEnabled('savings') ? new Set(savings.data?.filter(s => s.type !== 'Emergency Fund').map(s => s.type)).size : 0;
 
-  const badgeCtx = { totalVariance, totalPlanned, savingsRate, totalSavings: totalSavingsVal, savingsTypeCount, emergencyFund, totalIncoming, totalActual };
-
-  // Buddy awards milestones in chat; do not automatically recreate removed badges.
+  void { totalVariance, totalPlanned, savingsRate, totalSavings: totalSavingsVal, savingsTypeCount, emergencyFund, totalIncoming, totalActual };
 
   // Build merged badge list (system + AI-earned), with earned status and details
   const earnedRows = badgesHook.data || [];
@@ -127,15 +116,15 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
       {hasBottomNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-30">
           <div className="bg-card/80 backdrop-blur-xl border-t border-border/50" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-            <div className="flex justify-around items-center max-w-lg mx-auto py-1">
+            <div className="flex justify-around items-center max-w-lg mx-auto py-1 px-1">
               {visibleTabs.map(({ path, label, icon: Icon }) => {
-                const active = location.pathname === path;
+                const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
                 return (
                   <button
                     key={path}
                     onClick={() => navigate(path)}
                     className={cn(
-                      'flex flex-col items-center justify-center gap-0.5 py-2 w-16 text-xs transition-all duration-300 ease-out relative',
+                      'flex flex-col items-center justify-center gap-0.5 py-2 flex-1 max-w-[72px] text-xs transition-all duration-300 ease-out relative',
                       active ? 'text-primary scale-110' : 'text-muted-foreground hover:text-foreground active:scale-95'
                     )}
                   >
@@ -143,7 +132,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
                       <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-primary rounded-full transition-all duration-300" />
                     )}
                     <Icon className="w-5 h-5 transition-all duration-300" />
-                    <span className="font-medium">{label}</span>
+                    <span className="font-medium truncate">{label}</span>
                   </button>
                 );
               })}

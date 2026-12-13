@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
+import { usePageAccess } from '@/contexts/PageAccessContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,8 @@ const ProfilePage = () => {
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { setSalaryDate: setCycleSalaryDate } = useMonthYear();
+  const { isEnabled } = usePageAccess();
+  const budgetEnabled = isEnabled('budget');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -120,7 +123,7 @@ const ProfilePage = () => {
           </div>
           <p className="mt-3 text-lg font-bold">{form.display_name || 'Welcome!'}</p>
           <p className="text-xs text-white/80">{user?.email}</p>
-          {form.salary_date && (
+          {budgetEnabled && form.salary_date && (
             <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-medium">
               <Sparkles className="w-3 h-3" /> Salary cycle starts on the {form.salary_date}th
             </div>
@@ -151,13 +154,17 @@ const ProfilePage = () => {
             <Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+91 98765 43210" className="rounded-xl" />
           </Field>
 
-          <Field icon={Wallet} label="Monthly Salary">
-            <Input type="number" inputMode="decimal" value={form.monthly_salary} onChange={e => setForm(f => ({ ...f, monthly_salary: e.target.value }))} placeholder="0" className="rounded-xl" />
-          </Field>
+          {budgetEnabled && (
+            <>
+              <Field icon={Wallet} label="Monthly Salary">
+                <Input type="number" inputMode="decimal" value={form.monthly_salary} onChange={e => setForm(f => ({ ...f, monthly_salary: e.target.value }))} placeholder="0" className="rounded-xl" />
+              </Field>
 
-          <Field icon={CalendarClock} label="Salary Date (Day of Month)" hint="Used as your monthly budget cycle start">
-            <Input type="number" inputMode="numeric" min="1" max="31" value={form.salary_date} onChange={e => setForm(f => ({ ...f, salary_date: e.target.value }))} placeholder="e.g. 1, 7, 25" className="rounded-xl" />
-          </Field>
+              <Field icon={CalendarClock} label="Salary Date (Day of Month)" hint="Used as your monthly budget cycle start">
+                <Input type="number" inputMode="numeric" min="1" max="31" value={form.salary_date} onChange={e => setForm(f => ({ ...f, salary_date: e.target.value }))} placeholder="e.g. 1, 7, 25" className="rounded-xl" />
+              </Field>
+            </>
+          )}
 
           <Button onClick={handleSave} disabled={saving} className="w-full h-12 gap-2 rounded-2xl text-base font-semibold bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:opacity-90 shadow-lg transition-all duration-300 active:scale-95">
             <Save className="w-5 h-5" />

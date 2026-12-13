@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePageAccess } from '@/contexts/PageAccessContext';
+import { type PageKey } from '@/lib/pageSettings';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -14,16 +16,17 @@ interface Props { open: boolean; onOpenChange: (v: boolean) => void; }
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const YEARS = Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 3 + i);
 
-const PAGES = [
-  { key: 'budget', label: 'Salary Budget', table: 'salary_budget' as const },
-  { key: 'incoming', label: 'Incoming', table: 'incoming' as const },
-  { key: 'outgoing', label: 'Outgoing', table: 'outgoing' as const },
-  { key: 'transactions', label: 'Transactions', table: 'transactions' as const },
-  { key: 'savings', label: 'Savings', table: 'savings' as const },
+const PAGES: { key: PageKey; label: string; table: 'salary_budget' | 'incoming' | 'outgoing' | 'transactions' | 'savings' }[] = [
+  { key: 'budget', label: 'Salary Budget', table: 'salary_budget' },
+  { key: 'incoming', label: 'Incoming', table: 'incoming' },
+  { key: 'outgoing', label: 'Outgoing', table: 'outgoing' },
+  { key: 'transactions', label: 'Transactions', table: 'transactions' },
+  { key: 'savings', label: 'Savings', table: 'savings' },
 ];
 
 export default function ClearDataDialog({ open, onOpenChange }: Props) {
   const { user } = useAuth();
+  const { isEnabled } = usePageAccess();
   const qc = useQueryClient();
   const now = new Date();
   const [month, setMonth] = useState<number>(now.getMonth() + 1);
@@ -32,8 +35,9 @@ export default function ClearDataDialog({ open, onOpenChange }: Props) {
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
 
+  const availablePages = PAGES.filter(p => isEnabled(p.key));
   const toggle = (k: string) => setSelected(s => ({ ...s, [k]: !s[k] }));
-  const chosenPages = PAGES.filter(p => selected[p.key]);
+  const chosenPages = availablePages.filter(p => selected[p.key]);
 
   const confirmAndClear = async () => {
     if (!user) return;
@@ -97,7 +101,9 @@ export default function ClearDataDialog({ open, onOpenChange }: Props) {
           )}
           <div className="space-y-2 pt-2 border-t border-border">
             <p className="text-xs font-semibold text-muted-foreground uppercase">Pages to clear</p>
-            {PAGES.map(p => (
+            {availablePages.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No active finance pages enabled.</p>
+            ) : availablePages.map(p => (
               <div key={p.key} className="flex items-center gap-2">
                 <Checkbox id={p.key} checked={!!selected[p.key]} onCheckedChange={() => toggle(p.key)} />
                 <label htmlFor={p.key} className="text-sm cursor-pointer">{p.label}</label>

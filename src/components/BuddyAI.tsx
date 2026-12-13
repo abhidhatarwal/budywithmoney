@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBadges } from '@/hooks/useBadges';
+import { usePageAccess } from '@/contexts/PageAccessContext';
+import { type PageKey } from '@/lib/pageSettings';
 import { toast } from 'sonner';
 import { parseBadgeActions } from '@/lib/badgeActions';
 
@@ -40,54 +42,68 @@ function stripMarkdown(text: string): string {
 
 const CHAT_STORAGE_KEY = 'buddy_ai_chat_';
 
-// Daily-changing insights & quick actions (rotates every day)
-const DAILY_INSIGHTS = [
-  '💡 Tip: A 20% savings rate is the gold standard. Where are you today?',
-  '🎯 Try setting a weekly limit for "fun spend" — small wins add up.',
-  '📈 Your future self thanks you for every rupee you invest today.',
-  '🛒 Pause 24h before any unplanned purchase over your daily safe-spend.',
-  '🧾 Track tiny expenses — they\'re where most budgets quietly leak.',
-  '🏦 Emergency fund first. Investments grow better when you don\'t need to dip.',
-  '☕ The "latte factor" is real — review subscriptions you forgot about.',
-  '🔁 Automate one transfer to savings on payday. Done.',
-  '🎁 Reward yourself for hitting savings goals — guilt-free.',
-  '📊 Compare this month to last — small trends matter more than single days.',
+interface DailyInsight {
+  text: string;
+  requires?: PageKey[];
+}
+
+interface QuickAction {
+  label: string;
+  q: string;
+  requires?: PageKey[];
+}
+
+const DAILY_INSIGHTS: DailyInsight[] = [
+  { text: '💡 Tip: A 20% savings rate is the gold standard. Where are you today?', requires: ['savings', 'budget'] },
+  { text: '🎯 Try setting a weekly limit for discretionary spend — small wins add up.', requires: ['transactions'] },
+  { text: '📈 Your future self thanks you for every unit you invest today.', requires: ['savings'] },
+  { text: '🛒 Pause 24h before any unplanned purchase.', requires: ['transactions'] },
+  { text: '🧾 Track tiny expenses — they\'re where most spending quietly leaks.', requires: ['transactions'] },
+  { text: '🏦 Emergency fund first. Investments grow better when you don\'t need to dip.', requires: ['savings'] },
+  { text: '☕ Review recurring subscriptions and bills you forgot about.', requires: ['outgoing'] },
+  { text: '🔁 Automate one transfer to savings each month. Done.', requires: ['savings'] },
+  { text: '🎁 Celebrate financial milestones — small wins build momentum.' },
+  { text: '📊 Compare this month to last — small trends matter more than single days.' },
 ];
 
-const QUICK_ACTION_SETS = [
-  [
-    { label: '📊 Weekly insights', q: 'Give me my week-over-week spending insights and trends.' },
-    { label: '🚨 Anomaly check', q: 'Detect any unusual spikes or anomalies in my recent spending.' },
-    { label: '💡 Save more', q: 'Give me 3 specific tips to save more this cycle.' },
-    { label: '🎯 Goal coach', q: 'What should I do before my next salary to hit my goals?' },
-  ],
-  [
-    { label: '🔮 What-if', q: 'What-if I cut discretionary spending by 20%? Show me the impact.' },
-    { label: '🍔 Food spend', q: 'How much am I spending on food and dining? Is it healthy?' },
-    { label: '🧾 Subscription audit', q: 'Help me audit my recurring subscriptions and bills.' },
-    { label: '🔥 Roast me', q: 'Roast my spending honestly but with humour.' },
-  ],
-  [
-    { label: '📈 Investment check', q: 'Am I investing enough as a percentage of my income?' },
-    { label: '🛡️ EF status', q: 'Is my emergency fund big enough? What should I aim for?' },
-    { label: '💸 Top category', q: 'What\'s my biggest spending category and why?' },
-    { label: '🎉 Wins this month', q: 'What financial wins should I celebrate this month?' },
-  ],
-  [
-    { label: '📅 Cycle health', q: 'How many days are left in my salary cycle and how am I tracking?' },
-    { label: '🪙 Daily budget', q: 'What\'s a safe daily spend amount for me right now?' },
-    { label: '🚀 Next steps', q: 'Give me 3 next-step actions for the rest of this month.' },
-    { label: '🧘 Frugal score', q: 'Rate my frugality this month from 1 to 10 with reasoning.' },
-  ],
+const QUICK_ACTIONS: QuickAction[] = [
+  { label: '📊 Spending insights', q: 'Give me my spending insights and trends.', requires: ['transactions'] },
+  { label: '🚨 Anomaly check', q: 'Detect any unusual spikes or anomalies in my recent spending.', requires: ['transactions'] },
+  { label: '💡 Save more', q: 'Give me 3 specific tips to save more this month.', requires: ['savings'] },
+  { label: '🎯 Goal coach', q: 'What should I do before my next salary to hit my budget goals?', requires: ['budget'] },
+  { label: '🔮 What-if', q: 'What-if I cut discretionary spending by 20%? Show me the impact.', requires: ['transactions'] },
+  { label: '🍔 Food spend', q: 'How much am I spending on food and dining? Is it healthy?', requires: ['transactions'] },
+  { label: '🧾 Bills audit', q: 'Help me audit my outgoing obligations and bills.', requires: ['outgoing'] },
+  { label: '🔥 Roast me', q: 'Roast my spending honestly but with humour.', requires: ['transactions'] },
+  { label: '📈 Investment check', q: 'Am I investing enough across my savings categories?', requires: ['savings'] },
+  { label: '🛡️ EF status', q: 'Is my emergency fund big enough? What should I aim for?', requires: ['savings'] },
+  { label: '💸 Top category', q: 'What\'s my biggest spending category and why?', requires: ['transactions'] },
+  { label: '📅 Cycle health', q: 'How many days are left in my salary cycle and how is my budget tracking?', requires: ['budget'] },
+  { label: '🪙 Cash flow', q: 'Summarize my incoming vs outgoing balance right now.', requires: ['incoming', 'outgoing'] },
+  { label: '🎉 Wins this month', q: 'What financial wins should I celebrate this month?' },
+  { label: '🏅 My badges', q: 'Review my current badges and financial habits.' },
 ];
+
 const dayIndex = Math.floor(Date.now() / 86400000);
-const dailyInsight = DAILY_INSIGHTS[dayIndex % DAILY_INSIGHTS.length];
-const dailyActions = QUICK_ACTION_SETS[dayIndex % QUICK_ACTION_SETS.length];
 
 export default function BuddyAI({ financialContext, personalizedGreeting }: Props) {
   const { user } = useAuth();
   const chatKey = CHAT_STORAGE_KEY + (user?.id || 'anon');
   const badges = useBadges();
+  const { settings: pageSettings, isEnabled } = usePageAccess();
+
+  const dailyInsight = useMemo(() => {
+    const eligible = DAILY_INSIGHTS.filter(d => !d.requires || d.requires.every(k => isEnabled(k)));
+    const pool = eligible.length > 0 ? eligible : DAILY_INSIGHTS.filter(d => !d.requires);
+    return pool[dayIndex % pool.length]?.text ?? '🎁 Celebrate financial milestones — small wins build momentum.';
+  }, [isEnabled]);
+
+  const dailyActions = useMemo(() => {
+    const eligible = QUICK_ACTIONS.filter(a => !a.requires || a.requires.every(k => isEnabled(k)));
+    if (eligible.length <= 4) return eligible;
+    const start = (dayIndex * 4) % eligible.length;
+    return Array.from({ length: 4 }, (_, i) => eligible[(start + i) % eligible.length]);
+  }, [isEnabled]);
 
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
@@ -108,7 +124,7 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
   useEffect(() => {
     try {
       localStorage.setItem(chatKey, JSON.stringify(messages));
-    } catch {}
+    } catch { /* ignore */ }
   }, [messages, chatKey]);
 
   const sendMessage = async (text: string) => {
@@ -121,7 +137,7 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
 
     try {
       const { data, error } = await supabase.functions.invoke('buddy-ai', {
-        body: { messages: allMessages, financialContext, currency: currency.code },
+        body: { messages: allMessages, financialContext, currency: currency.code, enabledPages: pageSettings },
       });
       if (error) throw error;
       const reply: string = stripMarkdown(data.reply);
@@ -146,7 +162,7 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
     setGeneratingReport(true);
     try {
       const { data, error } = await supabase.functions.invoke('buddy-ai', {
-        body: { messages: [], financialContext, currency: currency.code, generateReport: true },
+        body: { messages: [], financialContext, currency: currency.code, enabledPages: pageSettings, generateReport: true },
       });
       if (error) throw error;
       setMessages(prev => [...prev, { role: 'assistant', content: stripMarkdown(`📊 Monthly Financial Report\n\n${data.reply}`) }]);

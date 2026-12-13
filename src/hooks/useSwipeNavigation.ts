@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 
 const NAV_PAGES = [
+  { key: 'budget', path: '/budget' },
+  { key: 'transactions', path: '/transactions' },
   { key: 'savings', path: '/savings' },
   { key: 'incoming', path: '/incoming' },
   { key: 'outgoing', path: '/outgoing' },
@@ -51,5 +53,5 @@ export function useSwipeNavigation() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [location.pathname, navigate, settings.savings, settings.incoming, settings.outgoing]);
+  }, [location.pathname, navigate, settings.budget, settings.transactions, settings.savings, settings.incoming, settings.outgoing]);
 }

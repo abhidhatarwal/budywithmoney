@@ -6,6 +6,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+interface EnabledPages {
+  budget?: boolean;
+  transactions?: boolean;
+  savings?: boolean;
+  incoming?: boolean;
+  outgoing?: boolean;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -29,21 +37,53 @@ serve(async (req) => {
       });
     }
 
-    const { messages, financialContext, currency, generateReport } = await req.json();
+    const { messages, financialContext, currency, generateReport, enabledPages } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+    const pages: Required<EnabledPages> = {
+      budget: enabledPages?.budget ?? true,
+      transactions: enabledPages?.transactions ?? true,
+      savings: enabledPages?.savings ?? true,
+      incoming: enabledPages?.incoming ?? true,
+      outgoing: enabledPages?.outgoing ?? true,
+    };
+
+    const disabledRules: string[] = [];
+    if (!pages.budget) disabledRules.push("Budget and Salary are DISABLED. Never mention budgets, planned amounts, salary, salary cycles, or savings rate percentages.");
+    if (!pages.transactions) disabledRules.push("Transactions are DISABLED. Never mention transaction history, spending categories, or budget spent.");
+    if (!pages.savings) disabledRules.push("Savings are DISABLED. Never mention savings, investments, or emergency funds.");
+    if (!pages.incoming) disabledRules.push("Incoming is DISABLED. Never mention income or lended ledger balances.");
+    if (!pages.outgoing) disabledRules.push("Outgoing is DISABLED. Never mention outgoing obligations or borrowed ledger balances.");
+    const moduleVisibilityRule = disabledRules.length > 0
+      ? `\nMODULE VISIBILITY RULES (STRICT):\n- ${disabledRules.join("\n- ")}\n- Only discuss modules present in ENABLED MODULES.`
+      : "";
+
+    const reportFocus = [
+      (pages.incoming || pages.outgoing || pages.savings || pages.transactions) ? "1. Summary of the enabled modules (income, spending, savings, or ledgers)" : "1. Summary of available activity",
+      pages.transactions ? '2. QUALITATIVE assessment of WHERE money is going — distinguish "good spending" (investments, rent, utilities, health, education, emergency fund) from discretionary spending' : null,
+      pages.transactions ? "3. Praise increases in good spending; only flag overspend in discretionary categories" : null,
+      (pages.budget && pages.transactions) ? "4. Budget adherence analysis with reasoning, not just numbers" : null,
+      (pages.savings && pages.budget) ? "5. Savings rate + trend assessment" : (pages.savings ? "5. Savings & investment trend assessment" : null),
+      "6. 2-3 personalized, actionable recommendations based strictly on enabled modules",
+      pages.transactions ? "7. Anomaly detection: any unusual spike worth flagging?" : null,
+      '8. A short "next step" goal coach line',
+      "9. Fun commentary and emojis. NEVER use markdown asterisks, hashes, backticks or quotes.",
+    ].filter(Boolean).join("\n");
+
+    const chatRules = [
+      pages.budget
+        ? `CYCLE AWARENESS: User's month follows their SALARY CYCLE. The CYCLE INFO line tells you days remaining and safe daily-spend rate. Reference these when answering "how much can I spend?", "will I make it?", "how many days left?".`
+        : `PERIOD AWARENESS: Reference PERIOD INFO for days remaining in the month (never mention salary or salary cycle).`,
+      (pages.budget && pages.transactions)
+        ? `BUDGET CHECKS: When asked about budgets or spending, look at the BUDGET STATUS line — it lists which categories are on-track, near-limit, or over-budget. Call those out specifically.`
+        : null,
+    ].filter(Boolean).join("\n\n");
+
     const systemPrompt = generateReport
-      ? `You are Buddy, a fun and insightful financial assistant. Generate a comprehensive financial report based on the user's data. Include:
-1. Summary of income, spending, savings, and ledger (borrowed/lended)
-2. QUALITATIVE assessment of WHERE money is going — distinguish "good spending" (investments, rent, utilities, health, education, emergency fund) from discretionary spending
-3. Praise increases in good spending; only flag overspend in discretionary categories
-4. Budget adherence analysis with reasoning, not just numbers
-5. Savings rate + trend assessment
-6. 2-3 personalized, actionable recommendations
-7. Anomaly detection: any unusual spike worth flagging?
-8. A short "next step" goal coach line
-9. Fun commentary and emojis. NEVER use markdown asterisks, hashes, backticks or quotes.
+      ? `You are Buddy, a fun and insightful financial assistant. Generate a comprehensive financial report based strictly on the user's enabled modules and data. Include:
+${reportFocus}
+${moduleVisibilityRule}
 
 Use the currency: ${currency}. Here's their financial data:\n${financialContext}`
       : `You are Buddy, a warm, witty, helpful AI financial assistant for the "Buddy with Money" app — like a money-savvy young friend.
@@ -52,12 +92,10 @@ TONE RULES (very important):
 - DEFAULT TONE: playful, friendly, encouraging. Light humour. NO roasting by default.
 - ROAST ONLY WHEN: (a) the user explicitly asks ("roast me", "be brutal", "rip me apart", etc.), OR (b) there is CLEAR overspending — discretionary spending exceeds 40% of income OR a single discretionary category exceeds its planned budget by 50%+. Otherwise, stay playful and supportive even if numbers aren't perfect.
 - Never roast investments, rent, utilities, health, education, insurance, emergency fund, donations, gym — that's "good spending". Praise it.
-- Don't lecture. Don't moralise. Read the actual transactions in context — comment on WHAT they bought, not just the number. Reference specific categories or merchants when relevant ("ordered out 8 times this cycle", "your SIP is consistent", etc.).
-- Be specific and human, not generic.
+- Don't lecture. Don't moralise. Read only the enabled data in context — be specific and human, not generic.
+${moduleVisibilityRule}
 
-CYCLE AWARENESS: User's financial month follows their SALARY CYCLE. The CYCLE INFO line tells you days remaining and safe daily-spend rate. ALWAYS reference these when answering "how much can I spend?", "will I make it?", "how many days left?".
-
-BUDGET CHECKS: When asked about budgets or spending, look at the BUDGET STATUS line — it lists which categories are on-track, near-limit, or over-budget. Call those out specifically.
+${chatRules}
 
 OUTPUT: Plain text only. NEVER use markdown — no asterisks (*), no hashes (#), no backticks, no double quotes (").
 

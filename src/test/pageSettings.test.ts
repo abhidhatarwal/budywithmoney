@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildFinancialContext,
   calculateDashboardTotals,
   DEFAULT_PAGE_SETTINGS,
   getStatsGridLayout,
@@ -14,13 +15,29 @@ describe('page visibility settings', () => {
     expect(Object.values(DEFAULT_PAGE_SETTINGS)).toEqual([true, true, true, true, true]);
   });
 
-  it('keeps only Save, In, and Out in the bottom navigation and filters disabled tabs', () => {
-    expect(visibleBottomTabs(DEFAULT_PAGE_SETTINGS)).toEqual(['savings', 'incoming', 'outgoing']);
-    expect(visibleBottomTabs(normalizePageSettings({ savings: false }))).toEqual(['incoming', 'outgoing']);
-    expect(visibleBottomTabs(normalizePageSettings({ savings: false, incoming: false, outgoing: false }))).toEqual([]);
+  it('includes all enabled pages in the bottom navigation and removes disabled ones', () => {
+    expect(visibleBottomTabs(DEFAULT_PAGE_SETTINGS)).toEqual([
+      'budget',
+      'transactions',
+      'savings',
+      'incoming',
+      'outgoing',
+    ]);
+    expect(visibleBottomTabs(normalizePageSettings({ budget: false, savings: false }))).toEqual([
+      'transactions',
+      'incoming',
+      'outgoing',
+    ]);
+    expect(visibleBottomTabs(normalizePageSettings({
+      budget: false,
+      transactions: false,
+      savings: false,
+      incoming: false,
+      outgoing: false,
+    }))).toEqual([]);
   });
 
-  it('uses only incoming and outgoing balances when Budget and Transactions are disabled', () => {
+  it('hides Financial Health when budget and transactions are disabled and uses incoming/outgoing balances', () => {
     const enabled = normalizePageSettings({ budget: false, transactions: false });
     const result = calculateDashboardTotals(enabled, {
       incoming: 10000,
@@ -42,8 +59,25 @@ describe('page visibility settings', () => {
       showBudgetRemaining: false,
       showRemaining: false,
       showMoneyToSpend: true,
-      showFinancialHealth: true,
+      showFinancialHealth: false,
     });
+
+    expect(calculateDashboardTotals(DEFAULT_PAGE_SETTINGS, {
+      incoming: 10000,
+      outgoing: 2000,
+      planned: 3000,
+      spent: 1000,
+    }).showFinancialHealth).toBe(true);
+  });
+
+  it('hides Financial Health when only budget is disabled (no monthly budget)', () => {
+    const noBudget = normalizePageSettings({ budget: false, transactions: true, savings: true });
+    expect(calculateDashboardTotals(noBudget, {
+      incoming: 10000,
+      outgoing: 2000,
+      planned: 3000,
+      spent: 1000,
+    }).showFinancialHealth).toBe(false);
   });
 
   it('hides Money You Can Spend and Financial Health when their controlling pages are disabled', () => {
@@ -75,6 +109,54 @@ describe('page visibility settings', () => {
       incoming: false,
       outgoing: false,
     }))).toBe(false);
+  });
+
+  it('omits salary, budget, and disabled modules from AI financial context', () => {
+    const noBudgetOrTx = normalizePageSettings({
+      budget: false,
+      transactions: false,
+      savings: true,
+      incoming: true,
+      outgoing: true,
+    });
+    const ctx = buildFinancialContext({
+      enabled: noBudgetOrTx,
+      formatAmount: (n) => `₹${n}`,
+      totalIncoming: 10000,
+      totalOutgoing: 2000,
+      remainingBalance: 8000,
+      totalPlanned: 3000,
+      totalActual: 1000,
+      totalVariance: 2000,
+      totalSavings: 1500,
+      emergencyFund: 5000,
+      savingsRate: 50,
+      borrowedTotal: 200,
+      lendedTotal: 300,
+      useCycle: true,
+      salaryDate: 7,
+      totalCycleDays: 30,
+      daysElapsed: 10,
+      daysRemaining: 20,
+      dailySafeSpend: 400,
+      budgetStatusLines: 'Food: ₹1000/₹3000',
+      goodSpendingTotal: 500,
+      goodSpendingList: 'Rent: ₹500',
+      discretionarySpending: 500,
+      incomeRatio: 5,
+      recentTxSummary: 'Food ₹1000',
+      categoryBreakdown: 'Food: ₹1000',
+      badgesSummary: 'none',
+    });
+
+    expect(ctx).not.toMatch(/salary/i);
+    expect(ctx).not.toContain('Budget Planned');
+    expect(ctx).not.toContain('Budget Spent');
+    expect(ctx).not.toContain('BUDGET STATUS');
+    expect(ctx).not.toContain('Savings Rate');
+    expect(ctx).not.toContain('Recent transactions');
+    expect(ctx).toContain('Income: ₹10000');
+    expect(ctx).toContain('Total Savings: ₹1500');
   });
 
   it('rearranges KPI grid columns cleanly for 1..5 visible cards', () => {

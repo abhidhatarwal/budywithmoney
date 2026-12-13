@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import { usePageAccess } from './PageAccessContext';
 import { supabase } from '@/integrations/supabase/client';
 
 interface MonthYearContextType {
@@ -54,14 +55,14 @@ function daysInMonth(y: number, m: number) {
 
 export function MonthYearProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const { isEnabled } = usePageAccess();
+  const budgetEnabled = isEnabled('budget');
   const today = new Date();
   const [salaryDate, setSalaryDateState] = useState<number | null>(null);
   const [useCycle, setUseCycleState] = useState<boolean>(true);
 
-  // Initial bucket: if salaryDate known, use cycle; else calendar month
-  const init = salaryDate ? computeCycle(today, salaryDate) : { month: today.getMonth() + 1, year: today.getFullYear() };
-  const [month, setMonth] = useState(init.month);
-  const [year, setYear] = useState(init.year);
+  const [month, setMonth] = useState(today.getMonth() + 1);
+  const [year, setYear] = useState(today.getFullYear());
 
   // Load salary_date from profile
   useEffect(() => {
@@ -70,22 +71,36 @@ export function MonthYearProvider({ children }: { children: ReactNode }) {
       const sd = (data as any)?.salary_date as number | null | undefined;
       if (sd && sd >= 1 && sd <= 31) {
         setSalaryDateState(sd);
-        // Re-bucket today
-        const c = computeCycle(new Date(), sd);
-        setMonth(c.month);
-        setYear(c.year);
+        if (budgetEnabled) {
+          const c = computeCycle(new Date(), sd);
+          setMonth(c.month);
+          setYear(c.year);
+        }
       }
     });
     // load preference
     try {
       const v = localStorage.getItem('bwm_use_cycle');
       if (v !== null) setUseCycleState(v === '1');
-    } catch {}
+    } catch { /* ignore */ }
   }, [user]);
+
+  // Re-bucket active month/year whenever budget page visibility toggles
+  useEffect(() => {
+    const now = new Date();
+    if (budgetEnabled && useCycle && salaryDate) {
+      const c = computeCycle(now, salaryDate);
+      setMonth(c.month);
+      setYear(c.year);
+    } else if (!budgetEnabled) {
+      setMonth(now.getMonth() + 1);
+      setYear(now.getFullYear());
+    }
+  }, [budgetEnabled, salaryDate, useCycle]);
 
   const setSalaryDate = (d: number | null) => {
     setSalaryDateState(d);
-    if (d) {
+    if (d && budgetEnabled) {
       const c = computeCycle(new Date(), d);
       setMonth(c.month);
       setYear(c.year);
@@ -93,35 +108,52 @@ export function MonthYearProvider({ children }: { children: ReactNode }) {
   };
   const setUseCycle = (v: boolean) => {
     setUseCycleState(v);
-    try { localStorage.setItem('bwm_use_cycle', v ? '1' : '0'); } catch {}
+    try { localStorage.setItem('bwm_use_cycle', v ? '1' : '0'); } catch { /* ignore */ }
   };
 
+  const effectiveSalaryDate = budgetEnabled ? salaryDate : null;
+  const effectiveUseCycle = budgetEnabled && useCycle;
+
   // Compute the active window
-  const activeSalary = useCycle && salaryDate ? salaryDate : 1;
+  const activeSalary = effectiveUseCycle && effectiveSalaryDate ? effectiveSalaryDate : 1;
   const cycleAnchor = new Date(year, month - 1, Math.min(activeSalary, daysInMonth(year, month)));
   const nextM = month === 12 ? 1 : month + 1;
   const nextY = month === 12 ? year + 1 : year;
-  const cycleEnd = useCycle && salaryDate
+  const cycleEnd = effectiveUseCycle && effectiveSalaryDate
     ? new Date(nextY, nextM - 1, Math.min(activeSalary, daysInMonth(nextY, nextM)))
     : new Date(nextY, nextM - 1, 1);
-  const cycleStart = useCycle && salaryDate ? cycleAnchor : new Date(year, month - 1, 1);
+  const cycleStart = effectiveUseCycle && effectiveSalaryDate ? cycleAnchor : new Date(year, month - 1, 1);
 
   const label = `${MONTHS[month - 1]} ${year}`;
-  const cycleLabel = useCycle && salaryDate
+  const cycleLabel = effectiveUseCycle && effectiveSalaryDate
     ? `${FULL_MONTHS[month - 1]} cycle • ${cycleStart.getDate()} ${MONTHS[cycleStart.getMonth()]} – ${new Date(cycleEnd.getTime() - 86400000).getDate()} ${MONTHS[(cycleEnd.getMonth() + 12 - (cycleEnd.getDate() === 1 ? 1 : 0)) % 12]}`
     : label;
 
   const cycleOf = (date: string | Date) => {
     const d = typeof date === 'string' ? new Date(date) : date;
-    if (useCycle && salaryDate) {
-      const c = computeCycle(d, salaryDate);
+    if (effectiveUseCycle && effectiveSalaryDate) {
+      const c = computeCycle(d, effectiveSalaryDate);
       return { month: c.month, year: c.year };
     }
     return { month: d.getMonth() + 1, year: d.getFullYear() };
   };
 
   return (
-    <MonthYearContext.Provider value={{ month, year, setMonth, setYear, label, salaryDate, setSalaryDate, useCycle, setUseCycle, cycleStart, cycleEnd, cycleLabel, cycleOf }}>
+    <MonthYearContext.Provider value={{
+      month,
+      year,
+      setMonth,
+      setYear,
+      label,
+      salaryDate: effectiveSalaryDate,
+      setSalaryDate,
+      useCycle: effectiveUseCycle,
+      setUseCycle,
+      cycleStart,
+      cycleEnd,
+      cycleLabel,
+      cycleOf,
+    }}>
       {children}
     </MonthYearContext.Provider>
   );
