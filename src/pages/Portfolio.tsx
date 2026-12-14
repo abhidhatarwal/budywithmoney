@@ -61,27 +61,104 @@ export default function Portfolio() {
     return Object.values(m).sort((a, b) => (a.year - b.year) || (a.month - b.month));
   }, [nonEf]);
 
-  const lineData = byMonth.map(r => ({ label: `${MONTHS[r.month - 1]} ${String(r.year).slice(-2)}`, Invested: Number(r.total.toFixed(2)) }));
+  const lineData = byMonth.map(r => ({
+    label: `${MONTHS[r.month - 1]} ${String(r.year).slice(-2)}`,
+    Invested: Number(r.total.toFixed(2)),
+    Original: Number(r.orig.toFixed(2)),
+  }));
 
   const [reportBusy, setReportBusy] = useState(false);
   const downloadReport = async () => {
     if (reportBusy) return;
     setReportBusy(true);
     try {
+      const typeMap = new Map<string, { type: string; count: number; original: number; current: number }>();
+      const holdingMap = new Map<string, { name: string; type: string; count: number; original: number; current: number }>();
+      const reportMonthMap = new Map<string, { year: number; month: number; label: string; total: number; orig: number; count: number }>();
+
+      scoped.forEach(s => {
+        const origVal = raw(s);
+        const currVal = val(s);
+
+        const t = typeMap.get(s.type) ?? { type: s.type, count: 0, original: 0, current: 0 };
+        t.count += 1;
+        t.original += origVal;
+        t.current += currVal;
+        typeMap.set(s.type, t);
+
+        const hk = `${s.name}__${s.type}`;
+        const h = holdingMap.get(hk) ?? { name: s.name, type: s.type, count: 0, original: 0, current: 0 };
+        h.count += 1;
+        h.original += origVal;
+        h.current += currVal;
+        holdingMap.set(hk, h);
+
+        const mk = `${s.year}-${String(s.month).padStart(2, '0')}`;
+        const m = reportMonthMap.get(mk) ?? {
+          year: s.year,
+          month: s.month,
+          label: `${MONTHS[s.month - 1]} ${String(s.year).slice(-2)}`,
+          total: 0,
+          orig: 0,
+          count: 0,
+        };
+        m.total += currVal;
+        m.orig += origVal;
+        m.count += 1;
+        reportMonthMap.set(mk, m);
+      });
+
+      const byTypeRows = [...typeMap.values()].sort((a, b) => b.current - a.current);
+      const allHoldings = [...holdingMap.values()].sort((a, b) => b.current - a.current);
+      const reportMonths = [...reportMonthMap.values()]
+        .sort((a, b) => (a.year - b.year) || (a.month - b.month))
+        .map(({ label: mLabel, total: mTotal, orig, count }) => ({ label: mLabel, total: mTotal, orig, count }));
+
+      const sortedEntries = [...scoped].sort(
+        (a, b) => (b.year - a.year) || (b.month - a.month) || (val(b) - val(a)),
+      );
+
+      const allEf = (allSavings || []).filter(s => s.type === 'Emergency Fund');
+      const scopedEf = (scope === 'this' ? allEf.filter(s => s.month === month && s.year === year) : allEf)
+        .sort((a, b) => (b.year - a.year) || (b.month - a.month) || (val(b) - val(a)));
+
       await exportPortfolioReport({
         periodLabel: scope === 'all' ? 'All Time' : label,
         cvOn,
         total,
         originalTotal: origTotal,
-        topTypeName: [...pieByType].sort((a, b) => b.value - a.value)[0]?.name ?? '—',
+        topTypeName: byTypeRows[0]?.type ?? '—',
         holdingsCount: new Set(scoped.map(s => s.type)).size,
         pieByType,
         pieByName,
         lineData,
-        byMonth: byMonth.map(r => ({ label: `${MONTHS[r.month - 1]} ${String(r.year).slice(-2)}`, total: r.total, orig: r.orig })),
+        byMonth: reportMonths,
+        byTypeRows,
+        allHoldings,
         formatAmount,
         symbol,
-        entries: scoped.map(s => ({ name: s.name, type: s.type, period: `${MONTHS[s.month - 1]} ${s.year}`, original: raw(s), current: val(s) })),
+        entries: sortedEntries.map(s => ({
+          name: s.name,
+          type: s.type,
+          period: `${MONTHS[s.month - 1]} ${s.year}`,
+          original: raw(s),
+          current: val(s),
+          notes: s.notes,
+        })),
+        emergencyFund: scopedEf.length > 0
+          ? {
+              total: scopedEf.reduce((sum, s) => sum + val(s), 0),
+              originalTotal: scopedEf.reduce((sum, s) => sum + raw(s), 0),
+              entries: scopedEf.map(s => ({
+                name: s.name,
+                type: s.type,
+                period: `${MONTHS[s.month - 1]} ${s.year}`,
+                original: raw(s),
+                current: val(s),
+                notes: s.notes,
+              })),
+            }
+          : undefined,
       });
     } finally {
       setReportBusy(false);
