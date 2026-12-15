@@ -34,11 +34,14 @@ export default function Portfolio() {
   const cvOn = isAnyOn(cvTypes);
   const heroLabel = `${scope === 'all' ? 'All-Time Invested' : `Invested in ${label}`}${cvOn ? ' · Current Value' : ''}`;
 
-  const nonEf = useMemo(() => (allSavings || []).filter(s => s.type !== 'Emergency Fund'), [allSavings]);
-  const scoped = useMemo(() => scope === 'this' ? nonEf.filter(s => s.month === month && s.year === year) : nonEf, [nonEf, scope, month, year]);
+  const allEntries = useMemo(() => allSavings || [], [allSavings]);
+  const scoped = useMemo(() => scope === 'this' ? allEntries.filter(s => s.month === month && s.year === year) : allEntries, [allEntries, scope, month, year]);
   const origTotal = scoped.reduce((s, r) => s + raw(r), 0);
 
   const total = scoped.reduce((s, r) => s + val(r), 0);
+  const efScoped = useMemo(() => scoped.filter(s => s.type === 'Emergency Fund'), [scoped]);
+  const efTotal = efScoped.reduce((s, r) => s + project(Number(r.amount_invested), r.month, r.year, r.type), 0);
+  const efOrigTotal = efScoped.reduce((s, r) => s + raw(r), 0);
 
   // Aggregations
   const byType: Record<string, number> = {};
@@ -49,17 +52,18 @@ export default function Portfolio() {
   const pieByType = Object.entries(byType).filter(([, v]) => v !== 0).map(([name, value]) => ({ name, value }));
   const pieByName = Object.entries(byName).filter(([, v]) => v !== 0).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 8);
 
-  // Monthly trend (all-time view)
+  // Monthly trend (all-time view, including Emergency Fund)
   const byMonth = useMemo(() => {
     const m: Record<string, { k: string; year: number; month: number; total: number; orig: number }> = {};
-    nonEf.forEach(s => {
+    allEntries.forEach(s => {
       const k = `${s.year}-${String(s.month).padStart(2, '0')}`;
       if (!m[k]) m[k] = { k, year: s.year, month: s.month, total: 0, orig: 0 };
-      m[k].total += val(s);
-      m[k].orig += raw(s);
+      const amt = Number(s.amount_invested);
+      m[k].total += project(amt, s.month, s.year, s.type);
+      m[k].orig += amt;
     });
     return Object.values(m).sort((a, b) => (a.year - b.year) || (a.month - b.month));
-  }, [nonEf]);
+  }, [allEntries, project]);
 
   const lineData = byMonth.map(r => ({
     label: `${MONTHS[r.month - 1]} ${String(r.year).slice(-2)}`,
@@ -114,14 +118,6 @@ export default function Portfolio() {
         .sort((a, b) => (a.year - b.year) || (a.month - b.month))
         .map(({ label: mLabel, total: mTotal, orig, count }) => ({ label: mLabel, total: mTotal, orig, count }));
 
-      const sortedEntries = [...scoped].sort(
-        (a, b) => (b.year - a.year) || (b.month - a.month) || (val(b) - val(a)),
-      );
-
-      const allEf = (allSavings || []).filter(s => s.type === 'Emergency Fund');
-      const scopedEf = (scope === 'this' ? allEf.filter(s => s.month === month && s.year === year) : allEf)
-        .sort((a, b) => (b.year - a.year) || (b.month - a.month) || (val(b) - val(a)));
-
       await exportPortfolioReport({
         periodLabel: scope === 'all' ? 'All Time' : label,
         cvOn,
@@ -137,27 +133,8 @@ export default function Portfolio() {
         allHoldings,
         formatAmount,
         symbol,
-        entries: sortedEntries.map(s => ({
-          name: s.name,
-          type: s.type,
-          period: `${MONTHS[s.month - 1]} ${s.year}`,
-          original: raw(s),
-          current: val(s),
-          notes: s.notes,
-        })),
-        emergencyFund: scopedEf.length > 0
-          ? {
-              total: scopedEf.reduce((sum, s) => sum + val(s), 0),
-              originalTotal: scopedEf.reduce((sum, s) => sum + raw(s), 0),
-              entries: scopedEf.map(s => ({
-                name: s.name,
-                type: s.type,
-                period: `${MONTHS[s.month - 1]} ${s.year}`,
-                original: raw(s),
-                current: val(s),
-                notes: s.notes,
-              })),
-            }
+        emergencyFundSummary: efScoped.length > 0
+          ? { total: efTotal, originalTotal: efOrigTotal, count: efScoped.length }
           : undefined,
       });
     } finally {
@@ -192,6 +169,7 @@ export default function Portfolio() {
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{heroLabel}</p>
                 <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(total)}</p>
+                {efTotal > 0 && <p className="text-[11px] text-muted-foreground mt-0.5">Includes Emergency Fund: {formatAmount(efTotal)}</p>}
                 {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5">Original invested: {formatAmount(origTotal)}</p>}
               </div>
             </div>
@@ -297,8 +275,8 @@ export default function Portfolio() {
                 <div className="flex items-center justify-between px-4 py-3 bg-violet-500/10 font-bold">
                   <span className="text-sm">Grand Total</span>
                   <div className="text-right">
-                    <span className="text-sm text-violet-600">{formatAmount(nonEf.reduce((s, r) => s + val(r), 0))}</span>
-                    {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(origTotal)}</p>}
+                    <span className="text-sm text-violet-600">{formatAmount(allEntries.reduce((s, r) => s + val(r), 0))}</span>
+                    {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(allEntries.reduce((s, r) => s + raw(r), 0))}</p>}
                   </div>
                 </div>
               </div>

@@ -12,6 +12,7 @@ const TYPE_COLORS: Record<string, string> = {
   'Mutual Funds': 'from-violet-500 to-purple-500',
   FD: 'from-cyan-500 to-blue-500',
   Crypto: 'from-rose-500 to-pink-500',
+  'Emergency Fund': 'from-indigo-500 to-blue-500',
   Other: 'from-slate-500 to-zinc-500',
 };
 
@@ -23,7 +24,7 @@ export default function Investments() {
 
   const byType = useMemo(() => {
     const map: Record<string, { type: string; total: number; original: number; count: number }> = {};
-    (data || []).filter(s => s.type !== 'Emergency Fund').forEach(s => {
+    (data || []).forEach(s => {
       if (!map[s.type]) map[s.type] = { type: s.type, total: 0, original: 0, count: 0 };
       const amt = Number(s.amount_invested);
       map[s.type].original += amt;
@@ -42,7 +43,7 @@ export default function Investments() {
         <div className="w-12 h-12 rounded-2xl bg-teal-500/20 flex items-center justify-center mx-auto mb-2">
           <PiggyBank className="w-6 h-6 text-teal-500" />
         </div>
-        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{cvOn ? 'Investments · Current Value' : 'Total Investments (All-Time)'}</p>
+        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{cvOn ? 'Total Investments · Current Value' : 'Total Investments (incl. Emergency Fund)'}</p>
         <p className="text-3xl font-bold bg-gradient-to-r from-teal-500 to-cyan-500 bg-clip-text text-transparent mt-1">{formatAmount(grand)}</p>
         {cvOn && grandOriginal !== grand && <p className="text-[11px] text-muted-foreground mt-1">Original invested: {formatAmount(grandOriginal)}</p>}
         <p className="text-[11px] text-muted-foreground mt-1">{byType.length} categor{byType.length === 1 ? 'y' : 'ies'}</p>

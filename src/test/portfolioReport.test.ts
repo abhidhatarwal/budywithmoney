@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const textCalls: string[] = [];
-const autoTableCalls: Array<{ title?: string; head: unknown[]; body: unknown[] }> = [];
+const autoTableCalls: Array<{ head: unknown[]; body: unknown[] }> = [];
 const saveCalls: string[] = [];
 
 vi.mock('jspdf', () => {
@@ -94,7 +94,7 @@ describe('portfolioReport', () => {
     expect(pdfSafeText('$1,200 · €900 · £500')).toBe('$1,200 · €900 · £500');
   });
 
-  it('includes all categories, holdings (>8), months, entries, and emergency fund without ₹/¹ artifacts', async () => {
+  it('includes totals, analysis, categories (with Emergency Fund), all holdings, and monthly table without monthly % or transaction history', async () => {
     const fmt = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
     const allHoldings = Array.from({ length: 10 }, (_, i) => ({
       name: `Holding ${i + 1}`,
@@ -103,48 +103,57 @@ describe('portfolioReport', () => {
       original: 10000 + i * 1000,
       current: 12000 + i * 1200,
     }));
+    allHoldings.push({
+      name: 'Emergency Fund',
+      type: 'Emergency Fund',
+      count: 1,
+      original: 50000,
+      current: 50000,
+    });
 
     await exportPortfolioReport({
       periodLabel: 'All Time',
       cvOn: true,
-      total: 174000,
-      originalTotal: 145000,
+      total: 224000,
+      originalTotal: 195000,
       topTypeName: 'SIP',
-      holdingsCount: 2,
+      holdingsCount: 3,
       pieByType: [
         { name: 'SIP', value: 90000 },
         { name: 'Stocks', value: 84000 },
+        { name: 'Emergency Fund', value: 50000 },
       ],
       pieByName: allHoldings.slice(0, 8).map(h => ({ name: h.name, value: h.current })),
       allHoldings,
       byTypeRows: [
         { type: 'SIP', count: 10, original: 75000, current: 90000 },
         { type: 'Stocks', count: 10, original: 70000, current: 84000 },
+        { type: 'Emergency Fund', count: 1, original: 50000, current: 50000 },
       ],
       lineData: [
-        { label: 'Jan 26', Invested: 80000, Original: 70000 },
-        { label: 'Feb 26', Invested: 174000, Original: 145000 },
+        { label: 'Jan 26', Invested: 130000, Original: 120000 },
+        { label: 'Feb 26', Invested: 224000, Original: 195000 },
       ],
       byMonth: [
-        { label: 'Jan 26', total: 80000, orig: 70000, count: 10 },
+        { label: 'Jan 26', total: 130000, orig: 120000, count: 11 },
         { label: 'Feb 26', total: 94000, orig: 75000, count: 10 },
       ],
       formatAmount: fmt,
       symbol: '₹',
-      entries: [
-        { name: 'Holding 10', type: 'Stocks', period: 'Feb 2026', original: 19000, current: 22800, notes: 'Long-term core' },
-      ],
-      emergencyFund: {
+      emergencyFundSummary: {
         total: 50000,
         originalTotal: 50000,
-        entries: [
-          { name: 'Liquid Reserve', type: 'Emergency Fund', period: 'Feb 2026', original: 50000, current: 50000, notes: '6mo buffer' },
-        ],
+        count: 1,
       },
     });
 
-    // Cover, Category table, All Holdings table, Monthly History, Entries Ledger, Emergency Fund = 5 tables
+    // 1) Investment Totals Summary, 2) Analysis & Key Insights, 3) Category Totals, 4) All Holdings, 5) Monthly Totals
     expect(autoTableCalls).toHaveLength(5);
+
+    // Monthly table (index 4) must NOT have a 'Share' (%) column
+    const monthlyHead = (autoTableCalls[4].head[0] as string[]) ?? [];
+    expect(monthlyHead).toEqual(['Period', 'Entries', 'Original', 'Current', 'Gain / Loss']);
+    expect(monthlyHead).not.toContain('Share');
 
     const flatText = [
       ...textCalls,
@@ -153,11 +162,13 @@ describe('portfolioReport', () => {
 
     expect(flatText).not.toContain('₹');
     expect(flatText).not.toContain('¹');
-    expect(flatText).toContain('Rs. 90,000');
+    expect(flatText).toContain('Total Portfolio (Investments + Emergency Fund)');
+    expect(flatText).toContain('Core Investments (excl. Emergency Fund)');
+    expect(flatText).toContain('Emergency Fund');
+    expect(flatText).toContain('Rs. 2,24,000');
+    expect(flatText).toContain('Diversification');
+    expect(flatText).toContain('Performance Analysis');
     expect(flatText).toContain('Holding 10');
-    expect(flatText).toContain('Long-term core');
-    expect(flatText).toContain('Liquid Reserve');
-    expect(flatText).toContain('Combined Total (Investments + EF)');
     expect(saveCalls[0]).toMatch(/^portfolio-report-\d{4}-\d{2}-\d{2}\.pdf$/);
   });
 });

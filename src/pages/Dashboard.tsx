@@ -7,7 +7,7 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Shield, Award, Scale, LayoutGrid } from 'lucide-react';
+import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Award, LayoutGrid } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,7 +15,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import MonthYearSelector from '@/components/MonthYearSelector';
 import BuddyAI from '@/components/BuddyAI';
 import { useBadges } from '@/hooks/useBadges';
-import { useNetWorthSummary } from '@/hooks/useNetWorth';
 import { useCustomLedgers } from '@/hooks/useCustomLedgers';
 import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
@@ -193,8 +192,9 @@ const Dashboard = () => {
     : 0;
 
   const emergencyFund = isEnabled('savings') ? allSavings.data?.filter(s => s.type === 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) || 0 : 0;
-  const allTimeInvestment = isEnabled('savings') ? allSavings.data?.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) || 0 : 0;
-  const invCvOn = cv.isAnyOn((allSavings.data || []).filter(s => s.type !== 'Emergency Fund').map(s => s.type));
+  const coreInvestments = isEnabled('savings') ? allSavings.data?.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) || 0 : 0;
+  const allTimeInvestment = coreInvestments + emergencyFund;
+  const invCvOn = cv.isAnyOn((allSavings.data || []).map(s => s.type));
 
   // Monthly salary from profile → drives investment %
   const profileQ = useQuery({
@@ -251,7 +251,6 @@ const Dashboard = () => {
 
   const badges = useBadges();
   const earnedBadges = badges.data || [];
-  const netWorth = useNetWorthSummary();
 
   const incomeRatio = totalIncoming > 0 ? (discretionarySpending / totalIncoming) * 100 : 0;
 
@@ -400,42 +399,25 @@ const Dashboard = () => {
 
       {isEnabled('savings') && (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => nav('/savings')}
-              className="text-left rounded-2xl border-0 shadow-md bg-gradient-to-br from-indigo-500/10 to-blue-500/10 dark:from-indigo-900/20 dark:to-blue-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.97] press-soft p-4"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center"><Shield className="w-4 h-4 text-indigo-500" /></div>
-                <p className="text-[11px] text-muted-foreground">Emergency Fund</p>
-              </div>
-              <p className="text-lg font-bold text-indigo-500">{hideAmounts ? '••••••' : formatAmount(emergencyFund)}</p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => nav('/investments')}
-              className="text-left rounded-2xl border-0 shadow-md bg-gradient-to-br from-teal-500/10 to-cyan-500/10 dark:from-teal-900/20 dark:to-cyan-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.97] press-soft p-4"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center"><PiggyBank className="w-4 h-4 text-teal-500" /></div>
-                <p className="text-[11px] text-muted-foreground">{invCvOn ? 'Investments · Current Value' : 'Investments'}</p>
-              </div>
-              <p className="text-lg font-bold text-teal-600">{hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}</p>
-            </button>
-          </div>
-
           <button
             type="button"
-            onClick={() => nav('/net-worth')}
-            className="w-full text-left border-0 shadow-md bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-cyan-500/10 dark:from-emerald-900/20 dark:to-teal-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl p-5 block"
+            onClick={() => nav('/investments')}
+            className="w-full text-left border-0 shadow-md bg-gradient-to-br from-teal-500/10 via-cyan-500/10 to-indigo-500/10 dark:from-teal-900/20 dark:to-indigo-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl p-5 block"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center"><Scale className="w-5 h-5 text-emerald-500" /></div>
-              <div className="flex-1">
-                <p className="text-xs text-muted-foreground">Net Worth</p>
-                <p className="text-2xl font-bold text-emerald-500">{hideAmounts ? '••••••' : formatAmount(netWorth.net)}</p>
+              <div className="w-10 h-10 rounded-xl bg-teal-500/20 flex items-center justify-center"><PiggyBank className="w-5 h-5 text-teal-500" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground">
+                  {invCvOn ? 'Total Investments · Current Value' : 'Total Investments'}
+                </p>
+                <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">
+                  {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
+                </p>
+                {emergencyFund > 0 && (
+                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                    Includes Emergency Fund ({hideAmounts ? '••••••' : formatAmount(emergencyFund)})
+                  </p>
+                )}
               </div>
             </div>
           </button>

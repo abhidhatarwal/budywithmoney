@@ -22,7 +22,6 @@ export default function SavingsPage() {
   const cvTypes = useMemo(() => [...collectSavingsTypes(allSavings), 'Emergency Fund'], [allSavings]);
 
   const allTimeTotal = (allSavings || [])
-    .filter(s => s.type !== 'Emergency Fund')
     .reduce((s, r) => s + project(Number(r.amount_invested), r.month, r.year, r.type), 0);
 
   return (
@@ -48,7 +47,7 @@ export default function SavingsPage() {
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Portfolio</p>
-                <p className="text-xs text-muted-foreground">All-time savings &amp; investments</p>
+                <p className="text-xs text-muted-foreground">All-time investments incl. Emergency Fund</p>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />

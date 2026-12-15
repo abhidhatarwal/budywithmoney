@@ -1,6 +1,6 @@
 // Rich, colorful Portfolio PDF report: gradient cover band, KPI cards,
-// detailed donut/bar/trend canvas charts, and full multi-page colorful tables
-// covering every category, holding, monthly record, entry, and Emergency Fund.
+// detailed donut/bar/trend canvas charts, quantitative portfolio analysis,
+// comprehensive investment totals, and colorful category/holdings/monthly tables.
 
 import jsPDF from 'jspdf';
 import autoTable, { type RowInput } from 'jspdf-autotable';
@@ -33,15 +33,6 @@ export interface PortfolioTypeRow {
   current: number;
 }
 
-export interface PortfolioEntryRow {
-  name: string;
-  type: string;
-  period: string;
-  original: number;
-  current: number;
-  notes?: string | null;
-}
-
 export interface PortfolioMonthRow {
   label: string;
   total: number;
@@ -62,13 +53,12 @@ export interface PortfolioReportData {
   byMonth: PortfolioMonthRow[];
   formatAmount: (n: number) => string;
   symbol: string;
-  entries?: PortfolioEntryRow[];
   allHoldings?: PortfolioHoldingRow[];
   byTypeRows?: PortfolioTypeRow[];
-  emergencyFund?: {
+  emergencyFundSummary?: {
     total: number;
     originalTotal: number;
-    entries: PortfolioEntryRow[];
+    count: number;
   };
 }
 
@@ -79,7 +69,7 @@ const WINANSI_MAP: Record<string, string> = {
   '\u202f': ' ',
   '\u2009': ' ',
   '\u20b9': 'Rs. ', // ₹ -> avoid jsPDF WinAnsi truncation to '¹'
-  '\u2212': '-', // minus sign
+  '\u2212': '-',
   '\u2192': '->',
   '\u20a8': 'Rs. ',
   '\u20a9': 'KRW ',
@@ -231,7 +221,7 @@ function headerBand(periodLabel: string, generated: string) {
   ctx.font = '700 12px "DM Sans", sans-serif';
   ctx.fillText('BUDDY WITH MONEY', 32, 26);
   ctx.font = '700 28px "DM Sans", sans-serif';
-  ctx.fillText('Portfolio & Investment Report', 32, 57);
+  ctx.fillText('Portfolio Analysis & Totals Report', 32, 57);
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.font = '400 12.5px "DM Sans", sans-serif';
   ctx.fillText(`${pdfSafeText(periodLabel)}  |  Generated ${generated}`, 32, 80);
@@ -244,10 +234,11 @@ function totalCard(
   cvOn: boolean,
   label: string,
   fmt: (n: number) => string,
-  efTotal?: number,
+  coreTotal: number,
+  efTotal: number,
 ) {
   const W = 760;
-  const H = 96;
+  const H = 102;
   const { c, ctx } = mkCanvas(W, H);
   rr(ctx, 4, 4, W - 8, H - 8, 18);
   ctx.fillStyle = hgrad(ctx, [[0, '#eef2ff'], [0.55, '#f5f3ff'], [1, '#fdf2f8']], 4, 4, W - 8, H - 8);
@@ -265,7 +256,14 @@ function totalCard(
   g.addColorStop(1, '#db2777');
   ctx.fillStyle = g;
   ctx.font = '800 34px "DM Sans", sans-serif';
-  ctx.fillText(pdfSafeText(fmt(total)), 26, 68);
+  ctx.fillText(pdfSafeText(fmt(total)), 26, 65);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '500 11.5px "DM Sans", sans-serif';
+  const splitLine = efTotal > 0
+    ? `Core Investments: ${pdfSafeText(fmt(coreTotal))}  |  Emergency Fund: ${pdfSafeText(fmt(efTotal))}`
+    : `Core Investments: ${pdfSafeText(fmt(coreTotal))}`;
+  ctx.fillText(splitLine, 26, 86);
 
   if (cvOn) {
     const gain = total - originalTotal;
@@ -279,20 +277,11 @@ function totalCard(
     ctx.font = '700 12.5px "DM Sans", sans-serif';
     const bw = Math.min(ctx.measureText(badgeText).width + 24, 340);
     const bx = W - 26 - bw;
-    rr(ctx, bx, 45, bw, 28, 14);
+    rr(ctx, bx, 46, bw, 28, 14);
     ctx.fillStyle = isPos ? '#dcfce7' : '#ffe4e6';
     ctx.fill();
     ctx.fillStyle = isPos ? '#15803d' : '#be123c';
-    ctx.fillText(badgeText, W - 38, 63);
-    ctx.textAlign = 'left';
-  } else if (efTotal && efTotal > 0) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#047857';
-    ctx.font = '600 12.5px "DM Sans", sans-serif';
-    ctx.fillText(`Emergency Fund: ${pdfSafeText(fmt(efTotal))}`, W - 26, 46);
-    ctx.fillStyle = '#475569';
-    ctx.font = '500 11.5px "DM Sans", sans-serif';
-    ctx.fillText(`Total Wealth: ${pdfSafeText(fmt(total + efTotal))}`, W - 26, 66);
+    ctx.fillText(badgeText, W - 38, 64);
     ctx.textAlign = 'left';
   }
 
@@ -695,8 +684,8 @@ function renderStyledTable(
     rowPageBreak: 'avoid',
     styles: {
       font: 'helvetica',
-      fontSize: 8.2,
-      cellPadding: { top: 2.5, right: 2.6, bottom: 2.5, left: 2.6 },
+      fontSize: 8.3,
+      cellPadding: { top: 2.6, right: 2.8, bottom: 2.6, left: 2.8 },
       textColor: [30, 41, 59],
       lineColor: [226, 232, 240],
       lineWidth: 0.2,
@@ -707,8 +696,8 @@ function renderStyledTable(
       fillColor: options.headColor,
       textColor: 255,
       fontStyle: 'bold',
-      fontSize: 8.3,
-      cellPadding: { top: 3, right: 2.6, bottom: 3, left: 2.6 },
+      fontSize: 8.4,
+      cellPadding: { top: 3, right: 2.8, bottom: 3, left: 2.8 },
     },
     alternateRowStyles: {
       fillColor: options.stripeColor ?? [248, 250, 252],
@@ -722,7 +711,7 @@ function renderStyledTable(
         hook.cell.styles.textColor = [30, 27, 75];
       }
       if (options.swatchColors && hook.column.index === 0 && hook.row.index < options.swatchColors.length) {
-        hook.cell.styles.cellPadding = { top: 2.5, right: 2.6, bottom: 2.5, left: 7.2 };
+        hook.cell.styles.cellPadding = { top: 2.6, right: 2.8, bottom: 2.6, left: 7.4 };
       }
       if (options.gainCol !== undefined && hook.column.index === options.gainCol) {
         const txt = String(hook.cell.raw ?? '');
@@ -771,17 +760,6 @@ function deriveTypeRows(d: PortfolioReportData): PortfolioTypeRow[] {
   if (d.byTypeRows && d.byTypeRows.length > 0) {
     return [...d.byTypeRows].sort((a, b) => b.current - a.current);
   }
-  if (d.entries && d.entries.length > 0) {
-    const map = new Map<string, PortfolioTypeRow>();
-    d.entries.forEach(e => {
-      const cur = map.get(e.type) ?? { type: e.type, count: 0, original: 0, current: 0 };
-      cur.count += 1;
-      cur.original += e.original;
-      cur.current += e.current;
-      map.set(e.type, cur);
-    });
-    return [...map.values()].sort((a, b) => b.current - a.current);
-  }
   return [...d.pieByType]
     .sort((a, b) => b.value - a.value)
     .map(p => ({ type: p.name, count: 1, original: p.value, current: p.value }));
@@ -790,18 +768,6 @@ function deriveTypeRows(d: PortfolioReportData): PortfolioTypeRow[] {
 function deriveHoldingRows(d: PortfolioReportData): PortfolioHoldingRow[] {
   if (d.allHoldings && d.allHoldings.length > 0) {
     return [...d.allHoldings].sort((a, b) => b.current - a.current);
-  }
-  if (d.entries && d.entries.length > 0) {
-    const map = new Map<string, PortfolioHoldingRow>();
-    d.entries.forEach(e => {
-      const key = `${e.name}__${e.type}`;
-      const cur = map.get(key) ?? { name: e.name, type: e.type, count: 0, original: 0, current: 0 };
-      cur.count += 1;
-      cur.original += e.original;
-      cur.current += e.current;
-      map.set(key, cur);
-    });
-    return [...map.values()].sort((a, b) => b.current - a.current);
   }
   return [...d.pieByName]
     .sort((a, b) => b.value - a.value)
@@ -814,24 +780,34 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
   const generated = fmtDate(new Date());
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const fmt = d.formatAmount;
-  const label = d.cvOn ? 'Total Invested - Current Value' : 'Total Invested';
 
   const typeRows = deriveTypeRows(d);
   const holdingRows = deriveHoldingRows(d);
+  const efRow = typeRows.find(t => t.type === 'Emergency Fund');
+  const efTotal = d.emergencyFundSummary?.total ?? efRow?.current ?? 0;
+  const efOrigTotal = d.emergencyFundSummary?.originalTotal ?? efRow?.original ?? 0;
+  const coreTotal = d.total - efTotal;
+  const coreOrigTotal = d.originalTotal - efOrigTotal;
+
   const totalGain = d.total - d.originalTotal;
-  const topTypeVal = typeRows[0]?.current ?? 0;
+  const topType = typeRows[0];
+  const topTypeVal = topType?.current ?? 0;
   const topTypeShare = d.total > 0 ? ((topTypeVal / d.total) * 100).toFixed(1) : '0.0';
+  const entryCount = typeRows.reduce((s, r) => s + r.count, 0) || holdingRows.reduce((s, r) => s + r.count, 0);
+
+  const label = d.cvOn
+    ? 'Total Portfolio (incl. Emergency Fund) - Current Value'
+    : 'Total Portfolio (incl. Emergency Fund)';
 
   // ---------------- Page 1: Cover, KPIs & Category Visuals ----------------
   const hdr = headerBand(d.periodLabel, generated);
   doc.addImage(hdr.c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, hdr.mmW, hdr.mmH);
 
   let y = hdr.mmH + 5;
-  const tc = totalCard(d.total, d.originalTotal, d.cvOn, label, fmt, d.emergencyFund?.total);
+  const tc = totalCard(d.total, d.originalTotal, d.cvOn, label, fmt, coreTotal, efTotal);
   doc.addImage(tc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16, y, tc.mmW, tc.mmH);
   y += tc.mmH + 4.5;
 
-  const entryCount = d.entries?.length ?? holdingRows.reduce((s, r) => s + r.count, 0);
   const cards = [
     statCard(
       String(d.holdingsCount),
@@ -841,11 +817,11 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       '#4338ca',
     ),
     statCard(
-      String(entryCount),
-      'Total Entries',
-      `${d.byMonth.length} active months`,
-      ['#f5f3ff', '#ede9fe'],
-      '#7c3aed',
+      compact(efTotal, d.symbol),
+      'Emergency Fund',
+      d.total > 0 ? `${((efTotal / d.total) * 100).toFixed(1)}% of portfolio` : '0.0% of portfolio',
+      ['#ecfdf5', '#d1fae5'],
+      '#047857',
     ),
     statCard(
       d.topTypeName || '-',
@@ -859,22 +835,22 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
           fmtSignedAmount(totalGain, fmt),
           'Est. Return',
           `${fmtPctChange(d.originalTotal, d.total)} overall`,
-          totalGain >= 0 ? ['#ecfdf5', '#d1fae5'] : ['#fff1f2', '#ffe4e6'],
-          totalGain >= 0 ? '#047857' : '#be123c',
+          totalGain >= 0 ? ['#f5f3ff', '#ede9fe'] : ['#fff1f2', '#ffe4e6'],
+          totalGain >= 0 ? '#7c3aed' : '#be123c',
         )
       : statCard(
           compact(d.byMonth.length > 0 ? d.total / d.byMonth.length : d.total, d.symbol),
           'Monthly Avg',
-          `${d.periodLabel}`,
-          ['#ecfdf5', '#d1fae5'],
-          '#047857',
+          `${d.byMonth.length || 1} active months`,
+          ['#f5f3ff', '#ede9fe'],
+          '#7c3aed',
         ),
   ];
 
   cards.forEach((sc, i) => {
     doc.addImage(sc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16 + i * 45.16, y, sc.mmW, sc.mmH);
   });
-  y += cards[0].mmH + 7;
+  y += cards[0].mmH + 6.5;
 
   if (typeRows.length > 0) {
     y = sectionTitle(doc, 'Portfolio Allocation by Category', y, [67, 56, 202]);
@@ -883,15 +859,15 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       typeRows.map(t => ({ name: t.type, value: t.current })),
       y,
       {
-        mmSize: 54,
+        mmSize: 52,
         centerLabel: compact(d.total, d.symbol),
-        legendOffset: 61,
+        legendOffset: 60,
         fmt,
       },
     );
-    y += 5;
+    y += 4.5;
 
-    y = ensureSpace(doc, y, 56);
+    y = ensureSpace(doc, y, 54);
     y = sectionTitle(
       doc,
       d.cvOn ? 'Category Comparison (Original vs Current)' : 'Category Breakdown Chart',
@@ -900,10 +876,9 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     );
     const bc = categoryComparisonBarChart(typeRows, d.cvOn, d.symbol);
     doc.addImage(bc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16, y, bc.mmW, bc.mmH);
-    y += bc.mmH + 6;
   }
 
-  // ---------------- Page 2: Holdings Chart, Trend Chart & Category Table ----
+  // ---------------- Page 2: Holdings Chart, Trend Chart & Analysis ---------
   doc.addPage();
   y = 18;
 
@@ -914,9 +889,9 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       holdingRows.map(h => ({ name: h.name, value: h.current })),
       y,
       {
-        mmSize: 54,
+        mmSize: 52,
         centerLabel: `${holdingRows.length} items`,
-        legendOffset: 61,
+        legendOffset: 60,
         colorShift: 3,
         fmt,
       },
@@ -925,7 +900,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
   }
 
   if (d.lineData.length > 0) {
-    y = ensureSpace(doc, y, 58);
+    y = ensureSpace(doc, y, 56);
     y = sectionTitle(
       doc,
       d.cvOn ? 'Monthly Investment & Value Trend' : 'Monthly Investment Trend',
@@ -934,10 +909,105 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     );
     const lc = lineChart(d.lineData, d.cvOn, d.symbol);
     doc.addImage(lc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16, y, lc.mmW, lc.mmH);
-    y += lc.mmH + 8;
+    y += lc.mmH + 7;
   }
 
-  // Category Breakdown Table
+  // ---------------- Portfolio Totals Summary Table -------------------------
+  const monthlyAvg = d.byMonth.length > 0 ? d.total / d.byMonth.length : d.total;
+  const peakMonth = [...d.byMonth].sort((a, b) => b.total - a.total)[0];
+  const topHolding = holdingRows[0];
+  const topTwoShare = d.total > 0
+    ? ((typeRows.slice(0, 2).reduce((s, r) => s + r.current, 0) / d.total) * 100).toFixed(1)
+    : '0.0';
+  const concentrationLevel = Number(topTypeShare) >= 65
+    ? 'High concentration'
+    : Number(topTypeShare) >= 40
+      ? 'Moderate concentration'
+      : 'Well-diversified';
+
+  const totalsRows: RowInput[] = [
+    ['Core Investments (excl. Emergency Fund)', d.cvOn ? `${fmt(coreTotal)} (Orig: ${fmt(coreOrigTotal)})` : fmt(coreTotal)],
+    ['Emergency Fund', d.cvOn ? `${fmt(efTotal)} (Orig: ${fmt(efOrigTotal)})` : fmt(efTotal)],
+    ['Total Portfolio (Investments + Emergency Fund)', fmt(d.total)],
+    ...(d.cvOn
+      ? [
+          ['Original Principal Invested (All-In)', fmt(d.originalTotal)],
+          ['Net Estimated Gain / Loss', `${fmtSignedAmount(totalGain, fmt)} (${fmtPctChange(d.originalTotal, d.total)})`],
+        ]
+      : []),
+    ['Monthly Average Contribution', fmt(monthlyAvg)],
+    ...(peakMonth ? [['Highest Investment Month', `${peakMonth.label} (${fmt(peakMonth.total)})`]] : []),
+    ['Portfolio Scope & Count', `${entryCount} entries across ${typeRows.length} categories & ${holdingRows.length} holdings`],
+  ];
+
+  y = renderStyledTable(
+    doc,
+    'Investment Totals Summary',
+    y,
+    ['Metric', 'Total / Summary'],
+    totalsRows,
+    {
+      headColor: [30, 64, 175],
+      stripeColor: [239, 246, 255],
+      totalRowIndex: 2,
+      numericCols: [1],
+      columnWidths: { 0: 96, 1: 82 },
+    },
+  );
+
+  // ---------------- Portfolio Analysis & Insights Table --------------------
+  const bestGainType = [...typeRows]
+    .filter(r => r.original > 0)
+    .sort((a, b) => ((b.current - b.original) / b.original) - ((a.current - a.original) / a.original))[0];
+  const efPct = d.total > 0 ? ((efTotal / d.total) * 100).toFixed(1) : '0.0';
+  const topHoldingShare = d.total > 0 && topHolding ? ((topHolding.current / d.total) * 100).toFixed(1) : '0.0';
+
+  const analysisRows: RowInput[] = [
+    [
+      'Diversification',
+      `${concentrationLevel}: ${topType ? `${topType.type} leads at ${topTypeShare}%` : 'No categories yet'}; top 2 categories account for ${topTwoShare}% across ${typeRows.length} categories.`,
+    ],
+    [
+      'Top Holding Weight',
+      topHolding
+        ? `${topHolding.name} (${topHolding.type}) is the largest single holding at ${fmt(topHolding.current)} (${topHoldingShare}% of total portfolio).`
+        : 'No holdings recorded yet.',
+    ],
+    [
+      'Emergency Reserve',
+      efTotal > 0
+        ? `Emergency Fund holds ${fmt(efTotal)} (${efPct}% of total investments), providing a dedicated liquidity cushion alongside ${fmt(coreTotal)} in growth assets.`
+        : 'No Emergency Fund balance recorded in this period (0.0% of total investments).',
+    ],
+    d.cvOn
+      ? [
+          'Performance Analysis',
+          bestGainType
+            ? `Overall portfolio return is ${fmtPctChange(d.originalTotal, d.total)} (${fmtSignedAmount(totalGain, fmt)}). Best performing category: ${bestGainType.type} at ${fmtPctChange(bestGainType.original, bestGainType.current)}.`
+            : `Overall portfolio return is ${fmtPctChange(d.originalTotal, d.total)} (${fmtSignedAmount(totalGain, fmt)}).`,
+        ]
+      : [
+          'Contribution Pace',
+          peakMonth
+            ? `Averaging ${fmt(monthlyAvg)} per active month across ${d.byMonth.length} months; peak allocation occurred in ${peakMonth.label} (${fmt(peakMonth.total)}).`
+            : `Total invested in ${d.periodLabel}: ${fmt(d.total)}.`,
+        ],
+  ];
+
+  y = renderStyledTable(
+    doc,
+    'Portfolio Analysis & Key Insights',
+    y,
+    ['Dimension', 'Analysis'],
+    analysisRows,
+    {
+      headColor: [79, 70, 229],
+      stripeColor: [248, 250, 252],
+      columnWidths: { 0: 44, 1: 134 },
+    },
+  );
+
+  // ---------------- Category Breakdown Table -------------------------------
   if (typeRows.length > 0) {
     const typeSumOrig = typeRows.reduce((s, r) => s + r.original, 0);
     const typeSumCurr = typeRows.reduce((s, r) => s + r.current, 0);
@@ -951,13 +1021,13 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     });
     typeBody.push(
       d.cvOn
-        ? ['Total Portfolio', String(typeEntrySum), '100.0%', fmt(typeSumOrig), fmt(typeSumCurr), fmtSignedAmount(typeSumCurr - typeSumOrig, fmt), fmtPctChange(typeSumOrig, typeSumCurr)]
-        : ['Total Portfolio', String(typeEntrySum), '100.0%', fmt(typeSumCurr)],
+        ? ['Grand Total (incl. EF)', String(typeEntrySum), '100.0%', fmt(typeSumOrig), fmt(typeSumCurr), fmtSignedAmount(typeSumCurr - typeSumOrig, fmt), fmtPctChange(typeSumOrig, typeSumCurr)]
+        : ['Grand Total (incl. EF)', String(typeEntrySum), '100.0%', fmt(typeSumCurr)],
     );
 
     y = renderStyledTable(
       doc,
-      'Category Summary Table',
+      'Category Totals Table',
       y,
       d.cvOn
         ? ['Category', 'Entries', 'Share', 'Original', 'Current', 'Gain / Loss', 'Return']
@@ -974,7 +1044,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     );
   }
 
-  // ---------------- All Holdings Summary Table ------------------------------
+  // ---------------- All Holdings Totals Table ------------------------------
   if (holdingRows.length > 0) {
     const hSumOrig = holdingRows.reduce((s, r) => s + r.original, 0);
     const hSumCurr = holdingRows.reduce((s, r) => s + r.current, 0);
@@ -994,7 +1064,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
 
     y = renderStyledTable(
       doc,
-      `All Holdings Breakdown (${holdingRows.length})`,
+      `All Holdings Totals (${holdingRows.length})`,
       y,
       d.cvOn
         ? ['#', 'Holding', 'Category', 'Entries', 'Share', 'Original', 'Current', 'Gain / Loss', 'Return']
@@ -1011,151 +1081,51 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     );
   }
 
-  // ---------------- Monthly History Table -----------------------------------
+  // ---------------- Monthly Totals Table (No Monthly Percentage) -----------
   if (d.byMonth.length > 0) {
     const grandCurr = d.byMonth.reduce((s, m) => s + m.total, 0);
     const grandOrig = d.byMonth.reduce((s, m) => s + m.orig, 0);
     const grandCount = d.byMonth.reduce((s, m) => s + (m.count ?? 0), 0);
     const hasMonthCount = d.byMonth.some(m => m.count !== undefined);
     const monthRows: RowInput[] = [...d.byMonth].reverse().map(m => {
-      const share = grandCurr > 0 ? `${((m.total / grandCurr) * 100).toFixed(1)}%` : '0.0%';
       const gain = m.total - m.orig;
       if (d.cvOn) {
         return hasMonthCount
-          ? [m.label, String(m.count ?? 0), share, fmt(m.orig), fmt(m.total), fmtSignedAmount(gain, fmt)]
-          : [m.label, share, fmt(m.orig), fmt(m.total), fmtSignedAmount(gain, fmt)];
+          ? [m.label, String(m.count ?? 0), fmt(m.orig), fmt(m.total), fmtSignedAmount(gain, fmt)]
+          : [m.label, fmt(m.orig), fmt(m.total), fmtSignedAmount(gain, fmt)];
       }
-      return hasMonthCount ? [m.label, String(m.count ?? 0), share, fmt(m.total)] : [m.label, share, fmt(m.total)];
+      return hasMonthCount ? [m.label, String(m.count ?? 0), fmt(m.total)] : [m.label, fmt(m.total)];
     });
     monthRows.push(
       d.cvOn
         ? hasMonthCount
-          ? ['Grand Total', String(grandCount), '100.0%', fmt(grandOrig), fmt(grandCurr), fmtSignedAmount(grandCurr - grandOrig, fmt)]
-          : ['Grand Total', '100.0%', fmt(grandOrig), fmt(grandCurr), fmtSignedAmount(grandCurr - grandOrig, fmt)]
+          ? ['Grand Total', String(grandCount), fmt(grandOrig), fmt(grandCurr), fmtSignedAmount(grandCurr - grandOrig, fmt)]
+          : ['Grand Total', fmt(grandOrig), fmt(grandCurr), fmtSignedAmount(grandCurr - grandOrig, fmt)]
         : hasMonthCount
-          ? ['Grand Total', String(grandCount), '100.0%', fmt(grandCurr)]
-          : ['Grand Total', '100.0%', fmt(grandCurr)],
+          ? ['Grand Total', String(grandCount), fmt(grandCurr)]
+          : ['Grand Total', fmt(grandCurr)],
     );
 
     const head = d.cvOn
       ? hasMonthCount
-        ? ['Period', 'Entries', 'Share', 'Original', 'Current', 'Gain / Loss']
-        : ['Period', 'Share', 'Original', 'Current', 'Gain / Loss']
+        ? ['Period', 'Entries', 'Original', 'Current', 'Gain / Loss']
+        : ['Period', 'Original', 'Current', 'Gain / Loss']
       : hasMonthCount
-        ? ['Period', 'Entries', 'Share', 'Invested']
-        : ['Period', 'Share', 'Invested'];
+        ? ['Period', 'Entries', 'Invested']
+        : ['Period', 'Invested'];
 
-    y = renderStyledTable(doc, `Monthly Investment History (${d.byMonth.length} months)`, y, head, monthRows, {
+    renderStyledTable(doc, `Monthly Investment Totals (${d.byMonth.length} months)`, y, head, monthRows, {
       headColor: [15, 118, 110],
       stripeColor: [240, 253, 250],
       totalRowIndex: monthRows.length - 1,
       numericCols: d.cvOn
         ? hasMonthCount
-          ? [1, 2, 3, 4, 5]
-          : [1, 2, 3, 4]
+          ? [1, 2, 3, 4]
+          : [1, 2, 3]
         : hasMonthCount
-          ? [1, 2, 3]
-          : [1, 2],
-      gainCol: d.cvOn ? (hasMonthCount ? 5 : 4) : undefined,
-    });
-  }
-
-  // ---------------- All Individual Investment Entries -----------------------
-  if ((d.entries?.length ?? 0) > 0) {
-    const entries = d.entries!;
-    const eSumOrig = entries.reduce((s, e) => s + e.original, 0);
-    const eSumCurr = entries.reduce((s, e) => s + e.current, 0);
-    const hasNotes = entries.some(e => Boolean(e.notes && e.notes.trim()));
-
-    const entryRows: RowInput[] = entries.map((e, i) => {
-      const gain = e.current - e.original;
-      const note = e.notes?.trim() ? e.notes.trim() : '-';
-      if (d.cvOn) {
-        return hasNotes
-          ? [String(i + 1), e.name, e.type, e.period, note, fmt(e.original), fmt(e.current), fmtSignedAmount(gain, fmt)]
-          : [String(i + 1), e.name, e.type, e.period, fmt(e.original), fmt(e.current), fmtSignedAmount(gain, fmt)];
-      }
-      return hasNotes
-        ? [String(i + 1), e.name, e.type, e.period, note, fmt(e.current)]
-        : [String(i + 1), e.name, e.type, e.period, fmt(e.current)];
-    });
-
-    entryRows.push(
-      d.cvOn
-        ? hasNotes
-          ? ['', 'All Entries Total', '-', `${entries.length} records`, '-', fmt(eSumOrig), fmt(eSumCurr), fmtSignedAmount(eSumCurr - eSumOrig, fmt)]
-          : ['', 'All Entries Total', '-', `${entries.length} records`, fmt(eSumOrig), fmt(eSumCurr), fmtSignedAmount(eSumCurr - eSumOrig, fmt)]
-        : hasNotes
-          ? ['', 'All Entries Total', '-', `${entries.length} records`, '-', fmt(eSumCurr)]
-          : ['', 'All Entries Total', '-', `${entries.length} records`, fmt(eSumCurr)],
-    );
-
-    const head = d.cvOn
-      ? hasNotes
-        ? ['#', 'Investment', 'Category', 'Period', 'Notes', 'Original', 'Current', 'Gain / Loss']
-        : ['#', 'Investment', 'Category', 'Period', 'Original', 'Current', 'Gain / Loss']
-      : hasNotes
-        ? ['#', 'Investment', 'Category', 'Period', 'Notes', 'Invested']
-        : ['#', 'Investment', 'Category', 'Period', 'Invested'];
-
-    y = renderStyledTable(doc, `Complete Investment Ledger (${entries.length} entries)`, y, head, entryRows, {
-      headColor: [190, 24, 93],
-      stripeColor: [253, 242, 248],
-      totalRowIndex: entryRows.length - 1,
-      numericCols: d.cvOn ? (hasNotes ? [0, 5, 6, 7] : [0, 4, 5, 6]) : hasNotes ? [0, 5] : [0, 4],
-      gainCol: d.cvOn ? (hasNotes ? 7 : 6) : undefined,
-      columnWidths: { 0: 9 },
-    });
-  }
-
-  // ---------------- Emergency Fund Section (if present) ---------------------
-  if (d.emergencyFund && d.emergencyFund.entries.length > 0) {
-    const ef = d.emergencyFund;
-    const hasNotes = ef.entries.some(e => Boolean(e.notes && e.notes.trim()));
-    const efRows: RowInput[] = ef.entries.map((e, i) => {
-      const gain = e.current - e.original;
-      const note = e.notes?.trim() ? e.notes.trim() : '-';
-      if (d.cvOn) {
-        return hasNotes
-          ? [String(i + 1), e.name, e.period, note, fmt(e.original), fmt(e.current), fmtSignedAmount(gain, fmt)]
-          : [String(i + 1), e.name, e.period, fmt(e.original), fmt(e.current), fmtSignedAmount(gain, fmt)];
-      }
-      return hasNotes ? [String(i + 1), e.name, e.period, note, fmt(e.current)] : [String(i + 1), e.name, e.period, fmt(e.current)];
-    });
-    efRows.push(
-      d.cvOn
-        ? hasNotes
-          ? ['', 'Emergency Fund Total', `${ef.entries.length} records`, '-', fmt(ef.originalTotal), fmt(ef.total), fmtSignedAmount(ef.total - ef.originalTotal, fmt)]
-          : ['', 'Emergency Fund Total', `${ef.entries.length} records`, fmt(ef.originalTotal), fmt(ef.total), fmtSignedAmount(ef.total - ef.originalTotal, fmt)]
-        : hasNotes
-          ? ['', 'Emergency Fund Total', `${ef.entries.length} records`, '-', fmt(ef.total)]
-          : ['', 'Emergency Fund Total', `${ef.entries.length} records`, fmt(ef.total)],
-    );
-    efRows.push(
-      d.cvOn
-        ? hasNotes
-          ? ['', 'Combined Total (Investments + EF)', '-', '-', fmt(d.originalTotal + ef.originalTotal), fmt(d.total + ef.total), fmtSignedAmount((d.total + ef.total) - (d.originalTotal + ef.originalTotal), fmt)]
-          : ['', 'Combined Total (Investments + EF)', '-', fmt(d.originalTotal + ef.originalTotal), fmt(d.total + ef.total), fmtSignedAmount((d.total + ef.total) - (d.originalTotal + ef.originalTotal), fmt)]
-        : hasNotes
-          ? ['', 'Combined Total (Investments + EF)', '-', '-', fmt(d.total + ef.total)]
-          : ['', 'Combined Total (Investments + EF)', '-', fmt(d.total + ef.total)],
-    );
-
-    const head = d.cvOn
-      ? hasNotes
-        ? ['#', 'Entry', 'Period', 'Notes', 'Original', 'Current', 'Gain / Loss']
-        : ['#', 'Entry', 'Period', 'Original', 'Current', 'Gain / Loss']
-      : hasNotes
-        ? ['#', 'Entry', 'Period', 'Notes', 'Saved']
-        : ['#', 'Entry', 'Period', 'Saved'];
-
-    renderStyledTable(doc, `Emergency Fund (${ef.entries.length} entries)`, y, head, efRows, {
-      headColor: [5, 150, 105],
-      stripeColor: [236, 253, 245],
-      totalRowIndex: efRows.length - 1,
-      numericCols: d.cvOn ? (hasNotes ? [0, 4, 5, 6] : [0, 3, 4, 5]) : hasNotes ? [0, 4] : [0, 3],
-      gainCol: d.cvOn ? (hasNotes ? 6 : 5) : undefined,
-      columnWidths: { 0: 9 },
+          ? [1, 2]
+          : [1],
+      gainCol: d.cvOn ? (hasMonthCount ? 4 : 3) : undefined,
     });
   }
 
