@@ -1,6 +1,7 @@
 import { useSavings } from '@/hooks/useSavings';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import DetailPageShell from '@/components/DetailPageShell';
 import { Trash2 } from 'lucide-react';
 
@@ -8,8 +9,9 @@ export default function SavingsThisMonth() {
   const { month, year, label } = useMonthYear();
   const { data, remove } = useSavings(month, year);
   const { formatAmount } = useCurrency();
+  const { filterVisible } = useInvestmentPrefs();
 
-  const rows = (data || []).filter(s => s.type !== 'Emergency Fund');
+  const rows = filterVisible(data).filter(s => s.type !== 'Emergency Fund');
   const total = rows.reduce((s, r) => s + Number(r.amount_invested), 0);
 
   return (

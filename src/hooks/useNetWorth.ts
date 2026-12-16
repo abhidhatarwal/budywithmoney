@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 import { useAllSavings } from '@/hooks/useSavings';
 import { recordAction } from '@/lib/actionHistory';
@@ -37,6 +38,7 @@ export function useNetWorthData() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { project } = useCurrentValue();
+  const { filterVisible } = useInvestmentPrefs();
   const { isEnabled } = usePageAccess();
   const { data: allSavings, isLoading: savingsLoading } = useAllSavings();
 
@@ -76,7 +78,8 @@ export function useNetWorthData() {
   const incomingEnabled = isEnabled('incoming');
   const outgoingEnabled = isEnabled('outgoing');
   const appSources: NetWorthAppSource[] = useMemo(() => {
-    const byType = savingsByType(savingsEnabled ? allSavings as any : [], (amt, month, year, type) => project(amt, month, year, type));
+    const visibleSavings = savingsEnabled ? filterVisible(allSavings) : [];
+    const byType = savingsByType(visibleSavings, (amt, month, year, type) => project(amt, month, year, type));
     return buildAppSources(byType, {
       lended: incomingEnabled ? ledgerQ.data?.lended ?? 0 : 0,
       borrowed: outgoingEnabled ? ledgerQ.data?.borrowed ?? 0 : 0,
@@ -86,7 +89,7 @@ export function useNetWorthData() {
       if (src.key === 'ledger:borrowed') return outgoingEnabled;
       return true;
     });
-  }, [allSavings, ledgerQ.data, project, savingsEnabled, incomingEnabled, outgoingEnabled]);
+  }, [allSavings, ledgerQ.data, project, savingsEnabled, incomingEnabled, outgoingEnabled, filterVisible]);
 
   const rows: NetWorthRow[] = useMemo(
     () => buildNetWorthRows(appSources, items as unknown as NetWorthItemRecord[] | undefined),

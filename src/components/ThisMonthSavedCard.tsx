@@ -8,6 +8,7 @@ import { PiggyBank, Plus, Minus, Pencil, Trash2, History, Save, X } from 'lucide
 import DatePickerField from '@/components/DatePickerField';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -90,17 +91,19 @@ export default function ThisMonthSavedCard({ month, year }: Props) {
   });
 
   const { project, isAnyOn, getCat } = useCurrentValue();
-  const entryTypes = useMemo(() => [...new Set((entries || []).map(e => e.type))], [entries]);
+  const { filterVisible } = useInvestmentPrefs();
+  const visibleEntries = useMemo(() => filterVisible(entries), [filterVisible, entries]);
+  const entryTypes = useMemo(() => [...new Set(visibleEntries.map(e => e.type))], [visibleEntries]);
   const cvOn = isAnyOn(entryTypes);
   const cvRates = useMemo(
     () => [...new Set(entryTypes.filter(t => getCat(t).enabled).map(t => getCat(t).rate))],
     [entryTypes, getCat]);
   const thisMonth = useMemo(() =>
-    (entries || []).filter(e => e.month === month && e.year === year).reduce((s, e) => {
+    visibleEntries.filter(e => e.month === month && e.year === year).reduce((s, e) => {
       const amt = Number(e.amount_invested);
       return s + project(amt, e.month, e.year, e.type);
     }, 0),
-    [entries, month, year, project]);
+    [visibleEntries, month, year, project]);
   const typeOptions = useMemo(() => collectSavingsTypes(entries), [entries]);
 
   const resetForm = () => {

@@ -6,6 +6,7 @@ import { useLedger } from '@/hooks/useLedger';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Award, LayoutGrid } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
@@ -169,13 +170,16 @@ const Dashboard = () => {
   const moneyCanSpend = dashboardTotals.moneyToSpend;
 
   const cv = useCurrentValue();
+  const { filterVisible } = useInvestmentPrefs();
+  const visibleSavings = useMemo(() => filterVisible(savings.data), [filterVisible, savings.data]);
+  const visibleAllSavings = useMemo(() => filterVisible(allSavings.data), [filterVisible, allSavings.data]);
   const projectAmt = (r: { amount_invested: number | string; month: number; year: number; type: string }) => {
     const amt = Number(r.amount_invested);
     return cv.project(amt, r.month, r.year, r.type);
   };
 
   const manualSavingsByType: Record<string, number> = {};
-  savings.data?.forEach(s => {
+  visibleSavings.forEach(s => {
     if (s.type !== 'Emergency Fund') {
       manualSavingsByType[s.type] = (manualSavingsByType[s.type] || 0) + projectAmt(s);
     }
@@ -187,14 +191,14 @@ const Dashboard = () => {
   }
   const totalSavings = isEnabled('savings') ? Object.values(mergedSavingsByType).reduce((s, v) => s + v, 0) : 0;
   const origTotalSavings = isEnabled('savings')
-    ? (savings.data || []).filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0)
+    ? visibleSavings.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0)
       + Object.values(txSavings).reduce((s, v) => s + v, 0)
     : 0;
 
-  const emergencyFund = isEnabled('savings') ? allSavings.data?.filter(s => s.type === 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) || 0 : 0;
-  const coreInvestments = isEnabled('savings') ? allSavings.data?.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) || 0 : 0;
+  const emergencyFund = isEnabled('savings') ? visibleAllSavings.filter(s => s.type === 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) : 0;
+  const coreInvestments = isEnabled('savings') ? visibleAllSavings.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + projectAmt(r), 0) : 0;
   const allTimeInvestment = coreInvestments + emergencyFund;
-  const invCvOn = cv.isAnyOn((allSavings.data || []).map(s => s.type));
+  const invCvOn = cv.isAnyOn(visibleAllSavings.map(s => s.type));
 
   // Monthly salary from profile → drives investment %
   const profileQ = useQuery({
@@ -413,11 +417,6 @@ const Dashboard = () => {
                 <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">
                   {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
                 </p>
-                {emergencyFund > 0 && (
-                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                    Includes Emergency Fund ({hideAmounts ? '••••••' : formatAmount(emergencyFund)})
-                  </p>
-                )}
               </div>
             </div>
           </button>

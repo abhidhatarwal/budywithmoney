@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllSavings } from '@/hooks/useSavings';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { ArrowLeft, Calculator, Plus, Trash2 } from 'lucide-react';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -130,9 +131,10 @@ function LumpsumCalc() {
 
 function FutureCapitalCalc() {
   const { data: allSavings } = useAllSavings();
+  const { filterVisible } = useInvestmentPrefs();
   const currentCorpus = useMemo(
-    () => (allSavings || []).filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0),
-    [allSavings],
+    () => filterVisible(allSavings).filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0),
+    [allSavings, filterVisible],
   );
   const [corpus, setCorpus] = useState('');
   const [monthly, setMonthly] = useState('');

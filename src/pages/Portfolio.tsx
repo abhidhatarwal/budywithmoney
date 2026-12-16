@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllSavings, collectSavingsTypes } from '@/hooks/useSavings';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import CurrentValueDropdown from '@/components/CurrentValueDropdown';
 import { exportPortfolioReport } from '@/lib/portfolioReport';
-import { ArrowLeft, Briefcase, PieChart as PieIcon, BarChart3, FileDown } from 'lucide-react';
+import { ArrowLeft, Briefcase, PieChart as PieIcon, BarChart3, FileDown, EyeOff } from 'lucide-react';
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   LineChart, Line, CartesianGrid,
@@ -26,24 +29,47 @@ export default function Portfolio() {
   const { formatAmount, symbol } = useCurrency();
   const { data: allSavings } = useAllSavings();
   const [scope, setScope] = useState<Scope>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { project, isAnyOn } = useCurrentValue();
+  const { isHidden, isInTrend, setHidden, setInTrend, filterVisible, filterTrend } = useInvestmentPrefs();
   const val = (s: { amount_invested: number | string; month: number; year: number; type: string }) =>
     project(Number(s.amount_invested), s.month, s.year, s.type);
   const raw = (s: { amount_invested: number | string }) => Number(s.amount_invested);
-  const cvTypes = useMemo(() => [...collectSavingsTypes(allSavings), 'Emergency Fund'], [allSavings]);
+
+  const allEntries = useMemo(() => allSavings || [], [allSavings]);
+  const visibleAllEntries = useMemo(() => filterVisible(allEntries), [filterVisible, allEntries]);
+  const rawScoped = useMemo(
+    () => (scope === 'this' ? allEntries.filter(s => s.month === month && s.year === year) : allEntries),
+    [allEntries, scope, month, year],
+  );
+  const scoped = useMemo(() => filterVisible(rawScoped), [filterVisible, rawScoped]);
+
+  const cvTypes = useMemo(() => {
+    const visibleTypes = collectSavingsTypes(visibleAllEntries);
+    if (!isHidden('Emergency Fund')) visibleTypes.push('Emergency Fund');
+    return visibleTypes;
+  }, [visibleAllEntries, isHidden]);
   const cvOn = isAnyOn(cvTypes);
   const heroLabel = `${scope === 'all' ? 'All-Time Invested' : `Invested in ${label}`}${cvOn ? ' · Current Value' : ''}`;
 
-  const allEntries = useMemo(() => allSavings || [], [allSavings]);
-  const scoped = useMemo(() => scope === 'this' ? allEntries.filter(s => s.month === month && s.year === year) : allEntries, [allEntries, scope, month, year]);
   const origTotal = scoped.reduce((s, r) => s + raw(r), 0);
-
   const total = scoped.reduce((s, r) => s + val(r), 0);
   const efScoped = useMemo(() => scoped.filter(s => s.type === 'Emergency Fund'), [scoped]);
   const efTotal = efScoped.reduce((s, r) => s + project(Number(r.amount_invested), r.month, r.year, r.type), 0);
   const efOrigTotal = efScoped.reduce((s, r) => s + raw(r), 0);
 
-  // Aggregations
+  // Category cards include hidden categories so users can tap to unhide them,
+  // while all portfolio totals & charts strictly exclude hidden categories.
+  const allByType: Record<string, number> = {};
+  rawScoped.forEach(s => { allByType[s.type] = (allByType[s.type] || 0) + val(s); });
+  const categoryCards = Object.entries(allByType).sort((a, b) => {
+    const ha = isHidden(a[0]) ? 1 : 0;
+    const hb = isHidden(b[0]) ? 1 : 0;
+    if (ha !== hb) return ha - hb;
+    return b[1] - a[1];
+  });
+
+  // Aggregations (visible categories only)
   const byType: Record<string, number> = {};
   scoped.forEach(s => { byType[s.type] = (byType[s.type] || 0) + val(s); });
   const byName: Record<string, number> = {};
@@ -52,10 +78,10 @@ export default function Portfolio() {
   const pieByType = Object.entries(byType).filter(([, v]) => v !== 0).map(([name, value]) => ({ name, value }));
   const pieByName = Object.entries(byName).filter(([, v]) => v !== 0).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 8);
 
-  // Monthly trend (all-time view, including Emergency Fund)
+  // Past months table (visible categories)
   const byMonth = useMemo(() => {
     const m: Record<string, { k: string; year: number; month: number; total: number; orig: number }> = {};
-    allEntries.forEach(s => {
+    visibleAllEntries.forEach(s => {
       const k = `${s.year}-${String(s.month).padStart(2, '0')}`;
       if (!m[k]) m[k] = { k, year: s.year, month: s.month, total: 0, orig: 0 };
       const amt = Number(s.amount_invested);
@@ -63,13 +89,44 @@ export default function Portfolio() {
       m[k].orig += amt;
     });
     return Object.values(m).sort((a, b) => (a.year - b.year) || (a.month - b.month));
-  }, [allEntries, project]);
+  }, [visibleAllEntries, project]);
 
-  const lineData = byMonth.map(r => ({
+  // Monthly trend chart (excludes hidden categories + Emergency Fund & Lended Loan by default)
+  const trendEntries = useMemo(() => filterTrend(allEntries), [filterTrend, allEntries]);
+  const trendByMonth = useMemo(() => {
+    const m: Record<string, { k: string; year: number; month: number; total: number; orig: number }> = {};
+    trendEntries.forEach(s => {
+      const k = `${s.year}-${String(s.month).padStart(2, '0')}`;
+      if (!m[k]) m[k] = { k, year: s.year, month: s.month, total: 0, orig: 0 };
+      const amt = Number(s.amount_invested);
+      m[k].total += project(amt, s.month, s.year, s.type);
+      m[k].orig += amt;
+    });
+    return Object.values(m).sort((a, b) => (a.year - b.year) || (a.month - b.month));
+  }, [trendEntries, project]);
+
+  const lineData = trendByMonth.map(r => ({
     label: `${MONTHS[r.month - 1]} ${String(r.year).slice(-2)}`,
     Invested: Number(r.total.toFixed(2)),
     Original: Number(r.orig.toFixed(2)),
   }));
+
+  const selectedEntries = useMemo(
+    () => (selectedCategory ? rawScoped.filter(s => s.type === selectedCategory) : []),
+    [rawScoped, selectedCategory],
+  );
+  const selectedHoldings = useMemo(() => {
+    const map = new Map<string, { name: string; total: number; orig: number }>();
+    selectedEntries.forEach(s => {
+      const cur = map.get(s.name) ?? { name: s.name, total: 0, orig: 0 };
+      cur.total += project(Number(s.amount_invested), s.month, s.year, s.type);
+      cur.orig += Number(s.amount_invested);
+      map.set(s.name, cur);
+    });
+    return [...map.values()].sort((a, b) => b.total - a.total);
+  }, [selectedEntries, project]);
+  const selectedTotal = selectedHoldings.reduce((s, h) => s + h.total, 0);
+  const selectedOrigTotal = selectedHoldings.reduce((s, h) => s + h.orig, 0);
 
   const [reportBusy, setReportBusy] = useState(false);
   const downloadReport = async () => {
@@ -169,7 +226,6 @@ export default function Portfolio() {
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{heroLabel}</p>
                 <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(total)}</p>
-                {efTotal > 0 && <p className="text-[11px] text-muted-foreground mt-0.5">Includes Emergency Fund: {formatAmount(efTotal)}</p>}
                 {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5">Original invested: {formatAmount(origTotal)}</p>}
               </div>
             </div>
@@ -188,19 +244,34 @@ export default function Portfolio() {
 
         {/* Type cards */}
         <div className="grid grid-cols-2 gap-3">
-          {Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, v], i) => (
-            <Card key={t} className="border-0 shadow-sm rounded-2xl">
-              <CardContent className="p-3">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
-                  <p className="text-[11px] text-muted-foreground">{t}</p>
-                </div>
-                <p className="text-base font-bold text-foreground">{formatAmount(v)}</p>
-                <p className="text-[10px] text-muted-foreground">{total > 0 ? ((v / total) * 100).toFixed(1) : 0}% of total</p>
-              </CardContent>
-            </Card>
-          ))}
-          {Object.keys(byType).length === 0 && (
+          {categoryCards.map(([t, v], i) => {
+            const hidden = isHidden(t);
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setSelectedCategory(t)}
+                className={`text-left transition active:scale-[0.98] ${hidden ? 'opacity-55' : ''}`}
+              >
+                <Card className={`border-0 shadow-sm rounded-2xl h-full ${hidden ? 'ring-1 ring-dashed ring-border bg-muted/40' : ''}`}>
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between gap-1.5 mb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: COLORS[i % COLORS.length] }} />
+                        <p className="text-[11px] text-muted-foreground truncate">{t}</p>
+                      </div>
+                      {hidden && <EyeOff className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+                    </div>
+                    <p className={`text-base font-bold ${hidden ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{formatAmount(v)}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {hidden ? 'Hidden' : `${total > 0 ? ((v / total) * 100).toFixed(1) : 0}% of total`}
+                    </p>
+                  </CardContent>
+                </Card>
+              </button>
+            );
+          })}
+          {categoryCards.length === 0 && (
             <p className="col-span-2 text-xs text-muted-foreground text-center py-4">No investments {scope === 'this' ? 'this month' : 'yet'}.</p>
           )}
         </div>
@@ -275,8 +346,8 @@ export default function Portfolio() {
                 <div className="flex items-center justify-between px-4 py-3 bg-violet-500/10 font-bold">
                   <span className="text-sm">Grand Total</span>
                   <div className="text-right">
-                    <span className="text-sm text-violet-600">{formatAmount(allEntries.reduce((s, r) => s + val(r), 0))}</span>
-                    {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(allEntries.reduce((s, r) => s + raw(r), 0))}</p>}
+                    <span className="text-sm text-violet-600">{formatAmount(visibleAllEntries.reduce((s, r) => s + val(r), 0))}</span>
+                    {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(visibleAllEntries.reduce((s, r) => s + raw(r), 0))}</p>}
                   </div>
                 </div>
               </div>
@@ -304,6 +375,55 @@ export default function Portfolio() {
           </Card>
         )}
       </div>
+
+      <Dialog open={selectedCategory !== null} onOpenChange={(open) => { if (!open) setSelectedCategory(null); }}>
+        <DialogContent className="max-w-sm w-[94vw] rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>{selectedCategory}</DialogTitle>
+          </DialogHeader>
+          {selectedCategory && (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-muted/40 p-3.5 text-center">
+                <p className="text-2xl font-bold text-foreground">{formatAmount(selectedTotal)}</p>
+                {cvOn && selectedOrigTotal !== selectedTotal && (
+                  <p className="text-xs text-muted-foreground mt-0.5">Original: {formatAmount(selectedOrigTotal)}</p>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-border/50 divide-y divide-border/50">
+                <label className="flex items-center justify-between px-3.5 py-3 cursor-pointer">
+                  <span className="text-sm font-medium text-foreground">Hide category</span>
+                  <Switch
+                    checked={isHidden(selectedCategory)}
+                    onCheckedChange={(v) => setHidden(selectedCategory, v)}
+                  />
+                </label>
+                <label className="flex items-center justify-between px-3.5 py-3 cursor-pointer">
+                  <span className={`text-sm font-medium ${isHidden(selectedCategory) ? 'text-muted-foreground' : 'text-foreground'}`}>
+                    Show in monthly trend chart
+                  </span>
+                  <Switch
+                    checked={isInTrend(selectedCategory)}
+                    disabled={isHidden(selectedCategory)}
+                    onCheckedChange={(v) => setInTrend(selectedCategory, v)}
+                  />
+                </label>
+              </div>
+
+              {selectedHoldings.length > 0 && (
+                <div className="rounded-2xl border border-border/50 divide-y divide-border/40 max-h-56 overflow-y-auto">
+                  {selectedHoldings.map(h => (
+                    <div key={h.name} className="flex items-center justify-between px-3.5 py-2.5 text-sm">
+                      <span className="font-medium text-foreground truncate pr-2">{h.name}</span>
+                      <span className="font-semibold text-foreground shrink-0">{formatAmount(h.total)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

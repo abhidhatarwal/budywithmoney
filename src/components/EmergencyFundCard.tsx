@@ -7,6 +7,7 @@ import { Shield, Plus, Minus, Pencil, Trash2, History, Save, X } from 'lucide-re
 import DatePickerField from '@/components/DatePickerField';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,6 +21,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
   const { user } = useAuth();
   const { formatAmount, currency } = useCurrency();
   const { isOn, project } = useCurrentValue();
+  const { isHidden } = useInvestmentPrefs();
   const cvEnabled = isOn('Emergency Fund');
   const qc = useQueryClient();
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -92,13 +94,14 @@ export default function EmergencyFundCard({ month, year }: Props) {
     onSuccess: () => { invalidate(); toast.success('Deleted'); },
   });
 
-  const total = useMemo(() => (entries || []).reduce((s, e) => {
+  const efHidden = isHidden('Emergency Fund');
+  const total = useMemo(() => efHidden ? 0 : (entries || []).reduce((s, e) => {
     const amt = Number(e.amount_invested);
     return s + project(amt, e.month, e.year, 'Emergency Fund');
-  }, 0), [entries, project]);
+  }, 0), [entries, project, efHidden]);
   const thisMonth = useMemo(() =>
-    (entries || []).filter(e => e.month === month && e.year === year).reduce((s, e) => s + Number(e.amount_invested), 0),
-    [entries, month, year]);
+    efHidden ? 0 : (entries || []).filter(e => e.month === month && e.year === year).reduce((s, e) => s + Number(e.amount_invested), 0),
+    [entries, month, year, efHidden]);
 
   const resetForm = () => {
     setForm({ amount: '', notes: '', date: new Date().toISOString().split('T')[0] });

@@ -4,6 +4,7 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Badge } from '@/components/ui/badge';
 import CurrentValueDropdown from '@/components/CurrentValueDropdown';
 import { useMemo } from 'react';
@@ -18,10 +19,16 @@ export default function SavingsPage() {
   const { formatAmount } = useCurrency();
   const { features } = useBetaFeatures();
   const { project, isAnyOn } = useCurrentValue();
+  const { filterVisible, isHidden } = useInvestmentPrefs();
 
-  const cvTypes = useMemo(() => [...collectSavingsTypes(allSavings), 'Emergency Fund'], [allSavings]);
+  const visibleAllSavings = useMemo(() => filterVisible(allSavings), [filterVisible, allSavings]);
+  const cvTypes = useMemo(() => {
+    const list = collectSavingsTypes(visibleAllSavings);
+    if (!isHidden('Emergency Fund')) list.push('Emergency Fund');
+    return list;
+  }, [visibleAllSavings, isHidden]);
 
-  const allTimeTotal = (allSavings || [])
+  const allTimeTotal = visibleAllSavings
     .reduce((s, r) => s + project(Number(r.amount_invested), r.month, r.year, r.type), 0);
 
   return (
@@ -47,7 +54,6 @@ export default function SavingsPage() {
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Portfolio</p>
-                <p className="text-xs text-muted-foreground">All-time investments incl. Emergency Fund</p>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -55,7 +61,7 @@ export default function SavingsPage() {
           <div className="mt-4 flex items-end justify-between">
             <div>
               <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(allTimeTotal)}</p>
-              <p className="text-[10px] text-muted-foreground mt-1">{isAnyOn(cvTypes) ? 'Current value · per-category rates — tap for charts & breakdowns' : 'Tap to view charts & breakdowns'}</p>
+              {isAnyOn(cvTypes) && <p className="text-[10px] text-muted-foreground mt-1">Current value</p>}
             </div>
             <TrendingUp className="w-6 h-6 text-fuchsia-500" />
           </div>

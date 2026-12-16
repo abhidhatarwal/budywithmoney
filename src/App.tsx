@@ -9,6 +9,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { MonthYearProvider } from "@/contexts/MonthYearContext";
 import { BetaFeaturesProvider } from "@/contexts/BetaFeaturesContext";
 import { CurrentValueProvider } from "@/contexts/CurrentValueContext";
+import { InvestmentPrefsProvider } from "@/contexts/InvestmentPrefsContext";
 import { PageAccessProvider, usePageAccess } from "@/contexts/PageAccessContext";
 import { pageForPath } from "@/lib/pageSettings";
 import { useLedgerFlagsSync } from "@/hooks/useLedgerFlagsSync";
@@ -100,6 +101,7 @@ const App = () => (
           <CurrencyProvider>
           <MonthYearProvider>
             <CurrentValueProvider>
+            <InvestmentPrefsProvider>
             <BetaFeaturesProvider>
             <TooltipProvider>
               <Toaster />
@@ -154,6 +156,7 @@ const App = () => (
               </Routes>
             </TooltipProvider>
             </BetaFeaturesProvider>
+            </InvestmentPrefsProvider>
             </CurrentValueProvider>
           </MonthYearProvider>
         </CurrencyProvider>

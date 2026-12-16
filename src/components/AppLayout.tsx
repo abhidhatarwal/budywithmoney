@@ -13,6 +13,7 @@ import BadgesDialog, { type BadgeDef } from '@/components/BadgesDialog';
 import FloatingCalculator from '@/components/FloatingCalculator';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 
 const tabs = [
   { key: 'budget', path: '/budget', label: 'Budget', icon: Wallet },
@@ -27,6 +28,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const { month, year, useCycle, salaryDate, cycleStart, cycleEnd } = useMonthYear();
   const { isEnabled } = usePageAccess();
+  const { filterVisible } = useInvestmentPrefs();
   const budget = useSalaryBudget(month, year);
   const incoming = useIncoming(month, year);
   const outgoing = useOutgoing(month, year);
@@ -48,13 +50,15 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const totalPlanned = isEnabled('budget') ? budget.data?.reduce((s, r) => s + Number(r.planned), 0) || 0 : 0;
   const totalActual = isEnabled('budget') && isEnabled('transactions') ? Object.values(actualMap).reduce((s, v) => s + v, 0) : 0;
   const totalIncoming = isEnabled('incoming') ? incoming.data?.reduce((s, r) => s + Number(r.amount), 0) || 0 : 0;
-  const totalSavingsVal = isEnabled('savings') ? savings.data?.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0) || 0 : 0;
-  const emergencyFund = isEnabled('savings') ? allSavings.data?.filter(s => s.type === 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0) || 0 : 0;
+  const visibleSavings = filterVisible(savings.data);
+  const visibleAllSavings = filterVisible(allSavings.data);
+  const totalSavingsVal = isEnabled('savings') ? visibleSavings.filter(s => s.type !== 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0) : 0;
+  const emergencyFund = isEnabled('savings') ? visibleAllSavings.filter(s => s.type === 'Emergency Fund').reduce((s, r) => s + Number(r.amount_invested), 0) : 0;
   const totalVariance = isEnabled('budget') && isEnabled('transactions')
     ? budget.data?.reduce((s, r) => s + (Number(r.planned) - (actualMap[r.source] || 0)), 0) || 0
     : 0;
   const savingsRate = totalPlanned > 0 ? (totalSavingsVal / totalPlanned) * 100 : 0;
-  const savingsTypeCount = isEnabled('savings') ? new Set(savings.data?.filter(s => s.type !== 'Emergency Fund').map(s => s.type)).size : 0;
+  const savingsTypeCount = isEnabled('savings') ? new Set(visibleSavings.filter(s => s.type !== 'Emergency Fund').map(s => s.type)).size : 0;
 
   void { totalVariance, totalPlanned, savingsRate, totalSavings: totalSavingsVal, savingsTypeCount, emergencyFund, totalIncoming, totalActual };
 

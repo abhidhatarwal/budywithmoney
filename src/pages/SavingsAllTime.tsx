@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAllSavings } from '@/hooks/useSavings';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import DetailPageShell from '@/components/DetailPageShell';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -10,11 +11,13 @@ export default function SavingsAllTime() {
   const { data } = useAllSavings();
   const { formatAmount } = useCurrency();
   const { project, isAnyOn } = useCurrentValue();
-  const cvOn = isAnyOn((data || []).map(s => s.type));
+  const { filterVisible } = useInvestmentPrefs();
+  const visibleData = useMemo(() => filterVisible(data), [filterVisible, data]);
+  const cvOn = isAnyOn(visibleData.map(s => s.type));
 
   const byMonth = useMemo(() => {
     const map: Record<string, { year: number; month: number; total: number; original: number; count: number }> = {};
-    (data || []).filter(s => s.type !== 'Emergency Fund').forEach(s => {
+    visibleData.filter(s => s.type !== 'Emergency Fund').forEach(s => {
       const k = `${s.year}-${String(s.month).padStart(2, '0')}`;
       if (!map[k]) map[k] = { year: s.year, month: s.month, total: 0, original: 0, count: 0 };
       const amt = Number(s.amount_invested);
@@ -23,7 +26,7 @@ export default function SavingsAllTime() {
       map[k].count += 1;
     });
     return Object.entries(map).map(([k, v]) => ({ k, ...v })).sort((a, b) => (b.year - a.year) || (b.month - a.month));
-  }, [data, project]);
+  }, [visibleData, project]);
 
   const grand = byMonth.reduce((s, r) => s + r.total, 0);
   const grandOriginal = byMonth.reduce((s, r) => s + r.original, 0);
