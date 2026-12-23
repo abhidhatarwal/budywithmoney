@@ -100,37 +100,37 @@ export function exportAllToExcel(
   merges.push({ s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 6 } });
 
   // ---- Summary ----
-  pushSection('SUMMARY', '6366F1');
-  rows.push([HEAD('Metric'), HEAD('Value'), {}, HEAD('Metric'), HEAD('Value'), {}, {}]);
-  rows.push([ROW('Total Income'), ROW(totalIncoming, { num: true, bg: 'DCFCE7' }), {}, ROW('Total Budget'), ROW(totalPlanned, { num: true, bg: 'EDE9FE' }), {}, {}]);
-  rows.push([ROW('Total Outgoing'), ROW(totalOutgoing, { num: true, bg: 'FEE2E2' }), {}, ROW('Total Spent'), ROW(totalActual, { num: true, bg: 'FED7AA' }), {}, {}]);
-  rows.push([ROW('Remaining'), ROW(totalIncoming - totalOutgoing, { num: true, bg: 'DBEAFE' }), {}, ROW('Budget Left'), ROW(totalPlanned - totalActual, { num: true, bg: 'CCFBF1' }), {}, {}]);
+  pushSection('SUMMARY', '065F46');
+  rows.push([HEAD('Metric', '065F46'), HEAD('Value', '065F46'), {}, HEAD('Metric', '065F46'), HEAD('Value', '065F46'), {}, {}]);
+  rows.push([ROW('Total Income'), ROW(totalIncoming, { num: true, bg: 'D1FAE5' }), {}, ROW('Total Budget'), ROW(totalPlanned, { num: true, bg: 'ECFDF5' }), {}, {}]);
+  rows.push([ROW('Total Outgoing'), ROW(totalOutgoing, { num: true, bg: 'F8FAFC' }), {}, ROW('Total Spent'), ROW(totalActual, { num: true, bg: 'F8FAFC' }), {}, {}]);
+  rows.push([ROW('Remaining'), ROW(totalIncoming - totalOutgoing, { num: true, bg: 'D1FAE5' }), {}, ROW('Budget Left'), ROW(totalPlanned - totalActual, { num: true, bg: 'ECFDF5' }), {}, {}]);
 
   // ---- Budget ----
-  pushSection('BUDGET', '8B5CF6');
-  rows.push([HEAD('Source', '8B5CF6'), HEAD('Planned', '8B5CF6'), HEAD('Actual', '8B5CF6'), HEAD('Variance', '8B5CF6'), {}, {}, {}]);
+  pushSection('BUDGET', '10B981');
+  rows.push([HEAD('Source', '10B981'), HEAD('Planned', '10B981'), HEAD('Actual', '10B981'), HEAD('Variance', '10B981'), {}, {}, {}]);
   budget.forEach(r => {
     const actual = actualMap[r.source] || 0;
     const variance = Number(r.planned) - actual;
-    rows.push([ROW(r.source), ROW(Number(r.planned), { num: true }), ROW(actual, { num: true }), ROW(variance, { num: true, bg: variance < 0 ? 'FEE2E2' : 'DCFCE7' })]);
+    rows.push([ROW(r.source), ROW(Number(r.planned), { num: true }), ROW(actual, { num: true }), ROW(variance, { num: true, bg: variance < 0 ? 'FEE2E2' : 'D1FAE5' })]);
   });
   rows.push([TOTAL('TOTAL'), TOTAL(totalPlanned, { num: true }), TOTAL(totalActual, { num: true }), TOTAL(totalPlanned - totalActual, { num: true })]);
 
   // ---- Incoming ----
-  pushSection('INCOMING', '10B981');
-  rows.push([HEAD('Source', '10B981'), HEAD('Amount', '10B981'), {}, {}, {}, {}, {}]);
+  pushSection('INCOMING', '065F46');
+  rows.push([HEAD('Source', '065F46'), HEAD('Amount', '065F46'), {}, {}, {}, {}, {}]);
   incoming.forEach(r => rows.push([ROW(r.source), ROW(Number(r.amount), { num: true })]));
   rows.push([TOTAL('TOTAL INCOMING (matches dashboard)', { bg: 'A7F3D0' }), TOTAL(totalIncoming, { num: true, bg: 'A7F3D0' })]);
 
   // ---- Outgoing ----
-  pushSection('OUTGOING', 'F43F5E');
-  rows.push([HEAD('Category', 'F43F5E'), HEAD('Amount', 'F43F5E'), {}, {}, {}, {}, {}]);
+  pushSection('OUTGOING', '047857');
+  rows.push([HEAD('Category', '047857'), HEAD('Amount', '047857'), {}, {}, {}, {}, {}]);
   outgoing.forEach(r => rows.push([ROW(r.category), ROW(Number(r.amount), { num: true })]));
-  rows.push([TOTAL('TOTAL OUTGOING (matches dashboard)', { bg: 'FECACA' }), TOTAL(totalOutgoing, { num: true, bg: 'FECACA' })]);
+  rows.push([TOTAL('TOTAL OUTGOING (matches dashboard)', { bg: 'D1FAE5' }), TOTAL(totalOutgoing, { num: true, bg: 'D1FAE5' })]);
 
   // ---- Transactions ----
-  pushSection('TRANSACTIONS', 'F59E0B');
-  rows.push([HEAD('Date', 'F59E0B'), HEAD('Category', 'F59E0B'), HEAD('Amount', 'F59E0B'), HEAD('Method', 'F59E0B'), HEAD('Deduct From', 'F59E0B'), HEAD('To Be Paid', 'F59E0B'), HEAD('Notes', 'F59E0B')]);
+  pushSection('TRANSACTIONS', '10B981');
+  rows.push([HEAD('Date', '10B981'), HEAD('Category', '10B981'), HEAD('Amount', '10B981'), HEAD('Method', '10B981'), HEAD('Deduct From', '10B981'), HEAD('To Be Paid', '10B981'), HEAD('Notes', '10B981')]);
   transactions.forEach(t => rows.push([
     ROW(t.date), ROW(t.category_name), ROW(Number(t.amount), { num: true }),
     ROW(t.payment_method), ROW(t.deduct_from_name || ''), ROW(t.to_be_paid_name || ''), ROW(t.notes || ''),
@@ -138,7 +138,7 @@ export function exportAllToExcel(
 
   // ---- Ledgers ----
   ledgers.filter(l => l.entries.length).forEach(l => {
-    const color = l.side === 'in' ? '14B8A6' : 'EC4899';
+    const color = l.side === 'in' ? '065F46' : '10B981';
     pushSection(`${l.side === 'in' ? 'INCOMING' : 'OUTGOING'} LEDGER — ${l.ledger}${l.isEmi ? ' (Recurring)' : ''}`, color);
     rows.push([HEAD('Date', color), HEAD('Person / Item', color), HEAD('Amount', color), HEAD('Notes', color), HEAD('Settled', color), {}, {}]);
     l.entries.forEach(e => rows.push([
@@ -195,11 +195,11 @@ export function exportAllToPDF(
   const cardW = (pageWidth - 64 - 16) / 3;
   const cards = [
     { label: 'Total Income', value: totalIncoming, color: [16, 185, 129] },
-    { label: 'Total Outgoing', value: totalOutgoing, color: [244, 63, 94] },
-    { label: 'Remaining', value: totalIncoming - totalOutgoing, color: [99, 102, 241] },
-    { label: 'Total Budget', value: totalPlanned, color: [139, 92, 246] },
-    { label: 'Total Spent', value: totalActual, color: [251, 146, 60] },
-    { label: 'Budget Left', value: totalPlanned - totalActual, color: [14, 165, 233] },
+    { label: 'Total Outgoing', value: totalOutgoing, color: [6, 95, 70] },
+    { label: 'Remaining', value: totalIncoming - totalOutgoing, color: [52, 211, 153] },
+    { label: 'Total Budget', value: totalPlanned, color: [6, 95, 70] },
+    { label: 'Total Spent', value: totalActual, color: [16, 185, 129] },
+    { label: 'Budget Left', value: totalPlanned - totalActual, color: [52, 211, 153] },
   ];
   cards.forEach((c, i) => {
     const col = i % 3;
@@ -234,9 +234,9 @@ export function exportAllToPDF(
       alternateRowStyles: { fillColor: [248, 250, 252] },
       didParseCell: (data) => {
         if (totalRow && data.row.index === body.length && data.section === 'body') {
-          data.cell.styles.fillColor = [239, 246, 255];
+          data.cell.styles.fillColor = [209, 250, 229];
           data.cell.styles.fontStyle = 'bold';
-          data.cell.styles.textColor = [30, 64, 175];
+          data.cell.styles.textColor = [6, 95, 70];
         }
       },
     });
@@ -246,7 +246,7 @@ export function exportAllToPDF(
   table('Budget', ['Source', 'Planned', 'Actual', 'Variance'],
     budget.map(r => [r.source, fmt(Number(r.planned)), fmt(actualMap[r.source] || 0), fmt(Number(r.planned) - (actualMap[r.source] || 0))]),
     ['TOTAL', fmt(totalPlanned), fmt(totalActual), fmt(totalPlanned - totalActual)],
-    [139, 92, 246]);
+    [6, 95, 70]);
 
   table('Incoming', ['Source', 'Amount'],
     incoming.map(r => [r.source, fmt(Number(r.amount))]),
@@ -256,17 +256,17 @@ export function exportAllToPDF(
   table('Outgoing', ['Category', 'Amount'],
     outgoing.map(r => [r.category, fmt(Number(r.amount))]),
     ['TOTAL OUTGOING (dashboard)', fmt(totalOutgoing)],
-    [244, 63, 94]);
+    [6, 95, 70]);
 
   table('Transactions', ['Date', 'Category', 'Amount', 'Method', 'Deduct From', 'To Be Paid', 'Notes'],
     transactions.map(t => [t.date, t.category_name, fmt(Number(t.amount)), t.payment_method, t.deduct_from_name || '-', t.to_be_paid_name || '-', t.notes || '']),
     undefined,
-    [245, 158, 11]);
+    [16, 185, 129]);
 
   ledgers.filter(l => l.entries.length).forEach(l => {
     const open = l.entries.reduce((s, e) => s + (e.is_settled ? 0 : Number(e.amount)), 0);
     const heading = `${l.side === 'in' ? 'Incoming' : 'Outgoing'} Ledger — ${l.ledger}${l.isEmi ? ' (Recurring)' : ''}`;
-    const color: [number, number, number] = l.side === 'in' ? [20, 184, 166] : [236, 72, 153];
+    const color: [number, number, number] = l.side === 'in' ? [6, 95, 70] : [16, 185, 129];
     table(heading,
       ['Date', 'Person / Item', 'Amount', 'Notes', 'Settled'],
       l.entries.map(e => [e.date, e.person_name, fmt(Number(e.amount)), e.notes || '', e.is_settled ? 'Yes' : 'No']),

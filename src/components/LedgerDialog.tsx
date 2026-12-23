@@ -62,8 +62,8 @@ export default function LedgerDialog({ open, onOpenChange, type, windowStart, wi
 
   const isLended = type === 'lended';
   const title = isLended ? 'Lended' : 'Borrowed';
-  const grad = isLended ? 'from-emerald-500 to-teal-400' : 'from-rose-500 to-orange-400';
-  const bg = isLended ? 'from-emerald-500/10 via-card to-teal-500/10' : 'from-rose-500/10 via-card to-orange-500/10';
+  const grad = isLended ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
+  const bg = isLended ? 'from-[#10B981]/12 via-card to-[#34D399]/15' : 'from-[#065F46]/12 via-card to-[#10B981]/12';
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>

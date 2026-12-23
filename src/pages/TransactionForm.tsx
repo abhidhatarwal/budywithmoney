@@ -142,7 +142,7 @@ export default function TransactionFormPage() {
         <button
           type="submit"
           form="tx-form"
-          className="p-2 rounded-full bg-violet-500 text-white hover:bg-violet-600 active:scale-90 transition shadow-md"
+          className="p-2 rounded-full bg-[#065F46] text-white hover:bg-[#065F46]/90 active:scale-90 transition shadow-md"
           aria-label="Save transaction"
         >
           <Check className="w-4 h-4" />
@@ -150,7 +150,7 @@ export default function TransactionFormPage() {
       }
     >
       <form id="tx-form" onSubmit={handleSubmit} className="space-y-2">
-        <div className="rounded-2xl bg-gradient-to-br from-violet-500/10 via-fuchsia-500/10 to-pink-500/10 p-2 border border-border/40">
+        <div className="rounded-2xl bg-gradient-to-br from-[#065F46]/10 via-[#10B981]/10 to-[#34D399]/15 p-2 border border-border/40">
           <div className="flex items-center justify-center gap-2">
             <span className="text-2xl font-bold text-muted-foreground">{txSymbol}</span>
             <Input
@@ -258,7 +258,7 @@ export default function TransactionFormPage() {
           <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className="h-10 text-sm" placeholder="Optional" />
         </Field>
 
-        <Button type="submit" className="w-full h-11 rounded-2xl text-sm font-semibold bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 active:scale-95 transition">
+        <Button type="submit" className="w-full h-11 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 active:scale-95 transition">
           {editing ? 'Save Changes' : 'Add Transaction'}
         </Button>
       </form>

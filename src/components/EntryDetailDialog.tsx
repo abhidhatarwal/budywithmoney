@@ -27,19 +27,19 @@ interface Props {
 }
 
 const GRADIENT: Record<EntryKind, string> = {
-  budget: 'from-blue-500/15 via-card to-indigo-500/15',
-  incoming: 'from-emerald-500/15 via-card to-teal-500/15',
-  outgoing: 'from-rose-500/15 via-card to-orange-500/15',
+  budget: 'from-[#065F46]/12 via-card to-[#34D399]/15',
+  incoming: 'from-[#10B981]/15 via-card to-[#34D399]/15',
+  outgoing: 'from-[#065F46]/15 via-card to-[#10B981]/12',
 };
 const TITLE_GRAD: Record<EntryKind, string> = {
-  budget: 'from-blue-500 to-indigo-400',
-  incoming: 'from-emerald-500 to-teal-400',
-  outgoing: 'from-rose-500 to-orange-400',
+  budget: 'from-[#065F46] to-[#10B981]',
+  incoming: 'from-[#065F46] to-[#34D399]',
+  outgoing: 'from-[#065F46] to-[#10B981]',
 };
 const ACTION_GRAD: Record<EntryKind, string> = {
-  budget: 'from-blue-500 via-indigo-500 to-violet-500',
-  incoming: 'from-emerald-500 via-teal-500 to-cyan-500',
-  outgoing: 'from-rose-500 via-orange-500 to-amber-500',
+  budget: 'from-[#065F46] via-[#059669] to-[#10B981]',
+  incoming: 'from-[#065F46] via-[#10B981] to-[#34D399]',
+  outgoing: 'from-[#065F46] via-[#047857] to-[#10B981]',
 };
 const NAME_LABEL: Record<EntryKind, string> = {
   budget: 'Category Name', incoming: 'Source Name', outgoing: 'Category Name',
@@ -178,7 +178,7 @@ export default function EntryDetailDialog({ open, onOpenChange, kind, value, onS
                   </Button>
                 )}
                 {onDelete && !isLocked && (
-                  <Button onClick={() => { onDelete(); onOpenChange(false); }} className="h-12 px-5 rounded-2xl gap-2 font-semibold shadow-lg bg-gradient-to-r from-red-500 to-rose-600 text-white border-0 transition-all duration-300 active:scale-95 hover:shadow-xl">
+                  <Button onClick={() => { onDelete(); onOpenChange(false); }} className="h-12 px-5 rounded-2xl gap-2 font-semibold shadow-lg bg-[#065F46] hover:bg-[#065F46]/90 text-white border-0 transition-all duration-300 active:scale-95 hover:shadow-xl">
                     <Trash2 className="w-5 h-5" />
                   </Button>
                 )}

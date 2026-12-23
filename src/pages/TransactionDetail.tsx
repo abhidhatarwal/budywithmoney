@@ -35,7 +35,7 @@ export default function TransactionDetailPage() {
 
   return (
     <DetailPageShell title="Transaction" closeTo="/transactions">
-      <div className="rounded-3xl bg-gradient-to-br from-violet-500/15 via-fuchsia-500/10 to-pink-500/15 p-6 text-center border border-border/40">
+      <div className="rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/10 to-[#34D399]/15 p-6 text-center border border-border/40">
         <p className="text-xs text-muted-foreground uppercase tracking-wide">{tx.category_name}</p>
         <p className="text-4xl font-bold mt-2">{formatAmount(Number(tx.amount))}</p>
         <p className="text-xs text-muted-foreground mt-1">{tx.date}</p>
@@ -58,7 +58,7 @@ export default function TransactionDetailPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3 pt-1">
-        <Button onClick={() => nav(`/transactions/${tx.id}/edit`)} className="h-14 rounded-2xl gap-2 text-base font-semibold bg-gradient-to-r from-violet-500 to-purple-600 active:scale-95">
+        <Button onClick={() => nav(`/transactions/${tx.id}/edit`)} className="h-14 rounded-2xl gap-2 text-base font-semibold text-white bg-gradient-to-r from-[#065F46] to-[#10B981] active:scale-95">
           <Pencil className="w-5 h-5" /> Edit
         </Button>
         <Button onClick={() => setConfirm(true)} variant="destructive" className="h-14 rounded-2xl gap-2 text-base font-semibold active:scale-95">

@@ -45,11 +45,11 @@ export default function BadgesDialog({ open, onOpenChange, badges }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-sm rounded-2xl bg-gradient-to-br from-card via-card to-amber-500/5 border-0 shadow-2xl backdrop-blur-xl">
+        <DialogContent className="max-w-sm rounded-2xl bg-gradient-to-br from-card via-card to-[#10B981]/10 border-0 shadow-2xl backdrop-blur-xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Award className="w-5 h-5 text-amber-500" />
-              <span className="bg-gradient-to-r from-amber-500 to-orange-400 bg-clip-text text-transparent">Badges Earned</span>
+              <Award className="w-5 h-5 text-[#10B981]" />
+              <span className="bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Badges Earned</span>
             </DialogTitle>
           </DialogHeader>
 
@@ -77,7 +77,7 @@ export default function BadgesDialog({ open, onOpenChange, badges }: Props) {
                 onClick={() => setSelectedBadge(b)}
                 className={`w-full text-left p-3 rounded-xl transition-all duration-300 active:scale-[0.97] ${
                   b.earned
-                    ? 'bg-gradient-to-br from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 shadow-sm'
+                    ? 'bg-gradient-to-br from-[#10B981]/10 to-[#34D399]/10 hover:from-[#10B981]/20 hover:to-[#34D399]/20 shadow-sm'
                     : 'bg-muted/30 opacity-40'
                 }`}
               >
@@ -90,7 +90,7 @@ export default function BadgesDialog({ open, onOpenChange, badges }: Props) {
       </Dialog>
 
       <Dialog open={!!selectedBadge} onOpenChange={() => setSelectedBadge(null)}>
-        <DialogContent className="max-w-xs rounded-2xl bg-gradient-to-br from-card to-amber-500/10 border-0 shadow-2xl text-center">
+        <DialogContent className="max-w-xs rounded-2xl bg-gradient-to-br from-card to-[#10B981]/10 border-0 shadow-2xl text-center">
           <div className="py-4 space-y-3">
             <p className="text-4xl">{selectedBadge?.icon || selectedBadge?.label.split(' ')[0]}</p>
             <p className="text-lg font-bold text-foreground">{selectedBadge?.name || selectedBadge?.label.split(' ').slice(1).join(' ')}</p>

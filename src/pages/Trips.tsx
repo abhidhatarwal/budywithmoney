@@ -62,12 +62,12 @@ export default function TripsPage() {
 
   return (
     <DetailPageShell title="Trips" closeTo="/transactions" rightSlot={
-      <button onClick={() => setOpen(true)} aria-label="New trip" className="p-2 rounded-full bg-cyan-500 text-white hover:bg-cyan-600 active:scale-90 shadow-md"><Plus className="w-4 h-4" /></button>
+      <button onClick={() => setOpen(true)} aria-label="New trip" className="p-2 rounded-full bg-[#10B981] text-white hover:bg-[#065F46] active:scale-90 shadow-md"><Plus className="w-4 h-4" /></button>
     }>
-      <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-cyan-500/15 via-blue-500/15 to-indigo-500/15">
+      <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/25 dark:to-[#10B981]/20">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow"><MapPin className="w-5 h-5 text-white" /></div>
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><MapPin className="w-5 h-5 text-white" /></div>
             <div className="flex-1">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{showArchived ? 'Archived trips' : 'Active trips'}</p>
               <p className="text-2xl font-extrabold">{formatAmount(grandTotal)}</p>
@@ -110,7 +110,7 @@ export default function TripsPage() {
                 {t.budget ? (
                   <div className="mt-2">
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className={`h-full ${pct >= 100 ? 'bg-rose-500' : 'bg-cyan-500'}`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full ${pct >= 100 ? 'bg-destructive' : 'bg-[#10B981]'}`} style={{ width: `${pct}%` }} />
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-1">Budget {formatAmount(t.budget)} · {pct.toFixed(0)}% used</p>
                   </div>

@@ -21,7 +21,7 @@ export default function CurrentValueDropdown({ types, className = '' }: { types:
         <Button variant="outline"
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold border transition active:scale-95 ${
             active
-              ? 'bg-fuchsia-500/15 border-fuchsia-500/40 text-fuchsia-600 dark:text-fuchsia-400'
+              ? 'bg-[#10B981]/15 border-[#10B981]/40 text-[#065F46] dark:text-[#34D399]'
               : 'bg-card border-border/50 text-muted-foreground hover:bg-muted/50'
           } ${className}`}
           aria-label="Current value settings per category"

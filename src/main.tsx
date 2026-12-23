@@ -2,24 +2,12 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 
-// Daily-rotating dark mode gradient (7 curated palettes, one per weekday)
+// Apply Ledgrly brand emerald gradient tokens (#065F46, #10B981, #34D399)
 (() => {
-  const palettes = [
-    // [topLeft, topRight, bottomCenter] as HSL triples
-    ['262 70% 55%', '199 89% 48%', '152 60% 52%'], // Sun: violet/cyan/emerald
-    ['340 82% 60%', '24 95% 60%',  '50 95% 55%'],  // Mon: pink/orange/amber
-    ['199 89% 48%', '262 70% 55%', '180 70% 50%'], // Tue: cyan/violet/teal
-    ['152 60% 52%', '50 95% 55%',  '199 89% 48%'], // Wed: emerald/amber/cyan
-    ['286 70% 60%', '340 82% 60%', '217 91% 60%'], // Thu: magenta/pink/blue
-    ['24 95% 60%',  '0 84% 60%',   '286 70% 60%'], // Fri: orange/red/magenta
-    ['217 91% 60%', '180 70% 50%', '262 70% 55%'], // Sat: blue/teal/violet
-  ];
-  const day = new Date().getDay();
-  const [a, b, c] = palettes[day];
   const root = document.documentElement;
-  root.style.setProperty('--grad-a', a);
-  root.style.setProperty('--grad-b', b);
-  root.style.setProperty('--grad-c', c);
+  root.style.setProperty('--grad-a', '163 88% 20%');
+  root.style.setProperty('--grad-b', '160 84% 39%');
+  root.style.setProperty('--grad-c', '158 64% 52%');
 })();
 
 createRoot(document.getElementById("root")!).render(<App />);

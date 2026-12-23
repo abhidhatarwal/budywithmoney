@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 type Cat = { id: string; name: string; color: string | null; icon: string | null };
 
-const PALETTE = ['#6366f1','#ec4899','#14b8a6','#f59e0b','#8b5cf6','#22c55e','#ef4444','#0ea5e9','#f97316','#64748b'];
+const PALETTE = ['#065F46','#10B981','#34D399','#047857','#059669','#6EE7B7','#0D9488','#14B8A6','#A7F3D0','#475569'];
 
 export default function BigSpendingCategoriesPage() {
   const { user } = useAuth();

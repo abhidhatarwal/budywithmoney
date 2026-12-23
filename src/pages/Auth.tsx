@@ -87,7 +87,7 @@ const Auth = () => {
         </CardHeader>
         <CardContent>
           {!isSupabaseConfigured && (
-            <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+            <div className="mb-4 rounded-xl border border-[#10B981]/40 bg-[#10B981]/10 p-3 text-xs text-[#065F46] dark:text-[#34D399]">
               Supabase is not configured yet. Replace the placeholder values in <code>.env</code> and restart <code>npm run dev</code>.
             </div>
           )}

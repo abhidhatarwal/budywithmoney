@@ -17,9 +17,9 @@ export default function BetaFeaturesPage() {
 
   return (
     <DetailPageShell title="Beta Features" closeTo="/menu">
-      <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-violet-500/15 via-fuchsia-500/15 to-pink-500/15">
+      <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15">
         <CardContent className="p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center shadow">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow">
             <FlaskConical className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">
@@ -51,8 +51,8 @@ export default function BetaFeaturesPage() {
       ))}
 
       {features.shareSetup && (
-        <button onClick={() => nav('/share-setup')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-cyan-500/15 to-blue-500/15 active:scale-[0.98] transition flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow">
+        <button onClick={() => nav('/share-setup')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#10B981]/12 to-[#34D399]/15 active:scale-[0.98] transition flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#34D399] flex items-center justify-center shadow">
             <Share2 className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">

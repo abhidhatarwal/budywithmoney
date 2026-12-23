@@ -109,8 +109,8 @@ export default function FriendsPage() {
   return (
     <DetailPageShell title="Friends" closeTo="/menu">
       <div className="space-y-3">
-        {features.friendsActivity && <button onClick={() => nav('/friends/activity')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-br from-cyan-500/15 via-blue-500/15 to-indigo-500/15 border border-border/40 active:scale-[0.98] transition">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold">✨</div>
+        {features.friendsActivity && <button onClick={() => nav('/friends/activity')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/15 border border-border/40 active:scale-[0.98] transition">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white text-sm font-bold">✨</div>
           <div className="flex-1 text-left">
             <p className="text-sm font-semibold">Friends Activity</p>
             <p className="text-[10px] text-muted-foreground">Recent badges, trips & last-seen</p>
@@ -130,7 +130,7 @@ export default function FriendsPage() {
                   const already = linkedSet.has(p.user_id);
                   return (
                     <div key={p.user_id} className="flex items-center gap-2 px-2 py-2 rounded-xl bg-muted/40">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold">{label(p).charAt(0).toUpperCase()}</div>
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white text-xs font-bold">{label(p).charAt(0).toUpperCase()}</div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold truncate">{label(p)}</p>
                         {p.username && <p className="text-[10px] text-muted-foreground">@{p.username}</p>}
@@ -183,7 +183,7 @@ export default function FriendsPage() {
               const p = pmap.get(otherId(f));
               return (
                 <div key={f.id} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-card border border-border/40">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-sm font-bold">{label(p).charAt(0).toUpperCase()}</div>
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#10B981] to-[#34D399] flex items-center justify-center text-[#065F46] text-sm font-bold">{label(p).charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0"><p className="text-sm font-semibold truncate">{label(p)}</p></div>
                   <Button size="sm" className="h-8 w-8 p-0 rounded-xl" onClick={() => respond.mutate({ id: f.id, status: 'accepted' })}><Check className="w-4 h-4" /></Button>
                   <Button size="sm" variant="outline" className="h-8 w-8 p-0 rounded-xl" onClick={() => removeFriend.mutate(f.id)}><X className="w-4 h-4" /></Button>
@@ -198,7 +198,7 @@ export default function FriendsPage() {
               const p = pmap.get(otherId(f));
               return (
                 <div key={f.id} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-card border border-border/40">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-white text-sm font-bold">{label(p).charAt(0).toUpperCase()}</div>
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#065F46] to-[#34D399] flex items-center justify-center text-white text-sm font-bold">{label(p).charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0"><p className="text-sm font-semibold truncate">{label(p)}</p></div>
                   <Button size="sm" variant="outline" className="h-8 rounded-xl text-xs" onClick={() => removeFriend.mutate(f.id)}>Cancel</Button>
                 </div>

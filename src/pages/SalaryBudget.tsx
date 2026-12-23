@@ -76,7 +76,7 @@ const SalaryBudgetPage = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">Monthly Budget</h1>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Monthly Budget</h1>
           <Badge variant="secondary" className="text-[10px] mt-1">{label}</Badge>
         </div>
         <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ const SalaryBudgetPage = () => {
       </div>
 
       {/* Proper table layout */}
-      <Card className="border-0 shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-blue-50/30 dark:to-blue-950/10 rounded-2xl">
+      <Card className="border-0 shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
         <CardContent className="p-0">
           {/* Table header */}
           <div className="grid grid-cols-12 gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground bg-primary/5 border-b border-border/60">
@@ -148,9 +148,9 @@ const SalaryBudgetPage = () => {
 
 // ---------- Budget Calendar ----------
 const CAT_COLORS = [
-  'bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500',
-  'bg-violet-500', 'bg-teal-500', 'bg-pink-500', 'bg-orange-500',
-  'bg-indigo-500', 'bg-lime-500', 'bg-cyan-500', 'bg-fuchsia-500',
+  'bg-[#065F46]', 'bg-[#10B981]', 'bg-[#34D399]', 'bg-emerald-700',
+  'bg-emerald-500', 'bg-teal-600', 'bg-emerald-400', 'bg-teal-500',
+  'bg-emerald-800', 'bg-emerald-300', 'bg-teal-700', 'bg-teal-400',
 ];
 
 function BudgetCalendar({ month, year, cycleStart, cycleEnd, categories, transactions }: {
@@ -190,7 +190,7 @@ function BudgetCalendar({ month, year, cycleStart, cycleEnd, categories, transac
   };
 
   return (
-    <Card className="border-0 shadow-md bg-gradient-to-br from-card to-blue-50/20 dark:to-blue-950/10 rounded-2xl">
+    <Card className="border-0 shadow-md bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-sm font-bold text-foreground">Spending Calendar</h2>

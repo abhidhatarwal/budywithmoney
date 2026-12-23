@@ -91,7 +91,7 @@ export default function FloatingCalculator() {
   const op = 'bg-primary/12 text-primary hover:bg-primary/20';
 
   const keys: Key[] = [
-    { label: 'AC', aria: 'Clear all', onClick: clear, className: 'bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-2xl' },
+    { label: 'AC', aria: 'Clear all', onClick: clear, className: 'bg-[#065F46]/15 text-[#065F46] dark:bg-[#34D399]/15 dark:text-[#34D399] hover:bg-[#065F46]/25 text-2xl' },
     { label: <Delete className="w-7 h-7" strokeWidth={2.25} />, aria: 'Backspace', onClick: back, className: 'bg-muted/70 hover:bg-muted', hint: '⌫' },
     { label: '%', aria: 'Percent', onClick: () => append('%'), className: op, hint: '%' },
     { label: '÷', aria: 'Divide', onClick: () => append('/'), className: op, hint: '/' },
@@ -146,7 +146,7 @@ export default function FloatingCalculator() {
             <button
               onClick={() => setOpen(false)}
               aria-label="Close calculator"
-              className="w-10 h-10 min-w-11 min-h-11 rounded-full bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-lg shadow-rose-500/30 flex items-center justify-center transition-all active:scale-90 hover:brightness-110"
+              className="w-10 h-10 min-w-11 min-h-11 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] text-white shadow-lg shadow-[#10B981]/30 flex items-center justify-center transition-all active:scale-90 hover:brightness-110"
             >
               <X className="w-5 h-5" />
             </button>

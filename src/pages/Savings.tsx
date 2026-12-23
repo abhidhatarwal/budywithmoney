@@ -35,7 +35,7 @@ export default function SavingsPage() {
     <div className="space-y-4 animate-float-up">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-500 to-emerald-400 bg-clip-text text-transparent">Savings</h1>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Savings</h1>
           <Badge variant="secondary" className="text-[10px] mt-1">{label}</Badge>
         </div>
         <CurrentValueDropdown types={cvTypes} />
@@ -71,11 +71,11 @@ export default function SavingsPage() {
       {/* Net Worth big card */}
       <button
         onClick={() => nav('/net-worth')}
-        className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-emerald-500/15 via-teal-500/15 to-cyan-500/15 dark:from-emerald-900/30 dark:to-cyan-900/30 active:scale-[0.98] transition"
+        className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-[#10B981]/15 via-[#34D399]/12 to-[#065F46]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20 active:scale-[0.98] transition"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow-md">
               <Scale className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -91,11 +91,11 @@ export default function SavingsPage() {
       {features.bigSpendings && (
         <button
           onClick={() => nav('/big-spendings')}
-          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-rose-500/15 via-orange-500/15 to-amber-500/15 dark:from-rose-900/30 dark:to-amber-900/30 active:scale-[0.98] transition"
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20 active:scale-[0.98] transition"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#34D399] flex items-center justify-center shadow-md">
                 <Flame className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -112,11 +112,11 @@ export default function SavingsPage() {
       {features.calculators && (
         <button
           onClick={() => nav('/calculators')}
-          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-amber-500/15 via-orange-500/15 to-rose-500/15 dark:from-amber-900/30 dark:to-rose-900/30 active:scale-[0.98] transition"
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-[#10B981]/12 via-[#34D399]/12 to-[#065F46]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20 active:scale-[0.98] transition"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-500 flex items-center justify-center shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#34D399] flex items-center justify-center shadow-md">
                 <Calculator className="w-6 h-6 text-white" />
               </div>
               <div>

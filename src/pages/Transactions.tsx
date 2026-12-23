@@ -87,7 +87,7 @@ const TransactionsPage = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-500 to-purple-400 bg-clip-text text-transparent">Transactions</h1>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Transactions</h1>
           <Badge variant="secondary" className="text-[10px] mt-1">{label}</Badge>
         </div>
         <button onClick={() => setShowFilters(!showFilters)} className="text-muted-foreground hover:text-foreground transition-all active:scale-90 p-1.5 rounded-full hover:bg-muted/50" title="Filters">
@@ -96,12 +96,12 @@ const TransactionsPage = () => {
       </div>
 
       <div className={`grid ${features.scanReceipt ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
-        <Button onClick={() => nav('/transactions/new')} className="h-16 flex-col gap-1.5 bg-gradient-to-br from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white rounded-2xl shadow-lg transition-all duration-300 active:scale-95">
+        <Button onClick={() => nav('/transactions/new')} className="h-16 flex-col gap-1.5 bg-gradient-to-br from-[#065F46] to-[#10B981] hover:opacity-95 text-white rounded-2xl shadow-lg transition-all duration-300 active:scale-95">
           <Plus className="w-6 h-6" />
           <span className="text-xs font-semibold">Add Transaction</span>
         </Button>
         {features.scanReceipt && (
-          <Button onClick={() => nav('/transactions/scan')} className="h-16 flex-col gap-1.5 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-2xl shadow-lg transition-all duration-300 active:scale-95">
+          <Button onClick={() => nav('/transactions/scan')} className="h-16 flex-col gap-1.5 bg-gradient-to-br from-[#10B981] to-[#34D399] hover:opacity-95 text-[#065F46] font-bold rounded-2xl shadow-lg transition-all duration-300 active:scale-95">
             <Camera className="w-6 h-6" />
             <span className="text-xs font-semibold">Scan Receipt</span>
           </Button>
@@ -109,8 +109,8 @@ const TransactionsPage = () => {
       </div>
 
       {features.splitRecords && (
-        <button onClick={() => nav('/splits')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-cyan-500/15 via-blue-500/15 to-indigo-500/15 active:scale-[0.98] transition flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow"><Users className="w-5 h-5 text-white" /></div>
+        <button onClick={() => nav('/splits')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/15 dark:from-[#065F46]/25 dark:to-[#10B981]/20 active:scale-[0.98] transition flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Users className="w-5 h-5 text-white" /></div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold">Split Records</p>
             <p className="text-[11px] text-muted-foreground">Track who owes whom · kept separate from dashboard</p>
@@ -120,8 +120,8 @@ const TransactionsPage = () => {
       )}
 
       {features.trips && (
-        <button onClick={() => nav('/trips')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-teal-500/15 via-emerald-500/15 to-cyan-500/15 active:scale-[0.98] transition flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center shadow"><MapPin className="w-5 h-5 text-white" /></div>
+        <button onClick={() => nav('/trips')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#10B981]/15 via-[#34D399]/12 to-[#065F46]/12 dark:from-[#065F46]/25 dark:to-[#10B981]/20 active:scale-[0.98] transition flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#34D399] flex items-center justify-center shadow"><MapPin className="w-5 h-5 text-[#065F46]" /></div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold">Trips</p>
             <p className="text-[11px] text-muted-foreground">Group trip ledger · expenses, splits & settlements</p>
@@ -133,8 +133,8 @@ const TransactionsPage = () => {
       {features.unsettledInbox && <UnsettledCount />}
 
       {features.pasteParse && (
-        <button onClick={() => nav('/share-receive')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-violet-500/15 to-purple-500/15 active:scale-[0.98] transition flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow">
+        <button onClick={() => nav('/share-receive')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#065F46]/12 to-[#34D399]/15 dark:from-[#065F46]/25 dark:to-[#10B981]/20 active:scale-[0.98] transition flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#34D399] flex items-center justify-center shadow">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">
@@ -152,7 +152,7 @@ const TransactionsPage = () => {
 
 
       {showFilters && (
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-violet-50/20 dark:to-violet-950/10">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/15">
           <CardContent className="p-3 space-y-2">
             <Input placeholder="Search…" value={filterSearch} onChange={e => setFilterSearch(e.target.value)} className="h-9 text-xs" />
             <div className="grid grid-cols-2 gap-2 min-w-0">
@@ -224,7 +224,7 @@ const TransactionsPage = () => {
         </Card>
       )}
 
-      <Card className="border-0 shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-violet-50/20 dark:to-violet-950/10">
+      <Card className="border-0 shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15">
         <CardContent className="p-0">
           {filtered.length === 0 ? (
             <p className="p-6 text-center text-muted-foreground">No transactions yet. Add one or scan a receipt!</p>
@@ -292,10 +292,10 @@ function UnsettledCount() {
   });
   const n = data || 0;
   return (
-    <button onClick={() => nav('/transactions/inbox')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-amber-500/15 via-orange-500/15 to-rose-500/15 active:scale-[0.98] transition flex items-center gap-3">
-      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow relative">
+    <button onClick={() => nav('/transactions/inbox')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/15 dark:from-[#065F46]/25 dark:to-[#10B981]/20 active:scale-[0.98] transition flex items-center gap-3">
+      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow relative">
         <Inbox className="w-5 h-5 text-white" />
-        {n > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">{n}</span>}
+        {n > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#34D399] text-[#065F46] text-[10px] font-bold flex items-center justify-center">{n}</span>}
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold">Unsettled Inbox</p>

@@ -33,9 +33,9 @@ export default function SavingsAllTime() {
 
   return (
     <DetailPageShell title="All Time Savings" closeTo="/savings">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4 border border-border/40 text-center">
+      <div className="rounded-2xl bg-gradient-to-br from-[#065F46]/12 to-[#34D399]/15 p-4 border border-border/40 text-center">
         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{cvOn ? 'Current Value · per-category rates' : 'Grand Total Saved (All Months)'}</p>
-        <p className="text-3xl font-bold text-blue-600 mt-1">{formatAmount(grand)}</p>
+        <p className="text-3xl font-bold text-[#065F46] dark:text-[#34D399] mt-1">{formatAmount(grand)}</p>
         {cvOn && grandOriginal !== grand && <p className="text-[11px] text-muted-foreground mt-1">Original invested: {formatAmount(grandOriginal)}</p>}
       </div>
       <div className="rounded-2xl bg-card border border-border/40 overflow-hidden">

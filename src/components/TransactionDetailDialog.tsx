@@ -88,7 +88,7 @@ export default function TransactionDetailDialog({ transaction, open, onOpenChang
               {onEdit && (
                 <Button
                   onClick={() => onEdit(transaction)}
-                  className="h-14 rounded-2xl gap-2 text-base font-semibold shadow-lg bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white border-0 active:scale-95 transition-all"
+                  className="h-14 rounded-2xl gap-2 text-base font-semibold shadow-lg bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 text-white border-0 active:scale-95 transition-all"
                 >
                   <Pencil className="w-6 h-6" /> Edit
                 </Button>
@@ -96,7 +96,7 @@ export default function TransactionDetailDialog({ transaction, open, onOpenChang
               {onDelete && (
                 <Button
                   onClick={() => onDelete(transaction)}
-                  className="h-14 rounded-2xl gap-2 text-base font-semibold shadow-lg bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white border-0 active:scale-95 transition-all"
+                  className="h-14 rounded-2xl gap-2 text-base font-semibold shadow-lg bg-[#065F46] hover:bg-[#065F46]/90 text-white border-0 active:scale-95 transition-all"
                 >
                   <Trash2 className="w-6 h-6" /> Delete
                 </Button>

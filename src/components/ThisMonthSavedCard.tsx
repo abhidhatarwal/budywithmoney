@@ -169,7 +169,7 @@ export default function ThisMonthSavedCard({ month, year }: Props) {
           <div className="text-center py-2">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Saved This Month</p>
             <p className={`text-3xl font-extrabold bg-gradient-to-r from-teal-500 to-emerald-500 bg-clip-text text-transparent mt-1`}>{formatAmount(thisMonth)}</p>
-            {cvOn && <p className="text-[11px] text-fuchsia-500 mt-1 font-medium">{cvRates.length === 1 ? `Current value at ${cvRates[0]}% p.a.` : 'Showing current value with returns'}</p>}
+            {cvOn && <p className="text-[11px] text-[#10B981] dark:text-[#34D399] mt-1 font-medium">{cvRates.length === 1 ? `Current value at ${cvRates[0]}% p.a.` : 'Showing current value with returns'}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -221,7 +221,7 @@ export default function ThisMonthSavedCard({ month, year }: Props) {
               <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className="h-11 rounded-xl mt-1" placeholder="Optional" />
             </div>
             <div className="flex gap-2 pt-1">
-              <Button onClick={handleSave} disabled={upsert.isPending} className={`flex-1 h-12 rounded-2xl gap-2 font-semibold text-white border-0 shadow-lg active:scale-95 transition-all ${mode === 'withdraw' ? 'bg-gradient-to-r from-rose-500 to-orange-500' : 'bg-gradient-to-r from-teal-500 to-emerald-500'}`}>
+              <Button onClick={handleSave} disabled={upsert.isPending} className={`flex-1 h-12 rounded-2xl gap-2 font-semibold text-white border-0 shadow-lg active:scale-95 transition-all ${mode === 'withdraw' ? 'bg-[#065F46] hover:bg-[#065F46]/90' : 'bg-gradient-to-r from-[#065F46] to-[#10B981]'}`}>
                 <Save className="w-5 h-5" /> {editing ? 'Update' : 'Save'}
               </Button>
               <Button variant="outline" onClick={resetForm} className="h-12 rounded-2xl px-4"><X className="w-5 h-5" /></Button>

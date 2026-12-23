@@ -59,7 +59,7 @@ export default function BudgetEntryForm() {
     >
       <form onSubmit={submit} className="space-y-4">
         {editing && (
-          <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-blue-500/10 p-4 border border-border/40 grid grid-cols-2 gap-3 text-center">
+          <div className="rounded-2xl bg-gradient-to-br from-[#065F46]/10 to-[#10B981]/10 p-4 border border-border/40 grid grid-cols-2 gap-3 text-center">
             <div><p className="text-[10px] uppercase text-muted-foreground">Spent</p><p className="text-base font-bold">{formatAmount(actual)}</p></div>
             <div><p className="text-[10px] uppercase text-muted-foreground">Variance</p><p className={`text-base font-bold ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</p></div>
           </div>
@@ -72,7 +72,7 @@ export default function BudgetEntryForm() {
           <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Planned ({currency.symbol})</label>
           <Input type="number" inputMode="decimal" step="0.001" min="0" value={amount} onChange={e => setAmount(e.target.value)} required className="h-11" />
         </div>
-        <Button type="submit" className="w-full h-12 rounded-2xl text-base font-semibold bg-gradient-to-r from-primary to-blue-500">
+        <Button type="submit" className="w-full h-12 rounded-2xl text-base font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] text-white">
           {editing ? 'Save Changes' : 'Add Category'}
         </Button>
       </form>

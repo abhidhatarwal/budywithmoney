@@ -121,7 +121,7 @@ export default function FriendsActivity() {
           {feed.length === 0 && <p className="text-xs text-muted-foreground text-center py-6">Nothing yet</p>}
           {feed.map(it => (
             <div key={it.key} className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-card border border-border/40">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white ${it.icon === 'badge' ? 'bg-gradient-to-br from-amber-500 to-orange-600' : 'bg-gradient-to-br from-cyan-500 to-blue-600'}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white ${it.icon === 'badge' ? 'bg-gradient-to-br from-[#065F46] to-[#10B981]' : 'bg-gradient-to-br from-[#10B981] to-[#34D399]'}`}>
                 {it.icon === 'badge' ? <Award className="w-4 h-4" /> : <Users className="w-4 h-4" />}
               </div>
               <div className="flex-1 min-w-0">

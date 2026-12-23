@@ -7,14 +7,14 @@ import DetailPageShell from '@/components/DetailPageShell';
 import { PiggyBank } from 'lucide-react';
 
 const TYPE_COLORS: Record<string, string> = {
-  PF: 'from-blue-500 to-indigo-500',
-  SIP: 'from-emerald-500 to-teal-500',
-  Stocks: 'from-amber-500 to-orange-500',
-  'Mutual Funds': 'from-violet-500 to-purple-500',
-  FD: 'from-cyan-500 to-blue-500',
-  Crypto: 'from-rose-500 to-pink-500',
-  'Emergency Fund': 'from-indigo-500 to-blue-500',
-  Other: 'from-slate-500 to-zinc-500',
+  PF: 'from-[#065F46] to-[#10B981]',
+  SIP: 'from-[#10B981] to-[#34D399]',
+  Stocks: 'from-[#047857] to-[#10B981]',
+  'Mutual Funds': 'from-[#065F46] to-[#34D399]',
+  FD: 'from-[#059669] to-[#34D399]',
+  Crypto: 'from-[#10B981] to-[#065F46]',
+  'Emergency Fund': 'from-[#065F46] to-[#047857]',
+  Other: 'from-[#34D399] to-[#10B981]',
 };
 
 export default function Investments() {
@@ -41,12 +41,12 @@ export default function Investments() {
 
   return (
     <DetailPageShell title="Investments" closeTo="/">
-      <div className="rounded-3xl bg-gradient-to-br from-teal-500/15 via-card to-cyan-500/15 p-5 border border-border/40 text-center">
-        <div className="w-12 h-12 rounded-2xl bg-teal-500/20 flex items-center justify-center mx-auto mb-2">
-          <PiggyBank className="w-6 h-6 text-teal-500" />
+      <div className="rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-card to-[#34D399]/15 p-5 border border-border/40 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#10B981]/20 flex items-center justify-center mx-auto mb-2">
+          <PiggyBank className="w-6 h-6 text-[#10B981]" />
         </div>
         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{cvOn ? 'Total Investments · Current Value' : 'Total Investments'}</p>
-        <p className="text-3xl font-bold bg-gradient-to-r from-teal-500 to-cyan-500 bg-clip-text text-transparent mt-1">{formatAmount(grand)}</p>
+        <p className="text-3xl font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent mt-1">{formatAmount(grand)}</p>
         {cvOn && grandOriginal !== grand && <p className="text-[11px] text-muted-foreground mt-1">Original invested: {formatAmount(grandOriginal)}</p>}
       </div>
 

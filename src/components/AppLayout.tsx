@@ -164,7 +164,7 @@ function DarkToggle() {
           theme === 'dark' ? 'translate-x-5 bg-primary text-primary-foreground' : 'translate-x-0',
         )}
       >
-        {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
+        {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-[#065F46]" />}
       </span>
     </button>
   );

@@ -280,7 +280,7 @@ export default function Portfolio() {
         {pieByType.length > 0 && (
           <Card className="border-0 shadow-sm rounded-2xl">
             <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-indigo-500" /><p className="text-sm font-semibold">By Type</p></div>
+              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#065F46] dark:text-[#34D399]" /><p className="text-sm font-semibold">By Type</p></div>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie data={pieByType} cx="50%" cy="50%" outerRadius={70} dataKey="value" labelLine={false}>
@@ -297,7 +297,7 @@ export default function Portfolio() {
         {pieByName.length > 0 && (
           <Card className="border-0 shadow-sm rounded-2xl">
             <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-fuchsia-500" /><p className="text-sm font-semibold">Top Holdings</p></div>
+              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#10B981]" /><p className="text-sm font-semibold">Top Holdings</p></div>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie data={pieByName} cx="50%" cy="50%" outerRadius={70} dataKey="value" labelLine={false}>
@@ -321,7 +321,7 @@ export default function Portfolio() {
                   <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  <Line type="monotone" dataKey="Invested" stroke="hsl(217, 91%, 60%)" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Invested" stroke="#10B981" strokeWidth={2.5} dot={{ r: 3, fill: '#065F46' }} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
@@ -343,10 +343,10 @@ export default function Portfolio() {
                     <span className="text-sm font-semibold text-foreground">{formatAmount(m.total)}</span>
                   </div>
                 ))}
-                <div className="flex items-center justify-between px-4 py-3 bg-violet-500/10 font-bold">
+                <div className="flex items-center justify-between px-4 py-3 bg-[#10B981]/10 font-bold">
                   <span className="text-sm">Grand Total</span>
                   <div className="text-right">
-                    <span className="text-sm text-violet-600">{formatAmount(visibleAllEntries.reduce((s, r) => s + val(r), 0))}</span>
+                    <span className="text-sm text-[#065F46] dark:text-[#34D399]">{formatAmount(visibleAllEntries.reduce((s, r) => s + val(r), 0))}</span>
                     {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(visibleAllEntries.reduce((s, r) => s + raw(r), 0))}</p>}
                   </div>
                 </div>

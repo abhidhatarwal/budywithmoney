@@ -9,13 +9,13 @@ const PALETTE = [
   '#065F46',
   '#10B981',
   '#34D399',
-  '#0D9488',
   '#047857',
+  '#059669',
+  '#6EE7B7',
+  '#0D9488',
   '#14B8A6',
-  '#0EA5E9',
-  '#6366F1',
-  '#F59E0B',
-  '#EF4444',
+  '#A7F3D0',
+  '#475569',
 ];
 
 export interface PortfolioHoldingRow {
@@ -706,9 +706,9 @@ function renderStyledTable(
     didParseCell(hook) {
       if (hook.section !== 'body') return;
       if (options.totalRowIndex !== undefined && hook.row.index === options.totalRowIndex) {
-        hook.cell.styles.fillColor = [238, 242, 255];
+        hook.cell.styles.fillColor = [209, 250, 229];
         hook.cell.styles.fontStyle = 'bold';
-        hook.cell.styles.textColor = [30, 27, 75];
+        hook.cell.styles.textColor = [6, 95, 70];
       }
       if (options.swatchColors && hook.column.index === 0 && hook.row.index < options.swatchColors.length) {
         hook.cell.styles.cellPadding = { top: 2.6, right: 2.8, bottom: 2.6, left: 7.4 };
@@ -813,37 +813,37 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       String(d.holdingsCount),
       'Categories',
       `${holdingRows.length} unique holdings`,
-      ['#eef2ff', '#e0e7ff'],
-      '#4338ca',
+      ['#F8FAFC', '#D1FAE5'],
+      '#065F46',
     ),
     statCard(
       compact(efTotal, d.symbol),
       'Emergency Fund',
       d.total > 0 ? `${((efTotal / d.total) * 100).toFixed(1)}% of portfolio` : '0.0% of portfolio',
-      ['#ecfdf5', '#d1fae5'],
-      '#047857',
+      ['#ECFDF5', '#D1FAE5'],
+      '#10B981',
     ),
     statCard(
       d.topTypeName || '-',
       'Top Category',
       `${topTypeShare}% of portfolio`,
-      ['#fdf2f8', '#fce7f3'],
-      '#db2777',
+      ['#F8FAFC', '#ECFDF5'],
+      '#065F46',
     ),
     d.cvOn
       ? statCard(
           fmtSignedAmount(totalGain, fmt),
           'Est. Return',
           `${fmtPctChange(d.originalTotal, d.total)} overall`,
-          totalGain >= 0 ? ['#f5f3ff', '#ede9fe'] : ['#fff1f2', '#ffe4e6'],
-          totalGain >= 0 ? '#7c3aed' : '#be123c',
+          totalGain >= 0 ? ['#ECFDF5', '#D1FAE5'] : ['#FFF1F2', '#FFE4E6'],
+          totalGain >= 0 ? '#065F46' : '#BE123C',
         )
       : statCard(
           compact(d.byMonth.length > 0 ? d.total / d.byMonth.length : d.total, d.symbol),
           'Monthly Avg',
           `${d.byMonth.length || 1} active months`,
-          ['#f5f3ff', '#ede9fe'],
-          '#7c3aed',
+          ['#ECFDF5', '#D1FAE5'],
+          '#065F46',
         ),
   ];
 
@@ -853,7 +853,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
   y += cards[0].mmH + 6.5;
 
   if (typeRows.length > 0) {
-    y = sectionTitle(doc, 'Portfolio Allocation by Category', y, [67, 56, 202]);
+    y = sectionTitle(doc, 'Portfolio Allocation by Category', y, [6, 95, 70]);
     y = pieWithLegend(
       doc,
       typeRows.map(t => ({ name: t.type, value: t.current })),
@@ -872,7 +872,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       doc,
       d.cvOn ? 'Category Comparison (Original vs Current)' : 'Category Breakdown Chart',
       y,
-      [124, 58, 237],
+      [16, 185, 129],
     );
     const bc = categoryComparisonBarChart(typeRows, d.cvOn, d.symbol);
     doc.addImage(bc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16, y, bc.mmW, bc.mmH);
@@ -883,7 +883,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
   y = 18;
 
   if (holdingRows.length > 0) {
-    y = sectionTitle(doc, 'Allocation by Holding', y, [219, 39, 119]);
+    y = sectionTitle(doc, 'Allocation by Holding', y, [6, 95, 70]);
     y = pieWithLegend(
       doc,
       holdingRows.map(h => ({ name: h.name, value: h.current })),
@@ -892,7 +892,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
         mmSize: 52,
         centerLabel: `${holdingRows.length} items`,
         legendOffset: 60,
-        colorShift: 3,
+        colorShift: 1,
         fmt,
       },
     );
@@ -905,7 +905,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
       doc,
       d.cvOn ? 'Monthly Investment & Value Trend' : 'Monthly Investment Trend',
       y,
-      [37, 99, 235],
+      [16, 185, 129],
     );
     const lc = lineChart(d.lineData, d.cvOn, d.symbol);
     doc.addImage(lc.c.toDataURL('image/jpeg', 0.92), 'JPEG', 16, y, lc.mmW, lc.mmH);
@@ -947,8 +947,8 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     ['Metric', 'Total / Summary'],
     totalsRows,
     {
-      headColor: [30, 64, 175],
-      stripeColor: [239, 246, 255],
+      headColor: [6, 95, 70],
+      stripeColor: [248, 250, 252],
       totalRowIndex: 2,
       numericCols: [1],
       columnWidths: { 0: 96, 1: 82 },
@@ -1001,7 +1001,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
     ['Dimension', 'Analysis'],
     analysisRows,
     {
-      headColor: [79, 70, 229],
+      headColor: [16, 185, 129],
       stripeColor: [248, 250, 252],
       columnWidths: { 0: 44, 1: 134 },
     },
@@ -1034,7 +1034,7 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
         : ['Category', 'Entries', 'Share', 'Invested'],
       typeBody,
       {
-        headColor: [67, 56, 202],
+        headColor: [6, 95, 70],
         stripeColor: [248, 250, 252],
         totalRowIndex: typeBody.length - 1,
         swatchColors: typeRows.map((_, i) => PALETTE[i % PALETTE.length]),
@@ -1071,8 +1071,8 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
         : ['#', 'Holding', 'Category', 'Entries', 'Share', 'Invested'],
       holdingBody,
       {
-        headColor: [124, 58, 237],
-        stripeColor: [250, 245, 255],
+        headColor: [16, 185, 129],
+        stripeColor: [236, 253, 245],
         totalRowIndex: holdingBody.length - 1,
         numericCols: d.cvOn ? [0, 3, 4, 5, 6, 7, 8] : [0, 3, 4, 5],
         gainCol: d.cvOn ? 7 : undefined,
@@ -1115,8 +1115,8 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
         : ['Period', 'Invested'];
 
     renderStyledTable(doc, `Monthly Investment Totals (${d.byMonth.length} months)`, y, head, monthRows, {
-      headColor: [15, 118, 110],
-      stripeColor: [240, 253, 250],
+      headColor: [6, 95, 70],
+      stripeColor: [248, 250, 252],
       totalRowIndex: monthRows.length - 1,
       numericCols: d.cvOn
         ? hasMonthCount

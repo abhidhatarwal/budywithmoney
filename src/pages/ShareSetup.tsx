@@ -21,7 +21,7 @@ const SHARE_BASE = typeof window !== 'undefined' ? `${window.location.origin}/sh
 function Step({ n, title, children }: { n: number; title: string; children?: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <div className="w-6 h-6 shrink-0 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 text-white text-[11px] font-bold flex items-center justify-center shadow">
+      <div className="w-6 h-6 shrink-0 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] text-white text-[11px] font-bold flex items-center justify-center shadow">
         {n}
       </div>
       <div className="flex-1 min-w-0 pb-1">
@@ -77,9 +77,9 @@ export default function ShareSetup() {
   return (
     <DetailPageShell title="Set up Sharing" closeTo="/transactions">
       <Card className="border-0 shadow-md rounded-3xl overflow-hidden">
-        <CardContent className="p-4 bg-gradient-to-br from-violet-500/15 via-fuchsia-500/10 to-purple-500/15">
+        <CardContent className="p-4 bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/10 to-[#34D399]/15">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow">
               <Share2 className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -97,7 +97,7 @@ export default function ShareSetup() {
             onClick={() => setPlatform(t.key)}
             className={`h-10 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 ${
               platform === t.key
-                ? 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow'
+                ? 'bg-gradient-to-br from-[#065F46] to-[#10B981] text-white shadow'
                 : 'bg-muted/60 text-muted-foreground'
             }`}
           >
@@ -162,7 +162,7 @@ export default function ShareSetup() {
               </Step>
             </div>
             {!installed && (
-              <Button onClick={install} className="w-full h-11 rounded-2xl gap-1.5 bg-gradient-to-br from-violet-500 to-purple-600 text-white">
+              <Button onClick={install} className="w-full h-11 rounded-2xl gap-1.5 bg-gradient-to-br from-[#065F46] to-[#10B981] text-white">
                 <Download className="w-4 h-4" /> Install app now
               </Button>
             )}
@@ -189,8 +189,8 @@ export default function ShareSetup() {
         </Card>
       )}
 
-      <button onClick={() => nav('/share-receive')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-violet-500/15 to-purple-500/15 active:scale-[0.98] transition flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow">
+      <button onClick={() => nav('/share-receive')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#065F46]/12 to-[#34D399]/15 active:scale-[0.98] transition flex items-center gap-3">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow">
           <Sparkles className="w-5 h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">

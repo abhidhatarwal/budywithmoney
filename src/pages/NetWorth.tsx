@@ -94,7 +94,7 @@ export default function NetWorth() {
                 <span className="text-sm truncate block">{r.label}</span>
                 {r.source === 'app' && (
                   <span className="text-[9px] text-muted-foreground flex items-center gap-1">
-                    <Sparkles className="w-2.5 h-2.5 text-violet-400" /> auto{r.overridden ? ' · edited' : ''}
+                    <Sparkles className="w-2.5 h-2.5 text-[#10B981]" /> auto{r.overridden ? ' · edited' : ''}
                   </span>
                 )}
               </div>
@@ -132,7 +132,7 @@ export default function NetWorth() {
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <Button variant="ghost" onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></Button>
-          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">Net Worth</h1>
+          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Net Worth</h1>
           <Button
             variant={editing ? 'default' : 'outline'}
             size="sm"
@@ -146,13 +146,13 @@ export default function NetWorth() {
 
       <div className="max-w-md mx-auto px-4 py-4 space-y-4">
         {/* Hero */}
-        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-emerald-500/15 via-teal-500/15 to-cyan-500/15">
+        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center shadow"><Scale className="w-6 h-6 text-white" /></div>
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Scale className="w-6 h-6 text-white" /></div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Net Worth</p>
-                <p className="text-3xl font-extrabold bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">{formatAmount(net)}</p>
+                <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(net)}</p>
               </div>
             </div>
             <div className="mt-3 flex gap-4 text-xs text-muted-foreground">

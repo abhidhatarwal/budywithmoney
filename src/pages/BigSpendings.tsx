@@ -25,7 +25,7 @@ const DEFAULT_CATEGORIES = [
   'Home & Furniture', 'Vehicle', 'Education', 'Gifts', 'Events', 'Other',
 ];
 
-const COLORS = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6', '#22c55e', '#ef4444', '#0ea5e9', '#eab308', '#f97316', '#64748b'];
+const COLORS = ['#065F46', '#10B981', '#34D399', '#047857', '#059669', '#6EE7B7', '#0D9488', '#14B8A6', '#A7F3D0', '#475569', '#0F766E'];
 
 export default function BigSpendings() {
   const { user } = useAuth();
@@ -126,14 +126,14 @@ export default function BigSpendings() {
   return (
     <DetailPageShell title="Big Spendings" closeTo="/savings">
       {/* Header stats card */}
-      <Card className="border-0 shadow-lg rounded-3xl bg-gradient-to-br from-rose-500/15 via-orange-500/15 to-amber-500/15">
+      <Card className="border-0 shadow-lg rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> Total
+                <Sparkles className="w-3 h-3 text-[#10B981]" /> Total
               </p>
-              <p className="text-2xl font-extrabold bg-gradient-to-r from-rose-500 to-amber-500 bg-clip-text text-transparent mt-1">{formatAmount(total)}</p>
+              <p className="text-2xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent mt-1">{formatAmount(total)}</p>
               <p className="text-[11px] text-muted-foreground mt-0.5">{rows.length} entries · {synced ? 'All months' : label}</p>
             </div>
             <div className="flex flex-col items-end gap-1">
@@ -185,7 +185,7 @@ export default function BigSpendings() {
 
       {/* Entries */}
       <button onClick={() => nav('/big-spendings/categories')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-card border border-border/40 active:scale-[0.98] transition">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white"><Tag className="w-4 h-4" /></div>
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white"><Tag className="w-4 h-4" /></div>
         <div className="flex-1 text-left">
           <p className="text-sm font-semibold">Manage categories</p>
           <p className="text-[10px] text-muted-foreground">Add, rename, or delete your own categories</p>
@@ -200,7 +200,7 @@ export default function BigSpendings() {
           {rows.map(r => (
             <div key={r.id} className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-muted/40">
               <button onClick={() => nav(`/big-spendings/entry/${r.id}`)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white text-xs font-bold shrink-0">
                   {r.category.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">

@@ -116,9 +116,9 @@ export default function UnsettledInbox() {
 
   return (
     <DetailPageShell title="Unsettled Inbox" closeTo="/transactions">
-      <Card className="border-0 shadow-lg rounded-3xl bg-gradient-to-br from-amber-500/15 via-orange-500/15 to-rose-500/15">
+      <Card className="border-0 shadow-lg rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15">
         <CardContent className="p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow"><Inbox className="w-5 h-5" /></div>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white shadow"><Inbox className="w-5 h-5" /></div>
           <div className="flex-1">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Awaiting sorting</p>
             <p className="text-lg font-extrabold">{rows.length} · {formatAmount(totalRaw)}</p>

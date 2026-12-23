@@ -132,12 +132,12 @@ export default function EmergencyFundCard({ month, year }: Props) {
 
   return (
     <>
-      <Card className="border-0 shadow-md bg-gradient-to-br from-indigo-500/15 via-card to-blue-500/15 dark:from-indigo-900/25 dark:to-blue-900/25 rounded-3xl overflow-hidden">
+      <Card className="border-0 shadow-md bg-gradient-to-br from-[#065F46]/12 via-card to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20 rounded-3xl overflow-hidden">
         <CardContent className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-indigo-500" />
+              <div className="w-10 h-10 rounded-2xl bg-[#10B981]/20 flex items-center justify-center">
+                <Shield className="w-5 h-5 text-[#10B981]" />
               </div>
               <div>
                 <p className="text-sm font-bold text-foreground">Emergency Fund</p>
@@ -146,7 +146,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
             </div>
             <button
               onClick={() => setHistoryOpen(true)}
-              className="text-xs text-indigo-600 dark:text-indigo-400 font-medium px-2.5 py-1 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 transition-all active:scale-95 inline-flex items-center gap-1"
+              className="text-xs text-[#065F46] dark:text-[#34D399] font-medium px-2.5 py-1 rounded-full bg-[#10B981]/15 hover:bg-[#10B981]/25 transition-all active:scale-95 inline-flex items-center gap-1"
             >
               <History className="w-3 h-3" /> History
             </button>
@@ -154,15 +154,15 @@ export default function EmergencyFundCard({ month, year }: Props) {
 
           <div className="text-center py-2">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{cvEnabled ? 'Current Value' : 'Current Balance'}</p>
-            <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-blue-500 bg-clip-text text-transparent mt-1">{formatAmount(total)}</p>
-            <p className="text-[11px] text-muted-foreground mt-1">This month: <span className={`font-semibold ${thisMonth >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{thisMonth >= 0 ? '+' : ''}{formatAmount(thisMonth)}</span></p>
+            <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent mt-1">{formatAmount(total)}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">This month: <span className={`font-semibold ${thisMonth >= 0 ? 'text-[#10B981]' : 'text-destructive'}`}>{thisMonth >= 0 ? '+' : ''}{formatAmount(thisMonth)}</span></p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <Button onClick={openAdd} className="h-12 rounded-2xl gap-2 font-semibold bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white border-0 shadow-lg active:scale-95 transition-all">
+            <Button onClick={openAdd} className="h-12 rounded-2xl gap-2 font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 text-white border-0 shadow-lg active:scale-95 transition-all">
               <Plus className="w-5 h-5" /> Add
             </Button>
-            <Button onClick={openWithdraw} variant="outline" className="h-12 rounded-2xl gap-2 font-semibold border-2 border-indigo-500/30 hover:bg-indigo-500/10 active:scale-95 transition-all">
+            <Button onClick={openWithdraw} variant="outline" className="h-12 rounded-2xl gap-2 font-semibold border-2 border-[#10B981]/30 hover:bg-[#10B981]/10 active:scale-95 transition-all">
               <Minus className="w-5 h-5" /> Withdraw
             </Button>
           </div>
@@ -171,9 +171,9 @@ export default function EmergencyFundCard({ month, year }: Props) {
 
       {/* Add / Edit / Withdraw form */}
       <Dialog open={formOpen} onOpenChange={(v) => { if (!v) resetForm(); else setFormOpen(true); }}>
-        <DialogContent className="max-w-sm w-[95vw] rounded-3xl bg-gradient-to-br from-card via-card to-indigo-500/5 border-0 shadow-2xl">
+        <DialogContent className="max-w-sm w-[95vw] rounded-3xl bg-gradient-to-br from-card via-card to-[#10B981]/10 border-0 shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-indigo-500 to-blue-500 bg-clip-text text-transparent">
+            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
               {editing ? 'Edit Entry' : mode === 'add' ? 'Add to Emergency Fund' : 'Withdraw from Emergency Fund'}
             </DialogTitle>
           </DialogHeader>
@@ -191,7 +191,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
               <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className="h-11 rounded-xl mt-1" placeholder="e.g. Bonus contribution" />
             </div>
             <div className="flex gap-2 pt-1">
-              <Button onClick={handleSave} disabled={upsert.isPending} className={`flex-1 h-12 rounded-2xl gap-2 font-semibold text-white border-0 shadow-lg active:scale-95 transition-all ${mode === 'withdraw' ? 'bg-gradient-to-r from-rose-500 to-orange-500' : 'bg-gradient-to-r from-indigo-500 to-blue-500'}`}>
+              <Button onClick={handleSave} disabled={upsert.isPending} className={`flex-1 h-12 rounded-2xl gap-2 font-semibold text-white border-0 shadow-lg active:scale-95 transition-all ${mode === 'withdraw' ? 'bg-[#065F46] hover:bg-[#065F46]/90' : 'bg-gradient-to-r from-[#065F46] to-[#10B981]'}`}>
                 <Save className="w-5 h-5" /> {editing ? 'Update' : 'Save'}
               </Button>
               <Button variant="outline" onClick={resetForm} className="h-12 rounded-2xl px-4"><X className="w-5 h-5" /></Button>
@@ -204,14 +204,14 @@ export default function EmergencyFundCard({ month, year }: Props) {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="max-w-md w-[95vw] max-h-[85svh] overflow-y-auto rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-indigo-500 to-blue-500 bg-clip-text text-transparent">
+            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
               Emergency Fund History
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
-            <div className="text-center py-3 rounded-2xl bg-indigo-500/10">
+            <div className="text-center py-3 rounded-2xl bg-[#10B981]/10">
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Total Balance</p>
-              <p className="text-2xl font-bold text-indigo-600">{formatAmount(total)}</p>
+              <p className="text-2xl font-bold text-[#065F46] dark:text-[#34D399]">{formatAmount(total)}</p>
             </div>
             {(entries || []).length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">No entries yet.</p>

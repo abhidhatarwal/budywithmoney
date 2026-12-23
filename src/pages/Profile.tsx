@@ -97,16 +97,16 @@ const ProfilePage = () => {
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition flex items-center gap-1 text-sm">
             <span aria-hidden>←</span> Back
           </button>
-          <h1 className="text-base font-semibold bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">Profile</h1>
+          <h1 className="text-base font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Profile</h1>
           <button onClick={() => nav('/menu')} className="p-2 -mr-2 rounded-full hover:bg-muted/60 active:scale-90 transition text-sm">✕</button>
         </div>
       </div>
     <div className="space-y-5 max-w-md mx-auto animate-float-up px-4 pt-4">
       {/* Hero card */}
       <div className="relative overflow-hidden rounded-3xl shadow-xl">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#065F46] via-[#047857] to-[#10B981]" />
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-[#34D399]/25 rounded-full blur-3xl" />
         <div className="relative p-6 flex flex-col items-center text-white">
           <div className="relative">
             {form.avatar_url ? (
@@ -116,7 +116,7 @@ const ProfilePage = () => {
                 <span className="text-2xl font-bold">{initials}</span>
               </div>
             )}
-            <label className="absolute bottom-0 right-0 bg-white text-violet-600 rounded-full p-2 cursor-pointer hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg">
+            <label className="absolute bottom-0 right-0 bg-white text-[#065F46] rounded-full p-2 cursor-pointer hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg">
               <Camera className="w-4 h-4" />
               <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleAvatarUpload(e.target.files[0])} />
             </label>
@@ -131,7 +131,7 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      <Card className="border-0 shadow-md bg-gradient-to-br from-card via-card to-violet-50/30 dark:to-violet-950/10 rounded-3xl">
+      <Card className="border-0 shadow-md bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-3xl">
         <CardContent className="p-5 space-y-4">
           <Field icon={AtSign} label="Username" hint="Lowercase letters, numbers, dots & underscores">
             <Input value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '') }))} placeholder="unique_username" className="rounded-xl" />
@@ -166,7 +166,7 @@ const ProfilePage = () => {
             </>
           )}
 
-          <Button onClick={handleSave} disabled={saving} className="w-full h-12 gap-2 rounded-2xl text-base font-semibold bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:opacity-90 shadow-lg transition-all duration-300 active:scale-95">
+          <Button onClick={handleSave} disabled={saving} className="w-full h-12 gap-2 rounded-2xl text-base font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] text-white hover:opacity-90 shadow-lg transition-all duration-300 active:scale-95">
             <Save className="w-5 h-5" />
             {saving ? 'Saving...' : 'Save Profile'}
           </Button>

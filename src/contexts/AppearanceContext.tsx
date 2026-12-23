@@ -1,24 +1,26 @@
 import { useSyncExternalStore } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
-export type PaletteName = 'default' | 'ocean' | 'sunset' | 'forest' | 'candy' | 'noir' | 'rose';
+export type PaletteName = 'default' | 'deep' | 'mint';
 
 export const PALETTES: Record<PaletteName, { label: string; primary: string; accent: string; gradA: string; gradB: string; gradC: string; swatches: string[] }> = {
-  default: { label: 'Ledgrly Emerald', primary: '160 84% 39%', accent: '158 64% 52%', gradA: '163 88% 20%', gradB: '160 84% 39%', gradC: '158 64% 52%', swatches: ['#065F46', '#10B981', '#34D399'] },
-  ocean:   { label: 'Ocean',          primary: '199 89% 48%', accent: '180 60% 50%', gradA: '199 89% 48%', gradB: '210 80% 55%', gradC: '180 60% 50%', swatches: ['#0ea5e9', '#3b82f6', '#14b8a6'] },
-  sunset:  { label: 'Sunset',         primary: '14 91% 60%',  accent: '38 92% 50%',  gradA: '14 91% 60%',  gradB: '0 80% 60%',   gradC: '38 92% 50%',  swatches: ['#f97316', '#ef4444', '#f59e0b'] },
-  forest:  { label: 'Deep Forest',    primary: '163 88% 20%', accent: '160 84% 39%', gradA: '163 88% 20%', gradB: '160 84% 39%', gradC: '158 64% 52%', swatches: ['#065F46', '#10B981', '#34D399'] },
-  candy:   { label: 'Candy',          primary: '330 81% 60%', accent: '270 70% 65%', gradA: '330 81% 60%', gradB: '270 70% 65%', gradC: '199 89% 60%', swatches: ['#ec4899', '#a855f7', '#0ea5e9'] },
-  noir:    { label: 'Noir Gold',      primary: '45 90% 50%',  accent: '0 0% 30%',    gradA: '45 90% 50%',  gradB: '0 0% 20%',    gradC: '45 60% 40%',  swatches: ['#eab308', '#525252', '#1f1f1f'] },
-  rose:    { label: 'Rose',           primary: '350 89% 60%', accent: '24 95% 60%',  gradA: '350 89% 60%', gradB: '24 95% 60%',  gradC: '320 80% 65%', swatches: ['#f43f5e', '#fb923c', '#e879f9'] },
+  default: { label: 'Ledgrly Emerald', primary: '160 84% 39%', accent: '158 64% 52%', gradA: '163 88% 20%', gradB: '160 84% 39%', gradC: '158 64% 52%', swatches: ['#065F46', '#10B981', '#34D399', '#F8FAFC'] },
+  deep:    { label: 'Deep Forest',     primary: '163 88% 20%', accent: '160 84% 39%', gradA: '163 88% 20%', gradB: '160 84% 39%', gradC: '158 64% 52%', swatches: ['#065F46', '#10B981', '#34D399', '#F8FAFC'] },
+  mint:    { label: 'Bright Mint',     primary: '158 64% 52%', accent: '160 84% 39%', gradA: '158 64% 52%', gradB: '160 84% 39%', gradC: '163 88% 20%', swatches: ['#34D399', '#10B981', '#065F46', '#F8FAFC'] },
 };
+
+function readPalette(): PaletteName {
+  if (typeof window === 'undefined') return 'default';
+  const stored = localStorage.getItem('palette') as PaletteName | null;
+  return stored && stored in PALETTES ? stored : 'default';
+}
 
 type State = { theme: ThemeMode; palette: PaletteName };
 
 const store = {
   state: {
     theme: (typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? 'dark' : 'light') as ThemeMode,
-    palette: (typeof window !== 'undefined' && (localStorage.getItem('palette') as PaletteName)) || 'default',
+    palette: readPalette(),
   } as State,
   subs: new Set<() => void>(),
   get() { return this.state; },

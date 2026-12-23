@@ -162,7 +162,7 @@ export default function LedgerPage({ side }: { side: Side }) {
   useEffect(() => { setNameDraft(ledgerName); }, [ledgerName]);
 
   const isIn = side === 'in';
-  const grad = isIn ? 'from-emerald-500 to-teal-400' : 'from-rose-500 to-orange-400';
+  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
   const back = isIn ? '/incoming' : '/outgoing';
   const total = monthSettled ? 0 : (entriesQ.data || []).reduce((s, e) => s + (e.is_settled ? 0 : Number(e.amount)), 0);
 
@@ -199,7 +199,7 @@ export default function LedgerPage({ side }: { side: Side }) {
         <CardContent className="p-3 space-y-2">
           <div className="flex items-center justify-between gap-3 px-1 py-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <Repeat className="w-4 h-4 text-indigo-500 shrink-0" />
+              <Repeat className="w-4 h-4 text-[#10B981] shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold">Synced across months</p>
                 <p className="text-[10px] text-muted-foreground">Carry entries to every month{recurring ? ' (always on for EMIs)' : ''}.</p>
@@ -298,8 +298,8 @@ function exportLedgerPdf(opts: {
   const pageW = doc.internal.pageSize.getWidth();
 
   // Gradient header (simulated with horizontal slices)
-  const startColor = side === 'in' ? [16, 185, 129] : [244, 63, 94];   // emerald / rose
-  const endColor   = side === 'in' ? [45, 212, 191] : [251, 146, 60];  // teal / orange
+  const startColor = side === 'in' ? [6, 95, 70] : [6, 95, 70];
+  const endColor   = side === 'in' ? [16, 185, 129] : [52, 211, 153];
   const headerH = 90;
   const slices = 60;
   for (let i = 0; i < slices; i++) {

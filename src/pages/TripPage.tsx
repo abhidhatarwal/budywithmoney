@@ -168,12 +168,12 @@ export default function TripPage() {
   return (
     <DetailPageShell title={trip.name} closeTo="/trips" rightSlot={
       <>
-        <button onClick={shareSummary} className="p-2 rounded-full bg-cyan-500 text-white hover:bg-cyan-600 active:scale-90 shadow-md" aria-label="Share summary"><Share2 className="w-4 h-4" /></button>
-        <button onClick={exportPDF} className="p-2 rounded-full bg-rose-500 text-white hover:bg-rose-600 active:scale-90 shadow-md" aria-label="Export PDF"><FileDown className="w-4 h-4" /></button>
+        <button onClick={shareSummary} className="p-2 rounded-full bg-[#10B981] text-white hover:bg-[#065F46] active:scale-90 shadow-md" aria-label="Share summary"><Share2 className="w-4 h-4" /></button>
+        <button onClick={exportPDF} className="p-2 rounded-full bg-[#065F46] text-white hover:bg-[#065F46]/90 active:scale-90 shadow-md" aria-label="Export PDF"><FileDown className="w-4 h-4" /></button>
       </>
     }>
       <div className="space-y-3">
-        <Card className="border-0 shadow-sm rounded-2xl bg-gradient-to-br from-cyan-500/15 to-blue-500/15">
+        <Card className="border-0 shadow-sm rounded-2xl bg-gradient-to-br from-[#065F46]/15 to-[#34D399]/15">
           <CardContent className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -295,7 +295,7 @@ export default function TripPage() {
                     <span className="font-bold">{formatAmount(v)}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-muted overflow-hidden mt-0.5">
-                    <div className="h-full bg-cyan-500" style={{ width: `${total ? (v / total) * 100 : 0}%` }} />
+                    <div className="h-full bg-[#10B981]" style={{ width: `${total ? (v / total) * 100 : 0}%` }} />
                   </div>
                 </div>
               ))}

@@ -116,7 +116,7 @@ const OutgoingPage = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-rose-500 to-orange-400 bg-clip-text text-transparent">Outgoing</h1>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Outgoing</h1>
           <Badge variant="secondary" className="text-[10px] mt-1">{label}</Badge>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -127,9 +127,9 @@ const OutgoingPage = () => {
         </div>
       </div>
 
-      <Card className="border-0 shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-rose-50/30 dark:to-rose-950/10 rounded-2xl">
+      <Card className="border-0 shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
         <CardContent className="p-0">
-          <div className="grid grid-cols-12 gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground bg-rose-500/5 border-b border-border/60">
+          <div className="grid grid-cols-12 gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground bg-[#10B981]/5 border-b border-border/60">
             <div className="col-span-7">Category</div>
             <div className="col-span-4 text-right">Amount</div>
             <div className="col-span-1"></div>
@@ -137,7 +137,7 @@ const OutgoingPage = () => {
           <div className="divide-y divide-border/60">
             {rows?.map(row => (
               <button key={row.id} onClick={() => openRow(row)}
-                className="w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-rose-500/5 active:scale-[0.99] text-left items-center">
+                className="w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-[#10B981]/5 active:scale-[0.99] text-left items-center">
                 <div className="col-span-7 min-w-0"><p className="text-sm font-semibold text-foreground truncate">{row.category}</p></div>
                 <div className="col-span-4 text-right text-sm font-semibold text-foreground">{formatAmount(Number(row.amount))}</div>
                 <div className="col-span-1 flex justify-end"><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
@@ -148,9 +148,9 @@ const OutgoingPage = () => {
               const settled = getFlag('settled', cl.id, year, month);
               return (
                 <button key={cl.id} onClick={() => navigate(`/outgoing/ledger/${cl.id}`)}
-                  className={`w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-rose-500/5 active:scale-[0.99] text-left items-center ${settled ? 'opacity-60' : ''}`}>
+                  className={`w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-[#10B981]/5 active:scale-[0.99] text-left items-center ${settled ? 'opacity-60' : ''}`}>
                   <div className="col-span-7 min-w-0 flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-rose-500 shrink-0" />
+                    <BookOpen className="w-4 h-4 text-[#065F46] dark:text-[#34D399] shrink-0" />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground truncate flex items-center gap-1.5">
                         {settled && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 fill-emerald-500/20" />}
@@ -171,9 +171,9 @@ const OutgoingPage = () => {
               const settled = getFlag('settled', emiLedger.id, year, month);
               return (
               <button onClick={() => navigate(`/outgoing/ledger/${emiLedger.id}`)}
-                className={`w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-amber-500/5 active:scale-[0.99] text-left items-center bg-amber-500/5 ${settled ? 'opacity-60' : ''}`}>
+                className={`w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-[#10B981]/10 active:scale-[0.99] text-left items-center bg-[#10B981]/5 ${settled ? 'opacity-60' : ''}`}>
                 <div className="col-span-7 min-w-0 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-amber-600 shrink-0" />
+                  <CreditCard className="w-4 h-4 text-[#065F46] dark:text-[#34D399] shrink-0" />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate flex items-center gap-1.5">
                       {settled && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 fill-emerald-500/20" />}
@@ -182,20 +182,20 @@ const OutgoingPage = () => {
                     <p className="text-[10px] text-muted-foreground">{settled ? 'Settled for this month' : 'Recurring · synced across months'}</p>
                   </div>
                 </div>
-                <div className="col-span-4 text-right text-sm font-semibold text-amber-700">{formatAmount(emiTotal.data || 0)}</div>
+                <div className="col-span-4 text-right text-sm font-semibold text-rose-600">{formatAmount(emiTotal.data || 0)}</div>
                 <div className="col-span-1 flex justify-end"><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
               </button>
               );
             })()}
 
           </div>
-          <div className="grid grid-cols-12 gap-2 px-3 py-3 bg-rose-500/10 border-t border-border/60 text-sm font-bold">
+          <div className="grid grid-cols-12 gap-2 px-3 py-3 bg-[#10B981]/10 border-t border-border/60 text-sm font-bold">
             <div className="col-span-7 text-foreground">Total Outgoing {includeEmi && emiLedger ? '(incl. EMIs)' : ''}</div>
             <div className="col-span-4 text-right text-foreground">{formatAmount(grandTotal)}</div>
             <div className="col-span-1"></div>
           </div>
           {emiLedger && (
-            <div className="flex items-center justify-between px-3 py-2.5 bg-amber-500/5 border-t border-border/60 text-xs">
+            <div className="flex items-center justify-between px-3 py-2.5 bg-[#10B981]/5 border-t border-border/60 text-xs">
               <span className="text-muted-foreground">Include EMIs in Outgoing total</span>
               <Switch checked={includeEmi} onCheckedChange={toggleIncludeEmi} />
             </div>

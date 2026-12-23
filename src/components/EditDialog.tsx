@@ -38,7 +38,7 @@ export default function EditDialog({ open, onOpenChange, title, fields, values, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm rounded-2xl bg-gradient-to-br from-card via-card to-primary/5 border-0 shadow-2xl backdrop-blur-xl">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">{title}</DialogTitle>
+          <DialogTitle className="text-lg font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{title}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {fields.map(field => (
@@ -58,7 +58,7 @@ export default function EditDialog({ open, onOpenChange, title, fields, values, 
             </div>
           ))}
           <div className="flex gap-2 pt-2">
-            <Button type="submit" className="flex-1 gap-2 rounded-xl bg-gradient-to-r from-primary to-blue-500 hover:from-primary/90 hover:to-blue-500/90 transition-all duration-300 active:scale-95">
+            <Button type="submit" className="flex-1 gap-2 rounded-xl bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 text-white transition-all duration-300 active:scale-95">
               <Save className="w-4 h-4" /> Save
             </Button>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl transition-all duration-300 active:scale-95">

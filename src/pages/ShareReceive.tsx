@@ -79,7 +79,7 @@ export default function ShareReceive() {
       <Card className="border-0 shadow-md rounded-3xl">
         <CardContent className="p-4 space-y-3">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-violet-500" />
+            <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
             AI will parse this into an unsettled transaction. Tag it later from the Inbox.
           </p>
           <Textarea value={text} onChange={e => setText(e.target.value)} rows={8} placeholder="Paste bank SMS, UPI notification, or any receipt text…" className="rounded-2xl text-sm" />
@@ -87,7 +87,7 @@ export default function ShareReceive() {
             <ClipboardPaste className="w-4 h-4" /> Paste from clipboard
           </Button>
           <div className="grid grid-cols-2 gap-2">
-            <Button onClick={() => save()} disabled={busy} className="h-11 rounded-2xl gap-1.5 bg-gradient-to-br from-violet-500 to-purple-600 text-white">
+            <Button onClick={() => save()} disabled={busy} className="h-11 rounded-2xl gap-1.5 bg-gradient-to-br from-[#065F46] to-[#10B981] text-white">
               <Sparkles className="w-4 h-4" /> {busy ? 'Parsing…' : 'Save to Inbox'}
             </Button>
             <Button variant="outline" onClick={() => nav('/transactions/inbox')} className="h-11 rounded-2xl gap-1.5">
@@ -97,8 +97,8 @@ export default function ShareReceive() {
         </CardContent>
       </Card>
 
-      <button onClick={() => nav('/share-setup')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-cyan-500/15 to-blue-500/15 active:scale-[0.98] transition flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow">
+      <button onClick={() => nav('/share-setup')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#065F46]/12 to-[#34D399]/15 active:scale-[0.98] transition flex items-center gap-3">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow">
           <Share2 className="w-5 h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">

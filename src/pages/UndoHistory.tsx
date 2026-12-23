@@ -66,7 +66,7 @@ export default function UndoHistory() {
           <button
             onClick={runUndo}
             disabled={undoStack.length === 0 || !!busy}
-            className="h-20 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-500/25 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
+            className="h-20 rounded-3xl bg-gradient-to-br from-[#065F46] to-[#10B981] text-white shadow-lg shadow-[#10B981]/25 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
           >
             {busy === 'undo' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Undo2 className="w-6 h-6" />}
             <span className="text-sm font-bold">Undo</span>
@@ -75,7 +75,7 @@ export default function UndoHistory() {
           <button
             onClick={runRedo}
             disabled={redoStack.length === 0 || !!busy}
-            className="h-20 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/25 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
+            className="h-20 rounded-3xl bg-gradient-to-br from-[#10B981] to-[#34D399] text-[#065F46] shadow-lg shadow-[#34D399]/25 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-40 disabled:shadow-none"
           >
             {busy === 'redo' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Redo2 className="w-6 h-6" />}
             <span className="text-sm font-bold">Redo</span>
@@ -85,11 +85,9 @@ export default function UndoHistory() {
 
         {/* In-page notification of what changed */}
         {notice && (
-          <div className={`rounded-3xl border p-4 ${notice.kind === 'undo'
-            ? 'bg-amber-500/10 border-amber-500/30'
-            : 'bg-blue-500/10 border-blue-500/30'}`}>
+          <div className="rounded-3xl border p-4 bg-[#10B981]/10 border-[#10B981]/30">
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${notice.kind === 'undo' ? 'text-amber-500' : 'text-blue-500'}`} />
+              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#10B981]" />
               <div className="min-w-0">
                 <p className="text-sm font-bold text-foreground">
                   {notice.kind === 'undo' ? 'Undone' : 'Redone'}: {notice.label}

@@ -98,8 +98,8 @@ export default function CustomLedgerDialog({ open, onOpenChange, customLedgerId,
   };
 
   const isIn = side === 'in';
-  const grad = isIn ? 'from-emerald-500 to-teal-400' : 'from-rose-500 to-orange-400';
-  const bg = isIn ? 'from-emerald-500/10 via-card to-teal-500/10' : 'from-rose-500/10 via-card to-orange-500/10';
+  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
+  const bg = isIn ? 'from-[#10B981]/12 via-card to-[#34D399]/15' : 'from-[#065F46]/12 via-card to-[#10B981]/12';
   const total = (entries.data || []).reduce((s, e) => s + (e.is_settled ? 0 : Number(e.amount)), 0);
 
   return (

@@ -97,16 +97,16 @@ export default function Splits() {
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></button>
-          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">Split Records</h1>
+          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Split Records</h1>
           <div className="w-9" />
         </div>
       </div>
 
       <div className="max-w-md mx-auto px-4 py-4 space-y-3">
-        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-cyan-500/15 via-blue-500/15 to-indigo-500/15">
+        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/25 dark:to-[#10B981]/20">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow"><Users className="w-5 h-5 text-white" /></div>
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Users className="w-5 h-5 text-white" /></div>
               <div className="flex-1">
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Split Records · {synced ? 'all months' : label}</p>
               </div>

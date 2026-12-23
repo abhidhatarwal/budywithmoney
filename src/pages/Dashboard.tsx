@@ -21,8 +21,8 @@ import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage } from '@/lib/pageSettings';
 
-const COLORS = ['hsl(217, 91%, 60%)', 'hsl(152, 60%, 52%)', 'hsl(38, 92%, 50%)', 'hsl(0, 72%, 51%)', 'hsl(280, 60%, 55%)', 'hsl(180, 60%, 50%)'];
-const SAVINGS_COLORS = ['hsl(217, 91%, 60%)', 'hsl(152, 60%, 52%)', 'hsl(38, 92%, 50%)', 'hsl(280, 60%, 55%)', 'hsl(0, 72%, 51%)', 'hsl(180, 60%, 50%)', 'hsl(330, 60%, 55%)'];
+const COLORS = ['#065F46', '#10B981', '#34D399', '#047857', '#0D9488', '#6EE7B7'];
+const SAVINGS_COLORS = ['#065F46', '#10B981', '#34D399', '#059669', '#14B8A6', '#047857', '#6EE7B7'];
 
 const SAVINGS_CATEGORY_MAP: Record<string, string> = {
   'pf': 'PF', 'provident fund': 'PF', 'epf': 'PF',
@@ -327,7 +327,7 @@ const Dashboard = () => {
     ...(isEnabled('incoming') ? [{ label: 'Incoming Balance', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-500', hideable: true, path: '/incoming' }] : []),
     ...(dashboardTotals.showPlanned ? [{ label: 'Planned Budget', value: totalPlanned, icon: PiggyBank, color: 'text-primary', hideable: false, path: '/budget' }] : []),
     ...(isEnabled('outgoing') ? [{ label: 'Outgoing Balance', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-destructive', hideable: true, path: '/outgoing' }] : []),
-    ...(dashboardTotals.showSpent ? [{ label: 'Budget Spent', value: totalActual, icon: Receipt, color: 'text-amber-500', hideable: false, path: '/transactions' }] : []),
+    ...(dashboardTotals.showSpent ? [{ label: 'Budget Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', hideable: false, path: '/transactions' }] : []),
     ...(dashboardTotals.showBudgetRemaining ? [{ label: 'Budget Remaining', value: totalVariance, icon: TrendingDown, color: totalVariance >= 0 ? 'text-emerald-500' : 'text-destructive', hideable: false, path: '/budget' }] : []),
   ];
   const statsLayout = getStatsGridLayout(stats.length);
@@ -427,7 +427,7 @@ const Dashboard = () => {
                 <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-[#10B981]" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
                 <div className="text-center py-1">
                   <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
-                  <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-emerald-500' : investmentPct >= 10 ? 'text-amber-500' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
+                  <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-[#10B981]' : investmentPct >= 10 ? 'text-[#065F46] dark:text-[#34D399]' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
                 </div>
               </CardContent>
             </Card>
@@ -518,10 +518,10 @@ const Dashboard = () => {
 
       <BuddyAI financialContext={financialContext} personalizedGreeting={personalizedGreeting} />
 
-      <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-amber-50/30 dark:to-amber-950/20 rounded-2xl">
+      <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 rounded-2xl">
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Award className="w-4 h-4 text-amber-500" />
+            <Award className="w-4 h-4 text-[#10B981]" />
             <span className="text-sm font-semibold text-foreground">Badges Earned</span>
             <span className="ml-auto text-xs text-muted-foreground">{earnedBadges.length}</span>
           </div>
@@ -530,7 +530,7 @@ const Dashboard = () => {
           ) : (
             <div className="flex flex-wrap gap-2">
               {earnedBadges.map(b => (
-                <div key={b.id} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-br from-amber-500/10 to-orange-500/10 text-xs">
+                <div key={b.id} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-br from-[#065F46]/10 to-[#34D399]/15 text-xs">
                   <span className="text-base leading-none">{b.icon || '🏅'}</span>
                   <span className="font-medium text-foreground">{b.name}</span>
                 </div>

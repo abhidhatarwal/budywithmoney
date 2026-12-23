@@ -154,7 +154,7 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.emi_months]);
 
-  const grad = side === 'in' ? 'from-emerald-500 to-teal-400' : 'from-rose-500 to-orange-400';
+  const grad = side === 'in' ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
   const accent = side === 'in' ? 'text-emerald-600' : 'text-rose-600';
 
   const [amtDialog, setAmtDialog] = useState<null | 'add' | 'withdraw'>(null);
@@ -218,10 +218,10 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
 
           {!isNew && (
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" onClick={() => setAmtDialog('add')} className="h-14 rounded-2xl gap-2 bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-md active:scale-95">
+              <Button type="button" onClick={() => setAmtDialog('add')} className="h-14 rounded-2xl gap-2 bg-gradient-to-br from-[#065F46] to-[#10B981] hover:opacity-95 text-white shadow-md active:scale-95">
                 <Plus className="w-5 h-5" /> Add Amount
               </Button>
-              <Button type="button" onClick={() => setAmtDialog('withdraw')} className="h-14 rounded-2xl gap-2 bg-gradient-to-br from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white shadow-md active:scale-95">
+              <Button type="button" onClick={() => setAmtDialog('withdraw')} className="h-14 rounded-2xl gap-2 bg-[#065F46] hover:bg-[#065F46]/90 text-white shadow-md active:scale-95">
                 <Minus className="w-5 h-5" /> Withdraw
               </Button>
             </div>
@@ -242,8 +242,8 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
 
 
           {recurring && (
-            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/20 p-3 space-y-3">
-              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">EMI Duration</p>
+            <div className="rounded-2xl bg-[#10B981]/5 border border-[#10B981]/25 p-3 space-y-3">
+              <p className="text-xs font-semibold text-[#065F46] dark:text-[#34D399]">EMI Duration</p>
               <Field label="Total months">
                 <Input type="number" inputMode="numeric" min="1" max="240" value={form.emi_months} onChange={e => setForm(f => ({ ...f, emi_months: e.target.value }))} className="h-11 rounded-xl" placeholder="e.g. 12" />
               </Field>

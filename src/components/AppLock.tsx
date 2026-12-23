@@ -100,7 +100,7 @@ export default function AppLock({ children }: { children: React.ReactNode }) {
           <div key={i} className={`w-4 h-4 rounded-full border-2 border-white ${pin.length > i ? 'bg-white' : 'bg-transparent'}`} />
         ))}
       </div>
-      {err && <p className="relative text-rose-200 text-sm mb-3">{err}</p>}
+      {err && <p className="relative text-[#34D399] text-sm font-medium mb-3">{err}</p>}
 
       <div className="relative grid grid-cols-3 gap-3 px-6">
         {['1','2','3','4','5','6','7','8','9'].map(n => (
