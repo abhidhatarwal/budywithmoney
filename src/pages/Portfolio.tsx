@@ -18,7 +18,7 @@ import {
 } from 'recharts';
 
 
-const COLORS = ['hsl(217, 91%, 60%)', 'hsl(152, 60%, 52%)', 'hsl(38, 92%, 50%)', 'hsl(280, 60%, 55%)', 'hsl(0, 72%, 51%)', 'hsl(180, 60%, 50%)', 'hsl(330, 60%, 55%)', 'hsl(45, 90%, 55%)'];
+const COLORS = ['#065F46', '#10B981', '#34D399', '#0D9488', '#14B8A6', '#059669', '#047857', '#6EE7B7'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 type Scope = 'this' | 'all';
@@ -204,7 +204,7 @@ export default function Portfolio() {
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></button>
-          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">Portfolio</h1>
+          <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#34D399] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Portfolio</h1>
           <Select value={scope} onValueChange={(v: Scope) => setScope(v)}>
             <SelectTrigger className="h-8 w-28 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -219,13 +219,13 @@ export default function Portfolio() {
         <div className="flex justify-center"><CurrentValueDropdown types={cvTypes} /></div>
 
         {/* Hero total */}
-        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-indigo-500/15 via-violet-500/15 to-fuchsia-500/15">
+        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center shadow"><Briefcase className="w-6 h-6 text-white" /></div>
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Briefcase className="w-6 h-6 text-white" /></div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{heroLabel}</p>
-                <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(total)}</p>
+                <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(total)}</p>
                 {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5">Original invested: {formatAmount(origTotal)}</p>}
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function Portfolio() {
         <button
           onClick={downloadReport}
           disabled={reportBusy}
-          className="w-full flex items-center justify-center gap-2 h-11 rounded-2xl border-0 shadow-md text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 active:scale-[0.98] transition disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 h-11 rounded-2xl border-0 shadow-md text-sm font-semibold text-white bg-gradient-to-r from-[#065F46] via-[#047857] to-[#10B981] active:scale-[0.98] transition disabled:opacity-60"
         >
           <FileDown className="w-4 h-4" />
           {reportBusy ? 'Building report…' : 'Download Portfolio Report (PDF)'}

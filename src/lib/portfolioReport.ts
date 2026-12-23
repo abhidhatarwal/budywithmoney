@@ -6,16 +6,16 @@ import jsPDF from 'jspdf';
 import autoTable, { type RowInput } from 'jspdf-autotable';
 
 const PALETTE = [
-  '#6366f1',
-  '#a855f7',
-  '#ec4899',
-  '#f97316',
-  '#f59e0b',
-  '#10b981',
-  '#14b8a6',
-  '#3b82f6',
-  '#8b5cf6',
-  '#ef4444',
+  '#065F46',
+  '#10B981',
+  '#34D399',
+  '#0D9488',
+  '#047857',
+  '#14B8A6',
+  '#0EA5E9',
+  '#6366F1',
+  '#F59E0B',
+  '#EF4444',
 ];
 
 export interface PortfolioHoldingRow {
@@ -208,9 +208,9 @@ function headerBand(periodLabel: string, generated: string) {
   const W = 760;
   const H = 96;
   const { c, ctx } = mkCanvas(W, H);
-  ctx.fillStyle = hgrad(ctx, [[0, '#4338ca'], [0.5, '#7c3aed'], [1, '#db2777']], 0, 0, W, H);
+  ctx.fillStyle = hgrad(ctx, [[0, '#065F46'], [0.55, '#047857'], [1, '#10B981']], 0, 0, W, H);
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.beginPath();
   ctx.arc(W - 44, 18, 56, 0, Math.PI * 2);
   ctx.fill();
@@ -219,7 +219,7 @@ function headerBand(periodLabel: string, generated: string) {
   ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   ctx.font = '700 12px "DM Sans", sans-serif';
-  ctx.fillText('BUDDY WITH MONEY', 32, 26);
+  ctx.fillText('LEDGRLY', 32, 26);
   ctx.font = '700 28px "DM Sans", sans-serif';
   ctx.fillText('Portfolio Analysis & Totals Report', 32, 57);
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
@@ -241,9 +241,9 @@ function totalCard(
   const H = 102;
   const { c, ctx } = mkCanvas(W, H);
   rr(ctx, 4, 4, W - 8, H - 8, 18);
-  ctx.fillStyle = hgrad(ctx, [[0, '#eef2ff'], [0.55, '#f5f3ff'], [1, '#fdf2f8']], 4, 4, W - 8, H - 8);
+  ctx.fillStyle = hgrad(ctx, [[0, '#F8FAFC'], [0.55, '#ECFDF5'], [1, '#D1FAE5']], 4, 4, W - 8, H - 8);
   ctx.fill();
-  ctx.strokeStyle = '#c7d2fe';
+  ctx.strokeStyle = '#A7F3D0';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -252,8 +252,8 @@ function totalCard(
   ctx.fillText(pdfSafeText(label).toUpperCase(), 26, 29);
 
   const g = ctx.createLinearGradient(26, 0, 520, 0);
-  g.addColorStop(0, '#4338ca');
-  g.addColorStop(1, '#db2777');
+  g.addColorStop(0, '#065F46');
+  g.addColorStop(1, '#10B981');
   ctx.fillStyle = g;
   ctx.font = '800 34px "DM Sans", sans-serif';
   ctx.fillText(pdfSafeText(fmt(total)), 26, 65);
@@ -377,7 +377,7 @@ function categoryComparisonBarChart(
     ctx.fillRect(W - 210, 7, 10, 10);
     ctx.fillStyle = '#475569';
     ctx.fillText('Original', W - 195, 16);
-    ctx.fillStyle = '#6366f1';
+    ctx.fillStyle = '#10B981';
     ctx.fillRect(W - 125, 7, 10, 10);
     ctx.fillStyle = '#475569';
     ctx.fillText('Current Value', W - 110, 16);
@@ -479,11 +479,11 @@ function lineChart(
 
   if (hasDual) {
     ctx.font = '600 10.5px "DM Sans", sans-serif';
-    ctx.fillStyle = '#6366f1';
+    ctx.fillStyle = '#065F46';
     ctx.fillRect(W - 220, 7, 12, 3);
     ctx.fillStyle = '#475569';
     ctx.fillText('Current Value', W - 203, 12);
-    ctx.fillStyle = '#a855f7';
+    ctx.fillStyle = '#34D399';
     ctx.fillRect(W - 110, 7, 12, 3);
     ctx.fillStyle = '#475569';
     ctx.fillText('Original', W - 93, 12);
@@ -506,8 +506,8 @@ function lineChart(
   const vals = data.map(d => d.Invested);
   if (vals.length > 0) {
     const g = ctx.createLinearGradient(0, pad.t, 0, pad.t + plotH);
-    g.addColorStop(0, 'rgba(99,102,241,0.32)');
-    g.addColorStop(1, 'rgba(99,102,241,0.02)');
+    g.addColorStop(0, 'rgba(16,185,129,0.34)');
+    g.addColorStop(1, 'rgba(52,211,153,0.03)');
     ctx.beginPath();
     ctx.moveTo(px(0), py(vals[0]));
     vals.forEach((v, i) => ctx.lineTo(px(i), py(v)));
@@ -524,7 +524,7 @@ function lineChart(
       ctx.beginPath();
       ctx.moveTo(px(0), py(origVals[0]));
       origVals.forEach((v, i) => ctx.lineTo(px(i), py(v)));
-      ctx.strokeStyle = '#a855f7';
+      ctx.strokeStyle = '#34D399';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
@@ -533,7 +533,7 @@ function lineChart(
     ctx.beginPath();
     ctx.moveTo(px(0), py(vals[0]));
     vals.forEach((v, i) => ctx.lineTo(px(i), py(v)));
-    ctx.strokeStyle = '#6366f1';
+    ctx.strokeStyle = '#065F46';
     ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -543,7 +543,7 @@ function lineChart(
     data.forEach((d, i) => {
       ctx.beginPath();
       ctx.arc(px(i), py(vals[i]), 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#6366f1';
+      ctx.fillStyle = '#10B981';
       ctx.fill();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.5;
@@ -751,7 +751,7 @@ function addFooters(doc: jsPDF, generated: string) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.8);
     doc.setTextColor(100, 116, 139);
-    doc.text(pdfSafeText(`Buddy with Money | Portfolio Report | ${generated}`), 16, 290.5);
+    doc.text(pdfSafeText(`Ledgrly | Portfolio Report | ${generated}`), 16, 290.5);
     doc.text(`Page ${p} of ${totalPages}`, 194, 290.5, { align: 'right' });
   }
 }
@@ -1130,5 +1130,5 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
   }
 
   addFooters(doc, generated);
-  doc.save(`portfolio-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`ledgrly-portfolio-report-${new Date().toISOString().slice(0, 10)}.pdf`);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import logo from '@/assets/app-logo.jpeg';
+import { splashLandscape, splashPortrait } from '@/components/BrandLogo';
 
 const SESSION_KEY = 'bwm_welcome_shown';
 
@@ -29,19 +29,25 @@ export default function WelcomeSplash() {
   if (!visible || !user) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 animate-fade-in overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#F8FAFC] animate-fade-in overflow-hidden">
       <img
-        src={logo}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
+        src={splashPortrait}
+        alt="Ledgrly"
+        className="md:hidden absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
       />
-      <div className="relative text-center text-white px-6 animate-float-up">
-        <img src={logo} alt="App logo" className="mx-auto w-24 h-24 rounded-3xl shadow-2xl mb-4 object-cover" />
-        <p className="text-xs uppercase tracking-[0.3em] opacity-80 mb-2">Buddy with Money</p>
-        <h1 className="text-3xl font-extrabold mb-2">Welcome Buddy</h1>
-        {name && <p className="text-xl font-semibold opacity-90">{name}</p>}
-      </div>
+      <img
+        src={splashLandscape}
+        alt="Ledgrly"
+        className="hidden md:block absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
+      />
+      {name && (
+        <div
+          className="relative mb-10 px-6 py-2.5 rounded-full bg-[#065F46]/90 backdrop-blur-md text-[#F8FAFC] shadow-lg animate-float-up"
+          style={{ marginBottom: 'calc(env(safe-area-inset-bottom) + 2.5rem)' }}
+        >
+          <p className="text-sm font-semibold tracking-wide">Welcome, {name}</p>
+        </div>
+      )}
     </div>
   );
 }

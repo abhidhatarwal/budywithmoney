@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Lock, Fingerprint, Delete } from 'lucide-react';
-import logo from '@/assets/app-logo.jpeg';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const PIN_KEY = 'bwm_app_lock_pin';        // SHA-256 hex of PIN
 const BIO_KEY = 'bwm_app_lock_bio';        // '1' if biometric enrolled
@@ -88,14 +88,11 @@ export default function AppLock({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 overflow-hidden">
-      <img src={logo} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-15" />
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-gradient-to-br from-[#065F46] via-[#047857] to-[#10B981] overflow-hidden">
       <div className="relative text-center text-white mb-8">
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mb-3">
-          <Lock className="w-8 h-8" />
-        </div>
-        <h1 className="text-2xl font-bold mb-1">App Locked</h1>
-        <p className="text-sm opacity-80">Enter your 4-digit PIN</p>
+        <BrandLogo className="mx-auto w-16 h-16 rounded-2xl shadow-xl mb-3 border border-white/20" />
+        <h1 className="text-2xl font-bold mb-1">Ledgrly Locked</h1>
+        <p className="text-sm opacity-85">Enter your 4-digit PIN</p>
       </div>
 
       <div className="relative flex gap-3 mb-6">
@@ -139,7 +136,7 @@ export async function enrollBiometric(userId: string, label: string) {
   await navigator.credentials.create({
     publicKey: {
       challenge,
-      rp: { name: 'Buddy with Money' },
+      rp: { name: 'Ledgrly' },
       user: { id: userIdBytes, name: label, displayName: label },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },

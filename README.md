@@ -1,4 +1,4 @@
-# Buddy with Money
+# Ledgrly
 
 A personal finance, budgeting, savings/investment, ledger, net worth, and AI coaching web & mobile app built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, **Supabase**, and **Capacitor**.
 

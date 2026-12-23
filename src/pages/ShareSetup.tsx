@@ -83,7 +83,7 @@ export default function ShareSetup() {
               <Share2 className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold">Share any payment into Buddy</p>
+              <p className="text-sm font-bold">Share any payment into Ledgrly</p>
               <p className="text-[11px] text-muted-foreground">Bank SMS, UPI receipts, order confirmations — AI turns them into unsettled transactions.</p>
             </div>
           </div>
@@ -112,10 +112,10 @@ export default function ShareSetup() {
             <p className="text-xs font-bold flex items-center gap-1.5"><Apple className="w-3.5 h-3.5" /> iPhone &amp; iPad</p>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               iOS doesn’t let web apps join the share sheet directly. A one-time Apple <b>Shortcut</b> fixes that — after setup,
-              “Buddy with Money” appears in the share sheet of every app.
+              “Ledgrly” appears in the share sheet of every app.
             </p>
             <div className="space-y-2.5 pt-1">
-              <Step n={1} title="Add Buddy to your Home Screen">
+              <Step n={1} title="Add Ledgrly to your Home Screen">
                 Safari → Share button → <b>Add to Home Screen</b>.
               </Step>
               <Step n={2} title="Open the Shortcuts app → new shortcut">
@@ -135,7 +135,7 @@ export default function ShareSetup() {
               </Button>
             </div>
             <div className="space-y-2.5">
-              <Step n={5} title="Name it “Buddy with Money” and save">
+              <Step n={5} title="Name it “Ledgrly” and save">
                 Now share any payment SMS or receipt → pick the shortcut → it lands in your Unsettled Inbox.
               </Step>
             </div>
@@ -158,7 +158,7 @@ export default function ShareSetup() {
                 Chrome menu → <b>Install app</b> / <b>Add to Home screen</b>.
               </Step>
               <Step n={3} title="Share from any app">
-                In your bank / UPI app tap <b>Share</b> → pick <b>Buddy with Money</b>. AI parses it instantly.
+                In your bank / UPI app tap <b>Share</b> → pick <b>Ledgrly</b>. AI parses it instantly.
               </Step>
             </div>
             {!installed && (

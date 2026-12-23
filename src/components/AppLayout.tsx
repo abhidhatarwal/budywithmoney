@@ -1,6 +1,7 @@
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, ArrowRightLeft, Menu, Moon, Sun } from 'lucide-react';
+import { Menu, Moon, Sun, Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, ArrowRightLeft } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import ClearDataDialog from '@/components/ClearDataDialog';
 import { cn } from '@/lib/utils';
 import { useSalaryBudget, useIncoming, useOutgoing, useTransactions, useActualByCategory } from '@/hooks/useBudgetData';
@@ -82,8 +83,8 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
     .map(r => ({
       id: r.code,
       label: `${r.icon || '🏅'} ${r.name}`,
-      desc: r.description || 'Awarded by Buddy AI',
-      detail: r.description || 'Awarded by Buddy AI based on your financial behavior.',
+      desc: r.description || 'Awarded by Ledgrly AI',
+      detail: r.description || 'Awarded by Ledgrly AI based on your financial behavior.',
       earned: true,
       icon: r.icon || '🏅',
       name: r.name,
@@ -96,12 +97,9 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         className="bg-card/90 backdrop-blur-xl border-b border-border/50 px-4 flex items-center justify-between sticky top-0 z-30"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)', paddingBottom: '0.75rem' }}
       >
-        <button onClick={() => navigate('/')} className="flex items-center gap-2 hover:opacity-80 transition-all duration-300 active:scale-95">
-          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
-            <Wallet className="w-4 h-4 text-primary" />
-          </div>
-          <span className="font-bold text-foreground text-lg hidden sm:inline">Buddy with Money</span>
-          <span className="font-bold text-foreground text-base sm:hidden">BWM</span>
+        <button onClick={() => navigate('/')} className="flex items-center gap-2.5 hover:opacity-80 transition-all duration-300 active:scale-95">
+          <BrandLogo className="w-8 h-8 rounded-lg shadow-sm" />
+          <span className="font-bold text-foreground text-lg tracking-tight">Ledgrly</span>
         </button>
         <div className="flex items-center gap-1">
           <DarkToggle />

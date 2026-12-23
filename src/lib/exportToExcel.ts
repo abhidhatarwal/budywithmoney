@@ -95,7 +95,7 @@ export function exportAllToExcel(
   };
 
   // ---- Title ----
-  pushTitle('Buddy with Money — Financial Report');
+  pushTitle('Ledgrly — Financial Report');
   rows.push([ROW(`Generated: ${new Date().toLocaleString()}`, { align: 'left', bg: 'F1F5F9' })]);
   merges.push({ s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 6 } });
 
@@ -160,7 +160,7 @@ export function exportAllToExcel(
   sheet['!rows'] = rowsArr;
 
   XLSXStyled.utils.book_append_sheet(wb, sheet, 'Report');
-  XLSXStyled.writeFile(wb, `BWM_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+  XLSXStyled.writeFile(wb, `Ledgrly_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
 // ---------- PDF ----------
@@ -181,11 +181,11 @@ export function exportAllToPDF(
   const totalIncoming = totals?.totalIncoming ?? incoming.reduce((s, r) => s + Number(r.amount), 0);
   const totalOutgoing = totals?.totalOutgoing ?? outgoing.reduce((s, r) => s + Number(r.amount), 0);
 
-  doc.setFillColor(59, 130, 246);
+  doc.setFillColor(6, 95, 70);
   doc.rect(0, 0, pageWidth, 60, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold').setFontSize(20);
-  doc.text('Buddy with Money', 32, 32);
+  doc.text('Ledgrly', 32, 32);
   doc.setFontSize(11).setFont('helvetica', 'normal');
   doc.text('Financial Report', 32, 50);
   doc.setFontSize(9);
@@ -282,5 +282,5 @@ export function exportAllToPDF(
     doc.text(`Page ${i} / ${pageCount}`, pageWidth - 32, doc.internal.pageSize.getHeight() - 16, { align: 'right' });
   }
 
-  doc.save(`BWM_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+  doc.save(`Ledgrly_Report_${new Date().toISOString().split('T')[0]}.pdf`);
 }

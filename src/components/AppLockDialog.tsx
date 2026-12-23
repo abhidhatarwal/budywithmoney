@@ -35,7 +35,7 @@ export default function AppLockDialog({ open, onOpenChange, userId }: { open: bo
       try { localStorage.removeItem('bwm_app_lock_bio'); } catch { /* ignore */ }
       setBio(false); return;
     }
-    try { await enrollBiometric(userId, 'BWM unlock'); setBio(true); toast.success('Biometric enrolled'); }
+    try { await enrollBiometric(userId, 'Ledgrly unlock'); setBio(true); toast.success('Biometric enrolled'); }
     catch (e: any) { toast.error(e.message || 'Biometric setup failed'); }
   };
 

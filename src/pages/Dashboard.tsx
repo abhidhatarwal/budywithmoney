@@ -298,7 +298,7 @@ const Dashboard = () => {
     enabled: !!__dashUser,
   });
   const personalizedGreeting = useMemo(() => {
-    const name = profileNameQ.data || 'Buddy';
+    const name = profileNameQ.data || 'there';
     const hour = new Date().getHours();
     const tod = hour < 5 ? 'Burning the midnight oil' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Late night check-in';
     const variants: string[] = [];
@@ -406,15 +406,15 @@ const Dashboard = () => {
           <button
             type="button"
             onClick={() => nav('/investments')}
-            className="w-full text-left border-0 shadow-md bg-gradient-to-br from-teal-500/10 via-cyan-500/10 to-indigo-500/10 dark:from-teal-900/20 dark:to-indigo-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl p-5 block"
+            className="w-full text-left border-0 shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl p-5 block"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-500/20 flex items-center justify-center"><PiggyBank className="w-5 h-5 text-teal-500" /></div>
+              <div className="w-10 h-10 rounded-xl bg-[#10B981]/20 flex items-center justify-center"><PiggyBank className="w-5 h-5 text-[#10B981]" /></div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-muted-foreground">
                   {invCvOn ? 'Total Investments · Current Value' : 'Total Investments'}
                 </p>
-                <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">
+                <p className="text-2xl font-bold text-[#065F46] dark:text-[#34D399]">
                   {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
                 </p>
               </div>
@@ -422,9 +422,9 @@ const Dashboard = () => {
           </button>
 
           {dashboardTotals.showFinancialHealth && (
-            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-indigo-50/30 dark:to-indigo-950/20 rounded-2xl">
+            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
               <CardContent className="p-4 space-y-3">
-                <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-indigo-500" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
+                <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-[#10B981]" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
                 <div className="text-center py-1">
                   <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
                   <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-emerald-500' : investmentPct >= 10 ? 'text-amber-500' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
@@ -500,13 +500,13 @@ const Dashboard = () => {
                 <Tooltip cursor={{ fill: 'transparent' }} formatter={(v: number) => formatAmount(v)} />
                 <Bar dataKey="Planned" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
                   {barData.map((_, i) => (
-                    <Cell key={`p-${i}`} fill="hsl(217, 91%, 60%)"
+                    <Cell key={`p-${i}`} fill="#065F46"
                       fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
                   ))}
                 </Bar>
                 <Bar dataKey="Spent" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
                   {barData.map((_, i) => (
-                    <Cell key={`s-${i}`} fill="hsl(152, 60%, 52%)"
+                    <Cell key={`s-${i}`} fill="#10B981"
                       fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
                   ))}
                 </Bar>
@@ -526,7 +526,7 @@ const Dashboard = () => {
             <span className="ml-auto text-xs text-muted-foreground">{earnedBadges.length}</span>
           </div>
           {earnedBadges.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-2">No badges yet — keep budgeting and chatting with Buddy AI!</p>
+            <p className="text-xs text-muted-foreground text-center py-2">No badges yet — keep budgeting and chatting with Ledgrly AI!</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {earnedBadges.map(b => (

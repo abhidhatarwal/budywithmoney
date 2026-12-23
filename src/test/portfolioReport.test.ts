@@ -169,6 +169,6 @@ describe('portfolioReport', () => {
     expect(flatText).toContain('Diversification');
     expect(flatText).toContain('Performance Analysis');
     expect(flatText).toContain('Holding 10');
-    expect(saveCalls[0]).toMatch(/^portfolio-report-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(saveCalls[0]).toMatch(/^ledgrly-portfolio-report-\d{4}-\d{2}-\d{2}\.pdf$/);
   });
 });

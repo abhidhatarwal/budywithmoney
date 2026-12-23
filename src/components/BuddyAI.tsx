@@ -173,15 +173,15 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
   };
 
   return (
-    <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-indigo-50/30 dark:to-indigo-950/20">
+    <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20">
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center">
               <Bot className="w-4 h-4 text-white" />
             </div>
             <div>
-              <span className="text-sm font-bold text-foreground">Buddy With AI</span>
+              <span className="text-sm font-bold text-foreground">Ledgrly AI</span>
               <p className="text-[10px] text-muted-foreground">Your financial assistant</p>
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
         </div>
 
         <form onSubmit={e => { e.preventDefault(); sendMessage(input); }} className="flex gap-2">
-          <Input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask Buddy..." className="h-8 text-xs" disabled={loading} />
+          <Input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask Ledgrly..." className="h-8 text-xs" disabled={loading} />
           <Button type="submit" size="sm" disabled={loading || !input.trim()} className="h-8 w-8 p-0">
             <Send className="w-3 h-3" />
           </Button>

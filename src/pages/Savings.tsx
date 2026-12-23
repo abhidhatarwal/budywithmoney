@@ -45,11 +45,11 @@ export default function SavingsPage() {
       {features.portfolio && (
         <button
           onClick={() => nav('/portfolio')}
-          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-indigo-500/15 via-violet-500/15 to-fuchsia-500/15 dark:from-indigo-900/30 dark:to-fuchsia-900/30 active:scale-[0.98] transition"
+          className="w-full text-left rounded-3xl border-0 shadow-lg p-5 bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20 active:scale-[0.98] transition"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow-md">
                 <Briefcase className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -60,10 +60,10 @@ export default function SavingsPage() {
           </div>
           <div className="mt-4 flex items-end justify-between">
             <div>
-              <p className="text-3xl font-extrabold bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">{formatAmount(allTimeTotal)}</p>
+              <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(allTimeTotal)}</p>
               {isAnyOn(cvTypes) && <p className="text-[10px] text-muted-foreground mt-1">Current value</p>}
             </div>
-            <TrendingUp className="w-6 h-6 text-fuchsia-500" />
+            <TrendingUp className="w-6 h-6 text-[#10B981]" />
           </div>
         </button>
       )}

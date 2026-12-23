@@ -68,7 +68,7 @@ export default function ShareReceive() {
 
   return (
     <DetailPageShell
-      title="Share to Buddy"
+      title="Share to Ledgrly"
       closeTo="/transactions"
       rightSlot={
         <button onClick={() => nav('/share-setup')} className="p-2 rounded-full hover:bg-muted/60 active:scale-90 transition" aria-label="Sharing setup guide">

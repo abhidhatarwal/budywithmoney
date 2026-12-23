@@ -69,7 +69,7 @@ export default function BadgesDialog({ open, onOpenChange, badges }: Props) {
 
           <div className="space-y-2 max-h-[60vh] overflow-y-auto">
             {earnedCount === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-4">No badges earned yet. Keep tracking your finances and chat with Buddy AI!</p>
+              <p className="text-sm text-muted-foreground text-center py-4">No badges earned yet. Keep tracking your finances and chat with Ledgrly AI!</p>
             )}
             {badges.map(b => (
               <button

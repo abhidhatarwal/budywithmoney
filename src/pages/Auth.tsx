@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { isSupabaseConfigured, supabase } from '@/integrations/supabase/client';
-import logo from '@/assets/app-logo.jpeg';
+import { BrandLogo, splashLandscape, splashPortrait } from '@/components/BrandLogo';
 
 const Auth = () => {
   const { user, loading, signIn, signUp } = useAuth();
@@ -23,9 +23,10 @@ const Auth = () => {
 
   if (loading) {
     return (
-      <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 overflow-hidden">
-        <img src={logo} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20" />
-        <div className="relative animate-spin h-10 w-10 border-4 border-white border-t-transparent rounded-full" />
+      <div className="relative flex items-end justify-center min-h-screen bg-[#F8FAFC] overflow-hidden">
+        <img src={splashPortrait} alt="Ledgrly" className="md:hidden absolute inset-0 w-full h-full object-cover object-center" />
+        <img src={splashLandscape} alt="Ledgrly" className="hidden md:block absolute inset-0 w-full h-full object-cover object-center" />
+        <div className="relative mb-12 animate-spin h-9 w-9 border-4 border-[#065F46] border-t-[#34D399] rounded-full" />
       </div>
     );
   }
@@ -76,11 +77,12 @@ const Auth = () => {
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-background p-4 overflow-hidden">
-      <img src={logo} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-10 pointer-events-none" />
-      <Card className="relative w-full max-w-md shadow-2xl border-0 bg-card/95 backdrop-blur-xl">
+      <img src={splashPortrait} alt="" aria-hidden className="md:hidden absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none" />
+      <img src={splashLandscape} alt="" aria-hidden className="hidden md:block absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none" />
+      <Card className="relative w-full max-w-md shadow-2xl border border-border/50 bg-card/95 backdrop-blur-xl">
         <CardHeader className="text-center space-y-3">
-          <img src={logo} alt="Logo" className="mx-auto w-16 h-16 rounded-2xl object-cover shadow-lg" />
-          <CardTitle className="text-2xl font-bold">Buddy with Money</CardTitle>
+          <BrandLogo className="mx-auto w-16 h-16 rounded-2xl shadow-lg" />
+          <CardTitle className="text-2xl font-bold tracking-tight text-foreground">Ledgrly</CardTitle>
           <CardDescription>{isLogin ? 'Sign in to your account' : 'Create a new account'}</CardDescription>
         </CardHeader>
         <CardContent>
