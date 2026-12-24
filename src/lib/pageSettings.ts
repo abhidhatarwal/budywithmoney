@@ -76,6 +76,11 @@ export function visibleBottomTabs(enabled: PageSettings): PageKey[] {
   return PAGE_SETTINGS.filter(({ key }) => enabled[key]).map(({ key }) => key);
 }
 
+export function visibleNavTabs(enabled: PageSettings, showDashboardTab: boolean): (PageKey | 'dashboard')[] {
+  const pages = visibleBottomTabs(enabled);
+  return showDashboardTab ? ['dashboard', ...pages] : pages;
+}
+
 export function hasAnyEnabledPage(enabled: PageSettings): boolean {
   return PAGE_SETTINGS.some(({ key }) => enabled[key]);
 }

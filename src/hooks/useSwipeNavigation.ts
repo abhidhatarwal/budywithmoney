@@ -13,13 +13,16 @@ const NAV_PAGES = [
 export function useSwipeNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { settings } = usePageAccess();
+  const { settings, showDashboardTab } = usePageAccess();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const EDGE_THRESHOLD = 40; // px from edge
   const SWIPE_MIN = 80;
 
   useEffect(() => {
-    const availablePages = NAV_PAGES.filter(({ key }) => settings[key]);
+    const availablePages = [
+      ...(showDashboardTab ? [{ key: 'dashboard' as const, path: '/' }] : []),
+      ...NAV_PAGES.filter(({ key }) => settings[key]),
+    ];
     const currentIdx = availablePages.findIndex(({ path }) => path === location.pathname);
     if (currentIdx === -1) return;
 
@@ -53,5 +56,5 @@ export function useSwipeNavigation() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [location.pathname, navigate, settings.budget, settings.transactions, settings.savings, settings.incoming, settings.outgoing]);
+  }, [location.pathname, navigate, showDashboardTab, settings.budget, settings.transactions, settings.savings, settings.incoming, settings.outgoing]);
 }

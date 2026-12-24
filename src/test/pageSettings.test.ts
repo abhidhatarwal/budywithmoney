@@ -8,6 +8,7 @@ import {
   normalizePageSettings,
   pageForPath,
   visibleBottomTabs,
+  visibleNavTabs,
 } from '@/lib/pageSettings';
 
 describe('page visibility settings', () => {
@@ -175,5 +176,19 @@ describe('page visibility settings', () => {
     expect(pageForPath('/transactions/inbox')).toBe('transactions');
     expect(pageForPath('/incoming/ledger/123')).toBe('incoming');
     expect(pageForPath('/net-worth')).toBe('savings');
+    expect(pageForPath('/')).toBeNull();
+  });
+
+  it('includes Dashboard button in bottom nav only when dashboard nav toggle is enabled', () => {
+    expect(visibleNavTabs(DEFAULT_PAGE_SETTINGS, false)).toEqual([
+      'budget', 'transactions', 'savings', 'incoming', 'outgoing',
+    ]);
+    expect(visibleNavTabs(DEFAULT_PAGE_SETTINGS, true)).toEqual([
+      'dashboard', 'budget', 'transactions', 'savings', 'incoming', 'outgoing',
+    ]);
+    const none = normalizePageSettings({
+      budget: false, transactions: false, savings: false, incoming: false, outgoing: false,
+    });
+    expect(visibleNavTabs(none, true)).toEqual(['dashboard']);
   });
 });

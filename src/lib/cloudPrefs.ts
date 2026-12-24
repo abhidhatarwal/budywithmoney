@@ -6,6 +6,7 @@ export interface CloudPrefsPayload {
   currentValue?: unknown;
   betaFeatures?: unknown;
   customSavingsTypes?: string[];
+  dashboardNav?: boolean;
 }
 
 export const CLOUD_PREFS_EVENT = 'ledgrly:cloud-prefs';
@@ -37,13 +38,23 @@ export function hydrateCloudPrefsFromSettingsRow(userId: string, rawEnabledPages
   }
 }
 
+export function setCachedPageSettings(settings: PageSettings) {
+  latestPageSettings = settings;
+}
+
 export function clearCloudPrefsCache() {
   latestUserId = null;
   latestPageSettings = null;
   latestPrefs = {};
 }
 
-export function mergePrefsIntoSettingsPayload(settings: PageSettings): Record<string, unknown> {
+export function mergePrefsIntoSettingsPayload(
+  settings: PageSettings,
+  prefPatch?: Partial<CloudPrefsPayload>,
+): Record<string, unknown> {
+  if (prefPatch) {
+    latestPrefs = { ...latestPrefs, ...prefPatch };
+  }
   return {
     ...settings,
     ...(Object.keys(latestPrefs).length > 0 ? { _prefs: latestPrefs } : {}),

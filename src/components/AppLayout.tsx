@@ -1,6 +1,6 @@
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Moon, Sun, Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, ArrowRightLeft } from 'lucide-react';
+import { Menu, Moon, Sun, Wallet, ArrowDownCircle, ArrowUpCircle, PiggyBank, ArrowRightLeft, Home } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import ClearDataDialog from '@/components/ClearDataDialog';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,8 @@ import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 
+const DASHBOARD_TAB = { key: 'dashboard', path: '/', label: 'Home', icon: Home } as const;
+
 const tabs = [
   { key: 'budget', path: '/budget', label: 'Budget', icon: Wallet },
   { key: 'transactions', path: '/transactions', label: 'Txns', icon: ArrowRightLeft },
@@ -28,7 +30,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { month, year, useCycle, salaryDate, cycleStart, cycleEnd } = useMonthYear();
-  const { isEnabled } = usePageAccess();
+  const { isEnabled, showDashboardTab } = usePageAccess();
   const { filterVisible } = useInvestmentPrefs();
   const budget = useSalaryBudget(month, year);
   const incoming = useIncoming(month, year);
@@ -44,7 +46,10 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
 
   useSwipeNavigation();
 
-  const visibleTabs = tabs.filter(({ key }) => isEnabled(key));
+  const visibleTabs = [
+    ...(showDashboardTab ? [DASHBOARD_TAB] : []),
+    ...tabs.filter(({ key }) => isEnabled(key)),
+  ];
   const hasBottomNav = visibleTabs.length > 0;
 
   // Compute badge context
