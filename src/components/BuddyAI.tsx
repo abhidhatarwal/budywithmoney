@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Bot, Send, Loader2, FileText, Sparkles } from 'lucide-react';
+import { Bot, Send, Loader2, FileText, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +20,7 @@ interface Message {
 interface Props {
   financialContext: string;
   personalizedGreeting?: string;
+  defaultCollapsed?: boolean;
 }
 
 function stripMarkdown(text: string): string {
@@ -86,11 +87,12 @@ const QUICK_ACTIONS: QuickAction[] = [
 
 const dayIndex = Math.floor(Date.now() / 86400000);
 
-export default function BuddyAI({ financialContext, personalizedGreeting }: Props) {
+export default function BuddyAI({ financialContext, personalizedGreeting, defaultCollapsed = false }: Props) {
   const { user } = useAuth();
   const chatKey = CHAT_STORAGE_KEY + (user?.id || 'anon');
   const badges = useBadges();
   const { settings: pageSettings, isEnabled } = usePageAccess();
+  const [expanded, setExpanded] = useState(!defaultCollapsed);
 
   const dailyInsight = useMemo(() => {
     const eligible = DAILY_INSIGHTS.filter(d => !d.requires || d.requires.every(k => isEnabled(k)));
@@ -172,8 +174,53 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
     setGeneratingReport(false);
   };
 
+  if (!expanded) {
+    return (
+      <Card className="shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
+        <CardContent className="p-3.5 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="w-full flex items-center gap-2.5 text-left group"
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shrink-0 shadow-sm">
+              <Bot className="w-4 h-4 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold text-foreground">Ledgrly AI</p>
+              <p className="text-[11px] text-muted-foreground truncate">
+                {personalizedGreeting || dailyInsight}
+              </p>
+            </div>
+            <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary group-hover:bg-primary/15 transition">
+              Ask <ChevronDown className="w-3 h-3" />
+            </span>
+          </button>
+
+          {dailyActions.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin">
+              {dailyActions.slice(0, 3).map(b => (
+                <button
+                  key={b.label}
+                  type="button"
+                  onClick={() => {
+                    setExpanded(true);
+                    sendMessage(b.q);
+                  }}
+                  className="shrink-0 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition active:scale-95 font-medium"
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20">
+    <Card className="shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -185,12 +232,22 @@ export default function BuddyAI({ financialContext, personalizedGreeting }: Prop
               <p className="text-[10px] text-muted-foreground">Your financial assistant</p>
             </div>
           </div>
-          <div className="flex gap-1">
+          <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={() => { setMessages([]); localStorage.removeItem(chatKey); }} className="text-xs h-7 px-2">Clear</Button>
             <Button size="sm" variant="outline" onClick={generateReport} disabled={generatingReport} className="gap-1 text-xs h-7">
               {generatingReport ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
               Report
             </Button>
+            {defaultCollapsed && (
+              <button
+                type="button"
+                onClick={() => setExpanded(false)}
+                aria-label="Collapse Ledgrly AI"
+                className="p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/60 active:scale-90 transition"
+              >
+                <ChevronUp className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 

@@ -8,15 +8,16 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Award, LayoutGrid, Plus, Camera } from 'lucide-react';
+import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Banknote, Award, LayoutGrid, Plus, Camera, ChevronRight } from 'lucide-react';
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import MonthYearSelector from '@/components/MonthYearSelector';
 import DonutChartBody from '@/components/DonutChartBody';
+import BadgesDialog, { type BadgeDef } from '@/components/BadgesDialog';
 import BuddyAI from '@/components/BuddyAI';
-import { useBadges } from '@/hooks/useBadges';
+import { useBadges, SYSTEM_BADGES } from '@/hooks/useBadges';
 import { useCustomLedgers } from '@/hooks/useCustomLedgers';
 import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
@@ -329,11 +330,11 @@ const Dashboard = () => {
 
   // Cards arranged dynamically based on enabled pages
   const stats = [
-    ...(isEnabled('incoming') ? [{ label: 'Incoming Balance', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-500', hideable: true, path: '/incoming' }] : []),
-    ...(dashboardTotals.showPlanned ? [{ label: 'Planned Budget', value: totalPlanned, icon: PiggyBank, color: 'text-primary', hideable: false, path: '/budget' }] : []),
-    ...(isEnabled('outgoing') ? [{ label: 'Outgoing Balance', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-destructive', hideable: true, path: '/outgoing' }] : []),
-    ...(dashboardTotals.showSpent ? [{ label: 'Budget Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', hideable: false, path: '/transactions' }] : []),
-    ...(dashboardTotals.showBudgetRemaining ? [{ label: 'Budget Remaining', value: totalVariance, icon: TrendingDown, color: totalVariance >= 0 ? 'text-emerald-500' : 'text-destructive', hideable: false, path: '/budget' }] : []),
+    ...(isEnabled('incoming') ? [{ label: 'Incoming', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-500', hideable: true, path: '/incoming' }] : []),
+    ...(dashboardTotals.showPlanned ? [{ label: 'Planned', value: totalPlanned, icon: PiggyBank, color: 'text-primary', hideable: false, path: '/budget' }] : []),
+    ...(isEnabled('outgoing') ? [{ label: 'Outgoing', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-destructive', hideable: true, path: '/outgoing' }] : []),
+    ...(dashboardTotals.showSpent ? [{ label: 'Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', hideable: false, path: '/transactions' }] : []),
+    ...(dashboardTotals.showBudgetRemaining ? [{ label: 'Budget Left', value: totalVariance, icon: TrendingDown, color: totalVariance >= 0 ? 'text-emerald-500' : 'text-destructive', hideable: false, path: '/budget' }] : []),
   ];
   const statsLayout = getStatsGridLayout(stats.length);
   const { features: betaFeatures } = useBetaFeatures();
@@ -341,13 +342,48 @@ const Dashboard = () => {
     ...(isEnabled('transactions') ? [{ label: 'Add Expense', icon: Plus, path: '/transactions/new' }] : []),
     ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan Receipt', icon: Camera, path: '/transactions/scan' }] : []),
   ];
+  const showSpendHero = dashboardTotals.showMoneyToSpend;
+  const showInvHero = isEnabled('savings');
   const showSavingsPie = isEnabled('savings') && savingsPieData.length > 0;
   const showExpensePie = isEnabled('transactions') && categoryData.length > 0;
-  const visiblePieCount = Number(showSavingsPie) + Number(showExpensePie);
+  const showBudgetBar = barData.length > 0;
+  const chartTabs = [
+    ...(showExpensePie ? [{ key: 'expenses' as const, label: 'Expenses' }] : []),
+    ...(showSavingsPie ? [{ key: 'savings' as const, label: 'Savings' }] : []),
+    ...(showBudgetBar ? [{ key: 'budget' as const, label: 'Budget' }] : []),
+  ];
+  const [chartTab, setChartTab] = useState<'expenses' | 'savings' | 'budget'>('expenses');
+  const activeChart = chartTabs.find(t => t.key === chartTab)?.key ?? chartTabs[0]?.key ?? null;
+
+  const [badgesOpen, setBadgesOpen] = useState(false);
+  const earnedMap = new Map(earnedBadges.map(b => [b.code, b]));
+  const allBadges: BadgeDef[] = [
+    ...SYSTEM_BADGES.map(def => ({
+      id: def.code,
+      label: `${def.icon} ${def.name}`,
+      desc: def.description,
+      detail: def.description,
+      earned: !!earnedMap.get(def.code),
+      icon: def.icon,
+      name: def.name,
+    })),
+    ...earnedBadges
+      .filter(r => !SYSTEM_BADGES.some(s => s.code === r.code))
+      .map(r => ({
+        id: r.code,
+        label: `${r.icon || '🏅'} ${r.name}`,
+        desc: r.description || '',
+        detail: r.description || '',
+        earned: true,
+        icon: r.icon || '🏅',
+        name: r.name,
+      })),
+  ];
+
   const anyPageEnabled = hasAnyEnabledPage(pageSettings);
 
   return (
-    <div className="space-y-5 animate-float-up">
+    <div className="space-y-3.5 animate-float-up">
       <div className="flex items-start justify-between gap-2">
         <h1 className="text-2xl font-bold text-foreground truncate">Dashboard</h1>
         <MonthYearSelector
@@ -374,7 +410,7 @@ const Dashboard = () => {
 
       {!anyPageEnabled && (
         <Card className="shadow-sm bg-card rounded-2xl">
-          <CardContent className="p-5 flex items-center justify-between gap-3">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                 <LayoutGrid className="w-5 h-5 text-primary" />
@@ -395,176 +431,182 @@ const Dashboard = () => {
       )}
 
       {stats.length > 0 && (
-        <div className={`grid ${statsLayout.gridClass} gap-3 stagger-children`}>
+        <div className={`grid ${statsLayout.gridClass} gap-2.5 stagger-children`}>
           {stats.map(({ label, value, icon: Icon, color, hideable, path }, index) => (
             <button
               key={label}
               type="button"
               onClick={() => nav(path)}
-              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-gradient-to-br from-card to-muted/30 transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-4`}
+              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-gradient-to-br from-card to-muted/30 transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-3.5`}
             >
-              <div className="flex items-center gap-2 mb-1">
-                <Icon className={`w-4 h-4 ${color}`} />
-                <span className="text-xs text-muted-foreground truncate">{label}</span>
+              <div className="flex items-center gap-1.5 mb-1">
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${color}`} />
+                <span className="text-[11px] font-medium text-muted-foreground truncate">{label}</span>
               </div>
-              <p className={`text-lg font-bold tabular-nums ${color}`}>{displayAmount(value, hideable)}</p>
+              <p className={`text-base font-bold tabular-nums truncate ${color}`}>{displayAmount(value, hideable)}</p>
             </button>
           ))}
         </div>
       )}
 
-      {dashboardTotals.showMoneyToSpend && (
-        <Card className="shadow-md bg-gradient-to-br from-emerald-500/10 to-teal-500/10 dark:from-emerald-900/20 dark:to-teal-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-3xl">
-          <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center"><Banknote className="w-5 h-5 text-emerald-500" /></div>
-              <div>
-                <p className="text-xs text-muted-foreground">Money You Can Spend</p>
-                <p className={`text-2xl font-bold tabular-nums ${moneyCanSpend >= 0 ? 'text-emerald-500' : 'text-destructive'}`}>{formatAmount(moneyCanSpend)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isEnabled('savings') && (
-        <>
-          <button
-            type="button"
-            onClick={() => nav('/investments')}
-            className="w-full text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-3xl p-5 block"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#10B981]/20 flex items-center justify-center"><PiggyBank className="w-5 h-5 text-[#10B981]" /></div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-muted-foreground">
-                  {invCvOn ? 'Total Investments · Current Value' : 'Total Investments'}
-                </p>
-                <p className="text-2xl font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">
-                  {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {dashboardTotals.showFinancialHealth && (
-            <Card className="shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
-              <CardContent className="p-4 space-y-3">
-                <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-[#10B981]" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
-                <div className="text-center py-1">
-                  <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
-                  <p className={`text-3xl font-extrabold tabular-nums ${investmentPct >= 20 ? 'text-[#10B981]' : investmentPct >= 10 ? 'text-[#065F46] dark:text-[#34D399]' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </>
-      )}
-
-      {visiblePieCount > 0 && (
-        <div className={`grid grid-cols-1 ${visiblePieCount === 2 ? 'sm:grid-cols-2' : ''} gap-4`}>
-          {showSavingsPie && (
-            <Card className="shadow-sm bg-gradient-to-br from-card to-teal-50/30 dark:to-teal-950/20 rounded-2xl">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3"><PiggyBank className="w-4 h-4 text-teal-500" /><span className="text-sm font-semibold text-foreground">Savings & Investments</span></div>
-                <div className="bg-teal-500/10 rounded-xl p-2.5 mb-2 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground">Total Invested{invCvOn ? ' · Current' : ''}</span>
-                    <span className="text-sm font-bold text-teal-600 tabular-nums">{formatAmount(totalSavings)}</span>
+      {(showSpendHero || showInvHero) && (
+        <div className={`grid ${showSpendHero && showInvHero ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
+          {showSpendHero && (
+            <Card className="shadow-md bg-gradient-to-br from-emerald-500/10 to-teal-500/10 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-3xl">
+              <CardContent className="p-4 flex flex-col justify-between h-full gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+                    <Banknote className="w-4 h-4 text-emerald-500" />
                   </div>
-                  {invCvOn && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-muted-foreground">Original invested</span>
-                      <span className="text-xs font-semibold text-muted-foreground tabular-nums">{formatAmount(origTotalSavings)}</span>
-                    </div>
-                  )}
+                  <p className="text-[11px] font-medium text-muted-foreground leading-tight">Can Spend</p>
                 </div>
-                <DonutChartBody
-                  data={savingsPieData}
-                  colors={SAVINGS_COLORS}
-                  centerLabel="Saved"
-                  centerValue={formatAmount(totalSavings)}
-                  formatAmount={formatAmount}
-                  height={176}
-                />
+                <p className={`text-xl font-extrabold tabular-nums truncate ${moneyCanSpend >= 0 ? 'text-emerald-600 dark:text-[#34D399]' : 'text-destructive'}`}>
+                  {formatAmount(moneyCanSpend)}
+                </p>
               </CardContent>
             </Card>
           )}
 
-          {showExpensePie && (
-            <Card className="shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
-              <CardContent className="p-4">
-                <p className="text-sm font-semibold text-foreground mb-3">Expense by Category</p>
-                <div className="bg-destructive/10 rounded-xl p-2.5 mb-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground">Total Expenses</span>
-                    <span className="text-sm font-bold text-destructive tabular-nums">{formatAmount(totalExpenses)}</span>
+          {showInvHero && (
+            <button
+              type="button"
+              onClick={() => nav('/investments')}
+              className="text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl p-4 flex flex-col justify-between gap-2 min-w-0"
+            >
+              <div className="flex items-center justify-between gap-1.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0">
+                    <PiggyBank className="w-4 h-4 text-[#10B981]" />
                   </div>
+                  <p className="text-[11px] font-medium text-muted-foreground leading-tight truncate">
+                    {invCvOn ? 'Investments · Est.' : 'Investments'}
+                  </p>
                 </div>
-                <DonutChartBody
-                  data={categoryData}
-                  colors={COLORS}
-                  centerLabel="Spent"
-                  centerValue={formatAmount(totalExpenses)}
-                  formatAmount={formatAmount}
-                  height={176}
-                />
-              </CardContent>
-            </Card>
+                {dashboardTotals.showFinancialHealth && (
+                  <span
+                    className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
+                      investmentPct >= 20
+                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                        : investmentPct >= 10
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                    }`}
+                    title="Monthly Savings Rate"
+                  >
+                    {investmentPct.toFixed(0)}%
+                  </span>
+                )}
+              </div>
+              <p className="text-xl font-extrabold tabular-nums text-[#065F46] dark:text-[#34D399] truncate">
+                {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
+              </p>
+            </button>
           )}
         </div>
       )}
 
-      {barData.length > 0 && (
+      {activeChart && (
         <Card className="shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
-          <CardContent className="p-4">
-            <p className="text-sm font-semibold mb-3 text-foreground">Planned vs Spent</p>
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={barData} onMouseLeave={() => setHoverIdx(null)}>
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip cursor={{ fill: 'transparent' }} formatter={(v: number) => formatAmount(v)} />
-                <Bar dataKey="Planned" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
-                  {barData.map((_, i) => (
-                    <Cell key={`p-${i}`} fill="#065F46"
-                      fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-sm font-semibold text-foreground">
+                {activeChart === 'expenses' ? 'Expense Breakdown' : activeChart === 'savings' ? 'Monthly Savings' : 'Planned vs Spent'}
+              </p>
+              {chartTabs.length > 1 && (
+                <div className="inline-flex items-center rounded-full bg-muted/70 p-0.5">
+                  {chartTabs.map(t => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setChartTab(t.key)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                        activeChart === t.key
+                          ? 'bg-card text-foreground shadow-sm font-semibold'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
                   ))}
-                </Bar>
-                <Bar dataKey="Spent" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
-                  {barData.map((_, i) => (
-                    <Cell key={`s-${i}`} fill="#10B981"
-                      fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+
+            {activeChart === 'expenses' && (
+              <DonutChartBody
+                data={categoryData}
+                colors={COLORS}
+                centerLabel="Spent"
+                centerValue={formatAmount(totalExpenses)}
+                formatAmount={formatAmount}
+                height={176}
+              />
+            )}
+
+            {activeChart === 'savings' && (
+              <div className="space-y-2">
+                {invCvOn && (
+                  <p className="text-[11px] text-muted-foreground text-right tabular-nums">
+                    Original invested: {formatAmount(origTotalSavings)}
+                  </p>
+                )}
+                <DonutChartBody
+                  data={savingsPieData}
+                  colors={SAVINGS_COLORS}
+                  centerLabel={invCvOn ? 'Current' : 'Saved'}
+                  centerValue={formatAmount(totalSavings)}
+                  formatAmount={formatAmount}
+                  height={176}
+                />
+              </div>
+            )}
+
+            {activeChart === 'budget' && (
+              <ResponsiveContainer width="100%" height={210}>
+                <BarChart data={barData} onMouseLeave={() => setHoverIdx(null)}>
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip cursor={{ fill: 'transparent' }} formatter={(v: number) => formatAmount(v)} />
+                  <Bar dataKey="Planned" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
+                    {barData.map((_, i) => (
+                      <Cell key={`p-${i}`} fill="#065F46" fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
+                    ))}
+                  </Bar>
+                  <Bar dataKey="Spent" radius={[4, 4, 0, 0]} onMouseEnter={(_, idx) => setHoverIdx(idx)}>
+                    {barData.map((_, i) => (
+                      <Cell key={`s-${i}`} fill="#10B981" fillOpacity={hoverIdx === null || hoverIdx === i ? 1 : 0.2} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       )}
 
-      <BuddyAI financialContext={financialContext} personalizedGreeting={personalizedGreeting} />
+      <BuddyAI financialContext={financialContext} personalizedGreeting={personalizedGreeting} defaultCollapsed />
 
-      <Card className="shadow-sm bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 rounded-2xl">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Award className="w-4 h-4 text-[#10B981]" />
-            <span className="text-sm font-semibold text-foreground">Badges Earned</span>
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{earnedBadges.length}</span>
-          </div>
-          {earnedBadges.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-2">No badges yet — keep budgeting and chatting with Ledgrly AI!</p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {earnedBadges.map(b => (
-                <div key={b.id} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-br from-[#065F46]/10 to-[#34D399]/15 text-xs">
-                  <span className="text-base leading-none">{b.icon || '🏅'}</span>
-                  <span className="font-medium text-foreground">{b.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <button
+        type="button"
+        onClick={() => setBadgesOpen(true)}
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border border-border/50 dark:border-white/[0.07] bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 shadow-sm hover:shadow active:scale-[0.99] transition text-left"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Award className="w-4 h-4 text-[#10B981] shrink-0" />
+          <span className="text-xs font-semibold text-foreground">Badges Earned</span>
+          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399] tabular-nums">
+            {earnedBadges.length}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {earnedBadges.slice(0, 3).map(b => (
+            <span key={b.id} className="text-sm leading-none">{b.icon || '🏅'}</span>
+          ))}
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </div>
+      </button>
+
+      <BadgesDialog open={badgesOpen} onOpenChange={setBadgesOpen} badges={allBadges} />
     </div>
   );
 };
