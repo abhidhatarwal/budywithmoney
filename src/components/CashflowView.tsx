@@ -407,41 +407,6 @@ export default function CashflowView({
             </div>
           )}
 
-          {/* Direct vs Ledgers split strip */}
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <div className="rounded-2xl bg-background/70 dark:bg-white/[0.04] border border-border/40 px-3 py-2 flex items-center justify-between gap-2 min-w-0">
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                  Direct ({items.length})
-                </p>
-                <p className="text-sm font-bold text-foreground tabular-nums truncate">
-                  {formatAmount(directTotal)}
-                </p>
-              </div>
-              {grandTotal > 0 && (
-                <span className="text-[10px] font-semibold text-muted-foreground tabular-nums shrink-0">
-                  {((directTotal / grandTotal) * 100).toFixed(0)}%
-                </span>
-              )}
-            </div>
-
-            <div className="rounded-2xl bg-background/70 dark:bg-white/[0.04] border border-border/40 px-3 py-2 flex items-center justify-between gap-2 min-w-0">
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                  Ledgers ({ledgers.length})
-                </p>
-                <p className="text-sm font-bold text-foreground tabular-nums truncate">
-                  {formatAmount(ledgersTotal)}
-                </p>
-              </div>
-              {grandTotal > 0 && (
-                <span className="text-[10px] font-semibold text-muted-foreground tabular-nums shrink-0">
-                  {((ledgersTotal / grandTotal) * 100).toFixed(0)}%
-                </span>
-              )}
-            </div>
-          </div>
-
           {/* Outgoing EMI toggle */}
           {!isIn && emiLedger && onToggleIncludeEmi && (
             <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/40">
@@ -484,34 +449,23 @@ export default function CashflowView({
         </Button>
       </div>
 
-      {/* Section 1: Direct Sources / Categories */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Direct {itemNoun === 'Source' ? 'Sources' : 'Categories'}
-            </h2>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-foreground/80 tabular-nums">
-              {items.length}
+      {/* Section 1: Direct Sources / Categories (only when items exist) */}
+      {items.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Direct {itemNoun === 'Source' ? 'Sources' : 'Categories'}
+              </h2>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-foreground/80 tabular-nums">
+                {items.length}
+              </span>
+            </div>
+            <span className="text-xs font-bold text-foreground tabular-nums">
+              {formatAmount(directTotal)}
             </span>
           </div>
-          <span className="text-xs font-bold text-foreground tabular-nums">
-            {formatAmount(directTotal)}
-          </span>
-        </div>
 
-        {items.length === 0 ? (
-          <button
-            type="button"
-            onClick={openAdd}
-            className="w-full rounded-2xl border border-dashed border-border/70 bg-card/50 py-6 px-4 text-center hover:border-[#10B981]/50 hover:bg-[#10B981]/5 active:scale-[0.99] transition"
-          >
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <Plus className="w-3.5 h-3.5 text-[#10B981]" />
-              Add {itemNoun}
-            </div>
-          </button>
-        ) : (
           <Card className="rounded-3xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-card overflow-hidden">
             <CardContent className="p-0 divide-y divide-border/50">
               {items.map((row) => {
@@ -565,8 +519,8 @@ export default function CashflowView({
               })}
             </CardContent>
           </Card>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Section 2: Ledgers Bento Grid */}
       <section className="space-y-2.5">
