@@ -294,40 +294,6 @@ const Dashboard = () => {
     badgesSummary: earnedBadges.map(b => `${b.code} (${b.name})`).join(', ') || 'none',
   });
 
-  // Personalized greeting that changes by hour + activity and respects enabled pages
-  const profileNameQ = useQuery({
-    queryKey: ['profile_name', __dashUser?.id],
-    queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('display_name, username').eq('user_id', __dashUser!.id).maybeSingle();
-      return (data?.display_name || data?.username || '').split(' ')[0] || '';
-    },
-    enabled: !!__dashUser,
-  });
-  const personalizedGreeting = useMemo(() => {
-    const name = profileNameQ.data || 'there';
-    const hour = new Date().getHours();
-    const tod = hour < 5 ? 'Burning the midnight oil' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Late night check-in';
-    const variants: string[] = [];
-    if (isEnabled('budget') && isEnabled('savings')) {
-      if (investmentPct >= 20) variants.push(`${tod}, ${name}! 🌟 You've invested ${investmentPct.toFixed(0)}% of your salary this month — top tier.`);
-      else if (investmentPct >= 10) variants.push(`${tod}, ${name}! You're at ${investmentPct.toFixed(0)}% savings rate. Push a bit more?`);
-      else if (monthlySalary > 0) variants.push(`${tod}, ${name}! Savings rate is ${investmentPct.toFixed(0)}% — let's get it higher.`);
-      else variants.push(`${tod}, ${name}! Set your salary in Profile so I can coach you better.`);
-    }
-
-    if (isEnabled('incoming') || isEnabled('outgoing')) {
-      if (remainingBalance < 0) variants.push(`${name}, you're ${formatAmount(Math.abs(remainingBalance))} in the red — let's tighten things up.`);
-      else variants.push(`${name}, you have ${formatAmount(remainingBalance)} remaining for this period (${daysRemaining}d left).`);
-    }
-    if (isEnabled('savings') && totalSavings > 0) variants.push(`Nice — ${formatAmount(totalSavings)} parked into savings this month, ${name}. Keep stacking.`);
-    if (isEnabled('transactions') && (transactions.data || []).length === 0) variants.push(`${name}, no transactions logged yet this period. Add one to keep tracking sharp.`);
-    if (variants.length === 0) variants.push(`${tod}, ${name}! Ask me anything about your finances.`);
-
-    const seed = hour + (new Date().getDate() * 7);
-    return variants[seed % variants.length];
-  }, [profileNameQ.data, investmentPct, monthlySalary, remainingBalance, daysRemaining, totalSavings, transactions.data, formatAmount, isEnabled]);
-
-
   // Cards arranged dynamically based on enabled pages
   const stats = [
     ...(isEnabled('incoming') ? [{ label: 'Incoming', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-500', hideable: true, path: '/incoming' }] : []),
@@ -584,7 +550,7 @@ const Dashboard = () => {
         </Card>
       )}
 
-      <BuddyAI financialContext={financialContext} personalizedGreeting={personalizedGreeting} defaultCollapsed />
+      <BuddyAI financialContext={financialContext} defaultCollapsed />
 
       <button
         type="button"
