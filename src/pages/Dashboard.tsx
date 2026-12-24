@@ -470,7 +470,7 @@ const Dashboard = () => {
           {showInvHero && (
             <button
               type="button"
-              onClick={() => nav('/investments')}
+              onClick={() => nav('/portfolio')}
               className="text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl p-4 flex flex-col justify-between gap-2 min-w-0"
             >
               <div className="flex items-center justify-between gap-1.5 min-w-0">
