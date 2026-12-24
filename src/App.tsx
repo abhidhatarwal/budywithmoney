@@ -56,9 +56,6 @@ const Friends = lazy(() => import("@/pages/Friends"));
 const BigSpendings = lazy(() => import("@/pages/BigSpendings"));
 const BigSpendingEntry = lazy(() => import("@/pages/BigSpendingEntry"));
 const BigSpendingCategoriesPage = lazy(() => import("@/pages/BigSpendingCategories"));
-const ShareReceive = lazy(() => import("@/pages/ShareReceive"));
-const ShareSetup = lazy(() => import("@/pages/ShareSetup"));
-const UnsettledInbox = lazy(() => import("@/pages/UnsettledInbox"));
 const FriendsActivity = lazy(() => import("@/pages/FriendsActivity"));
 const UndoHistory = lazy(() => import("@/pages/UndoHistory"));
 const PageSettingsPage = lazy(() => import("@/pages/PageSettings"));
@@ -166,9 +163,6 @@ const App = () => (
                 <Route path="/founder" element={<ProtectedRoute><Founder /></ProtectedRoute>} />
                 <Route path="/big-spendings/categories" element={<ProtectedRoute><BigSpendingCategoriesPage /></ProtectedRoute>} />
                 <Route path="/big-spendings/entry/:id" element={<ProtectedRoute><BigSpendingEntry /></ProtectedRoute>} />
-                <Route path="/share-receive" element={<ProtectedRoute><ShareReceive /></ProtectedRoute>} />
-                <Route path="/share-setup" element={<ProtectedRoute><ShareSetup /></ProtectedRoute>} />
-                <Route path="/transactions/inbox" element={<ProtectedRoute><UnsettledInbox /></ProtectedRoute>} />
                 <Route path="/friends/activity" element={<ProtectedRoute><FriendsActivity /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

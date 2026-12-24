@@ -9,9 +9,6 @@ export type FeatureKey =
   | 'portfolio'
   | 'splitRecords'
   | 'trips'
-  | 'unsettledInbox'
-  | 'pasteParse'
-  | 'shareSetup'
   | 'scanReceipt'
   | 'friends'
   | 'friendsActivity';
@@ -23,16 +20,13 @@ export const FEATURE_DEFS: { key: FeatureKey; label: string; desc: string; where
   { key: 'portfolio', label: 'Portfolio', desc: 'All-time savings & investment breakdown', where: 'Savings' },
   { key: 'splitRecords', label: 'Split Records', desc: 'Track who owes whom', where: 'Transactions' },
   { key: 'trips', label: 'Trips', desc: 'Group trip ledger with settlements', where: 'Transactions' },
-  { key: 'unsettledInbox', label: 'Unsettled Inbox', desc: 'Shared transactions awaiting a category', where: 'Transactions' },
-  { key: 'pasteParse', label: 'Paste & Parse', desc: 'AI parses pasted bank / UPI text', where: 'Transactions' },
-  { key: 'shareSetup', label: 'Set up Sharing', desc: 'iPhone Shortcut & Android share sheet guide', where: 'Beta page' },
   { key: 'scanReceipt', label: 'Scan Receipt', desc: 'AI receipt scanning', where: 'Transactions' },
   { key: 'friends', label: 'Friends', desc: 'Friend list, requests and badge sharing', where: 'Menu' },
   { key: 'friendsActivity', label: 'Friends Activity', desc: 'Activity feed from your friends', where: 'Friends' },
 ];
 
 const DEFAULTS = FEATURE_DEFS.reduce((acc, f) => {
-  acc[f.key] = f.key === 'shareSetup' ? false : true;
+  acc[f.key] = true;
   return acc;
 }, {} as Record<FeatureKey, boolean>);
 

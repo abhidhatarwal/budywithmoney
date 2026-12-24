@@ -35,11 +35,6 @@ export default defineConfig({
           { src: "/pwa-512.png", sizes: "512x512", type: "image/png" },
           { src: "/pwa-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
-        share_target: {
-          action: "/share-receive",
-          method: "GET",
-          params: { title: "title", text: "text", url: "url" },
-        },
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

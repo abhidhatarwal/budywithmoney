@@ -1,13 +1,11 @@
-import { useNavigate } from 'react-router-dom';
 import DetailPageShell from '@/components/DetailPageShell';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FEATURE_DEFS, useBetaFeatures } from '@/contexts/BetaFeaturesContext';
-import { FlaskConical, RotateCcw, Share2, ChevronRight } from 'lucide-react';
+import { FlaskConical, RotateCcw } from 'lucide-react';
 
 export default function BetaFeaturesPage() {
-  const nav = useNavigate();
   const { features, setFeature, resetFeatures } = useBetaFeatures();
 
   const groups = FEATURE_DEFS.reduce((acc, f) => {
@@ -49,19 +47,6 @@ export default function BetaFeaturesPage() {
           </CardContent>
         </Card>
       ))}
-
-      {features.shareSetup && (
-        <button onClick={() => nav('/share-setup')} className="w-full text-left rounded-2xl border-0 shadow-md p-4 bg-gradient-to-br from-[#10B981]/12 to-[#34D399]/15 active:scale-[0.98] transition flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#34D399] flex items-center justify-center shadow">
-            <Share2 className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold">Set up Sharing</p>
-            <p className="text-[11px] text-muted-foreground">iPhone Shortcut &amp; Android share sheet — one-time setup</p>
-          </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
-        </button>
-      )}
 
       <Button variant="outline" className="w-full h-10 rounded-xl gap-2" onClick={resetFeatures}>
         <RotateCcw className="w-4 h-4" /> Reset to defaults

@@ -28,7 +28,7 @@ export function normalizePageSettings(value: unknown): PageSettings {
 
 export function pageForPath(path: string): PageKey | null {
   if (path.startsWith('/budget')) return 'budget';
-  if (path.startsWith('/transactions') || path.startsWith('/share-')) return 'transactions';
+  if (path.startsWith('/transactions')) return 'transactions';
   if (
     path.startsWith('/savings') || path.startsWith('/portfolio') || path.startsWith('/net-worth') ||
     path.startsWith('/investments') || path.startsWith('/calculators') || path.startsWith('/big-spendings')
