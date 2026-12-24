@@ -113,6 +113,15 @@
       radial-gradient(at 100% 0%, hsl(var(--grad-b) / 0.18) 0px, transparent 55%),
       radial-gradient(at 50% 100%, hsl(var(--grad-c) / 0.16) 0px, transparent 55%);
   }
+
+  /* Prevent iOS Safari / PWA auto-zoom when focusing inputs with smaller utility classes */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
 }
 
 @layer utilities {

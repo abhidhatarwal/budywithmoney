@@ -202,9 +202,9 @@ export default function BuddyAI({ financialContext, defaultCollapsed = false }: 
         </div>
 
         <form onSubmit={e => { e.preventDefault(); sendMessage(input); }} className="flex gap-2">
-          <Input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask Ledgrly..." className="h-8 text-xs" disabled={loading} />
-          <Button type="submit" size="sm" disabled={loading || !input.trim()} className="h-8 w-8 p-0">
-            <Send className="w-3 h-3" />
+          <Input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask Ledgrly..." className="h-9 text-base md:text-xs rounded-xl" disabled={loading} />
+          <Button type="submit" size="sm" disabled={loading || !input.trim()} className="h-9 w-9 p-0 shrink-0 rounded-xl">
+            <Send className="w-3.5 h-3.5" />
           </Button>
         </form>
       </CardContent>
