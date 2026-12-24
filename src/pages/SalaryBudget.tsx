@@ -6,6 +6,7 @@ import { recordAction } from '@/lib/actionHistory';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { Card, CardContent } from '@/components/ui/card';
+import PageSkeleton from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Copy, ChevronRight } from 'lucide-react';
@@ -70,7 +71,7 @@ const SalaryBudgetPage = () => {
   const totalPlanned = rows?.reduce((s, r) => s + Number(r.planned), 0) || 0;
   const totalActual = Object.values(actualMap).reduce((s, v) => s + v, 0);
 
-  if (isLoading) return <div className="flex justify-center p-8"><div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
+  if (isLoading) return <PageSkeleton />;
 
   return (
     <div className="space-y-4">
@@ -90,7 +91,7 @@ const SalaryBudgetPage = () => {
       </div>
 
       {/* Proper table layout */}
-      <Card className="border-0 shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
+      <Card className="shadow-md overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
         <CardContent className="p-0">
           {/* Table header */}
           <div className="grid grid-cols-12 gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground bg-primary/5 border-b border-border/60">
@@ -103,28 +104,44 @@ const SalaryBudgetPage = () => {
 
           <div className="divide-y divide-border/60">
             {rows?.map(row => {
+              const planned = Number(row.planned);
               const actual = actualMap[row.source] || 0;
-              const variance = Number(row.planned) - actual;
+              const variance = planned - actual;
+              const pct = planned > 0 ? Math.min(100, (actual / planned) * 100) : (actual > 0 ? 100 : 0);
+              const over = actual > planned && (planned > 0 || actual > 0);
+              const warn = !over && pct >= 80;
               return (
                 <button
                   key={row.id}
                   onClick={() => openRow(row)}
-                  className="w-full grid grid-cols-12 gap-2 px-3 py-3 hover:bg-primary/5 transition-all duration-200 active:scale-[0.99] text-left items-center"
+                  className="w-full px-3 py-3 hover:bg-primary/5 transition-all duration-200 active:scale-[0.99] text-left space-y-1.5"
                 >
-                  <div className="col-span-5 min-w-0">
-                    <p className="text-sm font-semibold text-foreground truncate">{row.source}</p>
+                  <div className="grid grid-cols-12 gap-2 items-center">
+                    <div className="col-span-5 min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{row.source}</p>
+                    </div>
+                    <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(planned)}</div>
+                    <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(actual)}</div>
+                    <div className={`col-span-2 text-right text-sm font-semibold tabular-nums ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
+                    <div className="col-span-1 flex justify-end"><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
                   </div>
-                  <div className="col-span-2 text-right text-sm font-medium text-foreground">{formatAmount(Number(row.planned))}</div>
-                  <div className="col-span-2 text-right text-sm font-medium text-foreground">{formatAmount(actual)}</div>
-                  <div className={`col-span-2 text-right text-sm font-semibold ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
-                  <div className="col-span-1 flex justify-end"><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
+                  {(planned > 0 || actual > 0) && (
+                    <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          over ? 'bg-destructive' : warn ? 'bg-amber-500' : 'bg-[#10B981]'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  )}
                 </button>
               );
             })}
           </div>
 
           {/* Totals row */}
-          <div className="grid grid-cols-12 gap-2 px-3 py-3 bg-primary/10 border-t border-border/60 text-sm font-bold">
+          <div className="grid grid-cols-12 gap-2 px-3 py-3 bg-primary/10 border-t border-border/60 text-sm font-bold tabular-nums">
             <div className="col-span-5 text-foreground">Total</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalPlanned)}</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalActual)}</div>

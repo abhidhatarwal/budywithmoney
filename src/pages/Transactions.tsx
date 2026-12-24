@@ -11,9 +11,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { Plus, Filter, Camera, Receipt, Users, ChevronRight, MapPin } from 'lucide-react';
 import ReceiptScanner from '@/components/ReceiptScanner';
+import PageSkeleton from '@/components/PageSkeleton';
 import DatePickerField from '@/components/DatePickerField';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 
+
+const DAY_FMT = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+function formatDateHeading(iso: string): string {
+  const today = new Date();
+  const yest = new Date(today);
+  yest.setDate(today.getDate() - 1);
+  const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (iso === toIso(today)) return 'Today';
+  if (iso === toIso(yest)) return 'Yesterday';
+  const [y, m, day] = iso.split('-').map(Number);
+  if (!y || !m || !day) return iso;
+  return DAY_FMT.format(new Date(y, m - 1, day));
+}
 
 const PAYMENT_METHODS = ['Cash', 'Card', 'UPI', 'Bank Transfer'];
 
@@ -68,6 +82,16 @@ const TransactionsPage = () => {
   });
 
   const total = filtered.reduce((s, t) => s + Number(t.amount), 0);
+  const dateGroups = (() => {
+    const map = new Map<string, { date: string; total: number; items: typeof filtered }>();
+    filtered.forEach(tx => {
+      const g = map.get(tx.date) ?? { date: tx.date, total: 0, items: [] };
+      g.total += Number(tx.amount);
+      g.items.push(tx);
+      map.set(tx.date, g);
+    });
+    return [...map.values()];
+  })();
 
   const clearFilters = () => {
     setFilterCategory('all'); setFilterMethod('all'); setFilterDateFrom(''); setFilterDateTo('');
@@ -78,7 +102,7 @@ const TransactionsPage = () => {
     || filterAmountMin || filterAmountMax || filterDeductFrom !== 'all' || filterToBePaid !== 'all'
     || filterSearch || filterSort !== 'date_desc';
 
-  if (isLoading) return <div className="flex justify-center p-8"><div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
+  if (isLoading) return <PageSkeleton />;
 
   return (
     <div className="space-y-4">
@@ -200,28 +224,39 @@ const TransactionsPage = () => {
         </Card>
       )}
 
-      <Card className="border-0 shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15">
+      <Card className="shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-[#10B981]/10 dark:to-[#065F46]/15 rounded-2xl">
         <CardContent className="p-0">
           {filtered.length === 0 ? (
             <p className="p-6 text-center text-muted-foreground">No transactions yet. Add one or scan a receipt!</p>
           ) : (
-            <div className="divide-y divide-border">
-              {filtered.map(tx => (
-                <div key={tx.id} className="p-3 flex items-center gap-3 hover:bg-muted/30 transition-all duration-200 cursor-pointer active:bg-muted/50" onClick={() => nav(`/transactions/${tx.id}`)}>
-                  {tx.receipt_image_url && (
-                    <button onClick={e => { e.stopPropagation(); setReceiptView(tx.receipt_image_url!); }} className="shrink-0">
-                      <Receipt className="w-4 h-4 text-primary" />
-                    </button>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-foreground truncate">{tx.category_name}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {tx.date} · {tx.payment_method}
-                      {tx.deduct_from_name ? ` · from ${tx.deduct_from_name}` : ''}
-                      {tx.to_be_paid_name ? ` · → ${tx.to_be_paid_name}` : ''}
-                    </p>
+            <div>
+              {dateGroups.map(group => (
+                <div key={group.date}>
+                  <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-y border-border/40 text-[11px] font-semibold text-muted-foreground">
+                    <span>{formatDateHeading(group.date)}</span>
+                    <span className="tabular-nums">{formatAmount(group.total)}</span>
                   </div>
-                  <p className="font-semibold text-foreground whitespace-nowrap">{formatAmount(Number(Number(tx.amount).toFixed(3)))}</p>
+                  <div className="divide-y divide-border/50">
+                    {group.items.map(tx => (
+                      <div key={tx.id} className="p-3 flex items-center gap-3 hover:bg-muted/30 transition-all duration-200 cursor-pointer active:bg-muted/50" onClick={() => nav(`/transactions/${tx.id}`)}>
+                        {tx.receipt_image_url && (
+                          <button onClick={e => { e.stopPropagation(); setReceiptView(tx.receipt_image_url!); }} className="shrink-0">
+                            <Receipt className="w-4 h-4 text-primary" />
+                          </button>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-foreground truncate">{tx.category_name}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {tx.payment_method}
+                            {tx.notes ? ` · ${tx.notes}` : ''}
+                            {tx.deduct_from_name ? ` · from ${tx.deduct_from_name}` : ''}
+                            {tx.to_be_paid_name ? ` · → ${tx.to_be_paid_name}` : ''}
+                          </p>
+                        </div>
+                        <p className="font-semibold text-foreground whitespace-nowrap tabular-nums">{formatAmount(Number(Number(tx.amount).toFixed(3)))}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -230,7 +265,7 @@ const TransactionsPage = () => {
       </Card>
 
       {filtered.length > 0 && (
-        <div className="text-right text-sm font-semibold text-foreground">Total: {formatAmount(total)}</div>
+        <div className="text-right text-sm font-semibold text-foreground tabular-nums">Total: {formatAmount(total)}</div>
       )}
 
       <ReceiptScanner open={scanOpen} onOpenChange={setScanOpen} categories={categories || []} incomingRows={incomingRows || []} outgoingRows={outgoingRows || []} onSave={handleReceiptSave} />

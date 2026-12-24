@@ -14,7 +14,7 @@ export default function DetailPageShell({ title, children, closeTo = '/', rightS
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
-        <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3">
+        <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition">
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -29,7 +29,7 @@ export default function DetailPageShell({ title, children, closeTo = '/', rightS
           </div>
         </div>
       </div>
-      <div className="max-w-md mx-auto px-4 py-4 space-y-4">{children}</div>
+      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">{children}</div>
     </div>
   );
 }

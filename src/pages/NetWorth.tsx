@@ -135,7 +135,7 @@ export default function NetWorth() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
-        <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3 gap-2">
+        <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <Button variant="ghost" onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></Button>
           <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Net Worth</h1>
           <Button
@@ -149,9 +149,9 @@ export default function NetWorth() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto px-4 py-4 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
         {/* Hero */}
-        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
+        <Card className="shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Scale className="w-6 h-6 text-white" /></div>
@@ -198,7 +198,7 @@ export default function NetWorth() {
         </Card>
 
         {editing ? (
-          <Card className="border-0 shadow-sm rounded-2xl">
+          <Card className="shadow-sm rounded-2xl">
             <CardContent className="p-0">
               <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
                 <div>
@@ -214,13 +214,13 @@ export default function NetWorth() {
           </Card>
         ) : (
           <>
-            <Card className="border-0 shadow-sm rounded-2xl">
+            <Card className="shadow-sm rounded-2xl">
               <CardContent className="p-0">
                 <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-emerald-600">Assets</p></div>
                 <RowList list={assetItems.filter(i => i.included)} />
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm rounded-2xl">
+            <Card className="shadow-sm rounded-2xl">
               <CardContent className="p-0">
                 <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-rose-600">Liabilities</p></div>
                 <RowList list={liabilityItems.filter(i => i.included)} />

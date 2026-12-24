@@ -109,16 +109,19 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </header>
 
-      <main className={cn('flex-1 p-4 max-w-4xl mx-auto w-full', hasBottomNav ? 'pb-24' : 'pb-8')}>
+      <main className={cn('flex-1 p-4 max-w-2xl mx-auto w-full', hasBottomNav ? 'pb-28' : 'pb-8')}>
         <div key={location.pathname} className="animate-float-up">
           {children}
         </div>
       </main>
 
       {hasBottomNav && (
-        <nav className="fixed bottom-0 left-0 right-0 z-30">
-          <div className="bg-card/80 backdrop-blur-xl border-t border-border/50" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-            <div className="flex justify-around items-center max-w-lg mx-auto py-1 px-1">
+        <nav className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
+          <div
+            className="max-w-2xl mx-auto px-3"
+            style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+          >
+            <div className="pointer-events-auto flex justify-around items-center bg-card/85 backdrop-blur-xl border border-border/60 dark:border-white/[0.08] shadow-lg rounded-2xl py-1.5 px-1.5">
               {visibleTabs.map(({ path, label, icon: Icon }) => {
                 const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
                 return (
@@ -126,15 +129,14 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
                     key={path}
                     onClick={() => navigate(path)}
                     className={cn(
-                      'flex flex-col items-center justify-center gap-0.5 py-2 flex-1 max-w-[72px] text-xs transition-all duration-300 ease-out relative',
-                      active ? 'text-primary scale-110' : 'text-muted-foreground hover:text-foreground active:scale-95'
+                      'flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl flex-1 max-w-[78px] text-[11px] transition-all duration-200 ease-out relative',
+                      active
+                        ? 'bg-primary/12 text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95'
                     )}
                   >
-                    {active && (
-                      <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-primary rounded-full transition-all duration-300" />
-                    )}
-                    <Icon className="w-5 h-5 transition-all duration-300" />
-                    <span className="font-medium truncate">{label}</span>
+                    <Icon className={cn('w-5 h-5 transition-transform duration-200', active && 'scale-105')} />
+                    <span className="truncate">{label}</span>
                   </button>
                 );
               })}

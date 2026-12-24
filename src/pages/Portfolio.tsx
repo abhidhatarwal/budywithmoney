@@ -10,10 +10,11 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import CurrentValueDropdown from '@/components/CurrentValueDropdown';
+import DonutChartBody from '@/components/DonutChartBody';
 import { ArrowLeft, Briefcase, PieChart as PieIcon, BarChart3, FileDown, EyeOff } from 'lucide-react';
 import {
-  PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  LineChart, Line, CartesianGrid,
+  Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  AreaChart, Area, CartesianGrid,
 } from 'recharts';
 
 
@@ -207,7 +208,7 @@ export default function Portfolio() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
-        <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3 gap-2">
+        <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></button>
           <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#34D399] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Portfolio</h1>
           <Select value={scope} onValueChange={(v: Scope) => setScope(v)}>
@@ -220,11 +221,11 @@ export default function Portfolio() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto px-4 py-4 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
         <div className="flex justify-center"><CurrentValueDropdown types={cvTypes} /></div>
 
         {/* Hero total */}
-        <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
+        <Card className="shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Briefcase className="w-6 h-6 text-white" /></div>
@@ -262,7 +263,7 @@ export default function Portfolio() {
                 onClick={() => setSelectedCategory(t)}
                 className={`text-left transition active:scale-[0.98] ${hidden ? 'opacity-55' : ''}`}
               >
-                <Card className={`border-0 shadow-sm rounded-2xl h-full ${hidden ? 'ring-1 ring-dashed ring-border bg-muted/40' : ''}`}>
+                <Card className={`shadow-sm rounded-2xl h-full ${hidden ? 'border-dashed bg-muted/40' : ''}`}>
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between gap-1.5 mb-1">
                       <div className="flex items-center gap-2 min-w-0">
@@ -300,51 +301,55 @@ export default function Portfolio() {
 
         {/* Pie: by type */}
         {pieByType.length > 0 && (
-          <Card className="border-0 shadow-sm rounded-2xl">
+          <Card className="shadow-sm rounded-2xl">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#065F46] dark:text-[#34D399]" /><p className="text-sm font-semibold">By Type</p></div>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={pieByType} cx="50%" cy="50%" outerRadius={70} dataKey="value" labelLine={false}>
-                    {pieByType.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v: number) => formatAmount(v)} />
-                </PieChart>
-              </ResponsiveContainer>
+              <DonutChartBody
+                data={pieByType}
+                colors={COLORS}
+                centerLabel="Total"
+                centerValue={formatAmount(total)}
+                formatAmount={formatAmount}
+              />
             </CardContent>
           </Card>
         )}
 
         {/* Pie: by name */}
         {pieByName.length > 0 && (
-          <Card className="border-0 shadow-sm rounded-2xl">
+          <Card className="shadow-sm rounded-2xl">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#10B981]" /><p className="text-sm font-semibold">Top Holdings</p></div>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={pieByName} cx="50%" cy="50%" outerRadius={70} dataKey="value" labelLine={false}>
-                    {pieByName.map((_, i) => <Cell key={i} fill={COLORS[(i + 2) % COLORS.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v: number) => formatAmount(v)} />
-                </PieChart>
-              </ResponsiveContainer>
+              <DonutChartBody
+                data={pieByName}
+                colors={[...COLORS.slice(2), ...COLORS.slice(0, 2)]}
+                centerLabel="Top 8"
+                centerValue={formatAmount(pieByName.reduce((s, d) => s + d.value, 0))}
+                formatAmount={formatAmount}
+              />
             </CardContent>
           </Card>
         )}
 
         {/* Trend over months (all-time) */}
         {scope === 'all' && lineData.length > 0 && (
-          <Card className="border-0 shadow-sm rounded-2xl">
+          <Card className="shadow-sm rounded-2xl">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2"><BarChart3 className="w-4 h-4 text-emerald-500" /><p className="text-sm font-semibold">Monthly Invested Trend</p></div>
               <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={lineData}>
+                <AreaChart data={lineData}>
+                  <defs>
+                    <linearGradient id="portfolioTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  <Line type="monotone" dataKey="Invested" stroke="#10B981" strokeWidth={2.5} dot={{ r: 3, fill: '#065F46' }} />
-                </LineChart>
+                  <Area type="monotone" dataKey="Invested" stroke="#10B981" strokeWidth={2.5} fill="url(#portfolioTrendGrad)" dot={{ r: 3, fill: '#065F46' }} />
+                </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
@@ -352,7 +357,7 @@ export default function Portfolio() {
 
         {/* Past months table */}
         {scope === 'all' && byMonth.length > 0 && (
-          <Card className="border-0 shadow-sm rounded-2xl overflow-hidden">
+          <Card className="shadow-sm rounded-2xl overflow-hidden">
             <CardContent className="p-0">
               <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold">Past Months</p></div>
               <div className="divide-y divide-border/40">
@@ -379,7 +384,7 @@ export default function Portfolio() {
 
         {/* Bar by type */}
         {pieByType.length > 0 && (
-          <Card className="border-0 shadow-sm rounded-2xl">
+          <Card className="shadow-sm rounded-2xl">
             <CardContent className="p-4">
               <p className="text-sm font-semibold mb-2">Invested by Type</p>
               <ResponsiveContainer width="100%" height={200}>

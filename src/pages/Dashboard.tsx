@@ -8,17 +8,19 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Award, LayoutGrid } from 'lucide-react';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Activity, Banknote, Award, LayoutGrid, Plus, Camera } from 'lucide-react';
+import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import MonthYearSelector from '@/components/MonthYearSelector';
+import DonutChartBody from '@/components/DonutChartBody';
 import BuddyAI from '@/components/BuddyAI';
 import { useBadges } from '@/hooks/useBadges';
 import { useCustomLedgers } from '@/hooks/useCustomLedgers';
 import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
+import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage } from '@/lib/pageSettings';
 
 const COLORS = ['#065F46', '#10B981', '#34D399', '#047857', '#0D9488', '#6EE7B7'];
@@ -334,6 +336,13 @@ const Dashboard = () => {
     ...(dashboardTotals.showBudgetRemaining ? [{ label: 'Budget Remaining', value: totalVariance, icon: TrendingDown, color: totalVariance >= 0 ? 'text-emerald-500' : 'text-destructive', hideable: false, path: '/budget' }] : []),
   ];
   const statsLayout = getStatsGridLayout(stats.length);
+  const { features: betaFeatures } = useBetaFeatures();
+  const quickActions = [
+    ...(isEnabled('transactions') ? [{ label: 'Expense', icon: Plus, path: '/transactions/new' }] : []),
+    ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan', icon: Camera, path: '/transactions/scan' }] : []),
+    ...(isEnabled('incoming') ? [{ label: 'Income', icon: ArrowDownCircle, path: '/incoming' }] : []),
+    ...(isEnabled('savings') ? [{ label: 'Save', icon: PiggyBank, path: '/savings' }] : []),
+  ];
   const showSavingsPie = isEnabled('savings') && savingsPieData.length > 0;
   const showExpensePie = isEnabled('transactions') && categoryData.length > 0;
   const visiblePieCount = Number(showSavingsPie) + Number(showExpensePie);
@@ -349,8 +358,24 @@ const Dashboard = () => {
         />
       </div>
 
+      {quickActions.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-thin">
+          {quickActions.map(({ label: qLabel, icon: QIcon, path }) => (
+            <button
+              key={qLabel}
+              type="button"
+              onClick={() => nav(path)}
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/60 dark:border-white/[0.08] shadow-sm text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-primary/5 active:scale-95 transition"
+            >
+              <QIcon className="w-3.5 h-3.5 text-primary" />
+              <span>{qLabel}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {!anyPageEnabled && (
-        <Card className="border-0 shadow-sm bg-card rounded-2xl">
+        <Card className="shadow-sm bg-card rounded-2xl">
           <CardContent className="p-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -378,7 +403,7 @@ const Dashboard = () => {
               key={label}
               type="button"
               onClick={() => nav(path)}
-              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border-0 shadow-sm bg-gradient-to-br from-card to-muted/30 transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-4`}
+              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-gradient-to-br from-card to-muted/30 transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-4`}
             >
               <div className="flex items-center gap-2 mb-1">
                 <Icon className={`w-4 h-4 ${color}`} />
@@ -391,7 +416,7 @@ const Dashboard = () => {
       )}
 
       {dashboardTotals.showMoneyToSpend && (
-        <Card className="border-0 shadow-md bg-gradient-to-br from-emerald-500/10 to-teal-500/10 dark:from-emerald-900/20 dark:to-teal-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl">
+        <Card className="shadow-md bg-gradient-to-br from-emerald-500/10 to-teal-500/10 dark:from-emerald-900/20 dark:to-teal-900/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-3xl">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center"><Banknote className="w-5 h-5 text-emerald-500" /></div>
@@ -409,7 +434,7 @@ const Dashboard = () => {
           <button
             type="button"
             onClick={() => nav('/investments')}
-            className="w-full text-left border-0 shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-2xl p-5 block"
+            className="w-full text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/12 dark:from-[#065F46]/30 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.99] press-soft rounded-3xl p-5 block"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#10B981]/20 flex items-center justify-center"><PiggyBank className="w-5 h-5 text-[#10B981]" /></div>
@@ -425,7 +450,7 @@ const Dashboard = () => {
           </button>
 
           {dashboardTotals.showFinancialHealth && (
-            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
+            <Card className="shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-[#10B981]" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
                 <div className="text-center py-1">
@@ -441,10 +466,10 @@ const Dashboard = () => {
       {visiblePieCount > 0 && (
         <div className={`grid grid-cols-1 ${visiblePieCount === 2 ? 'sm:grid-cols-2' : ''} gap-4`}>
           {showSavingsPie && (
-            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-teal-50/30 dark:to-teal-950/20 rounded-2xl">
+            <Card className="shadow-sm bg-gradient-to-br from-card to-teal-50/30 dark:to-teal-950/20 rounded-2xl">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3"><PiggyBank className="w-4 h-4 text-teal-500" /><span className="text-sm font-semibold text-foreground">Savings & Investments</span></div>
-                <div className="bg-teal-500/10 rounded-lg p-2 mb-3 space-y-1">
+                <div className="bg-teal-500/10 rounded-xl p-2.5 mb-2 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-foreground">Total Invested{invCvOn ? ' · Current' : ''}</span>
                     <span className="text-sm font-bold text-teal-600 tabular-nums">{formatAmount(totalSavings)}</span>
@@ -456,36 +481,36 @@ const Dashboard = () => {
                     </div>
                   )}
                 </div>
-                <ResponsiveContainer width="100%" height={180}>
-                  <PieChart>
-                    <Pie data={savingsPieData} cx="50%" cy="50%" outerRadius={65} dataKey="value" labelLine={false}>
-                      {savingsPieData.map((_, i) => <Cell key={i} fill={SAVINGS_COLORS[i % SAVINGS_COLORS.length]} />)}
-                    </Pie>
-                    <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <DonutChartBody
+                  data={savingsPieData}
+                  colors={SAVINGS_COLORS}
+                  centerLabel="Saved"
+                  centerValue={formatAmount(totalSavings)}
+                  formatAmount={formatAmount}
+                  height={176}
+                />
               </CardContent>
             </Card>
           )}
 
           {showExpensePie && (
-            <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
+            <Card className="shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
               <CardContent className="p-4">
                 <p className="text-sm font-semibold text-foreground mb-3">Expense by Category</p>
-                <div className="bg-destructive/10 rounded-lg p-2 mb-3">
+                <div className="bg-destructive/10 rounded-xl p-2.5 mb-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-foreground">Total Expenses</span>
                     <span className="text-sm font-bold text-destructive tabular-nums">{formatAmount(totalExpenses)}</span>
                   </div>
                 </div>
-                <ResponsiveContainer width="100%" height={180}>
-                  <PieChart>
-                    <Pie data={categoryData} cx="50%" cy="50%" outerRadius={65} dataKey="value" labelLine={false}>
-                      {categoryData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                    </Pie>
-                    <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <DonutChartBody
+                  data={categoryData}
+                  colors={COLORS}
+                  centerLabel="Spent"
+                  centerValue={formatAmount(totalExpenses)}
+                  formatAmount={formatAmount}
+                  height={176}
+                />
               </CardContent>
             </Card>
           )}
@@ -493,7 +518,7 @@ const Dashboard = () => {
       )}
 
       {barData.length > 0 && (
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
+        <Card className="shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
           <CardContent className="p-4">
             <p className="text-sm font-semibold mb-3 text-foreground">Planned vs Spent</p>
             <ResponsiveContainer width="100%" height={250}>
@@ -521,7 +546,7 @@ const Dashboard = () => {
 
       <BuddyAI financialContext={financialContext} personalizedGreeting={personalizedGreeting} />
 
-      <Card className="border-0 shadow-sm bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 rounded-2xl">
+      <Card className="shadow-sm bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 rounded-2xl">
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
             <Award className="w-4 h-4 text-[#10B981]" />

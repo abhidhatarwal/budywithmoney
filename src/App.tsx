@@ -18,6 +18,7 @@ const LedgerFlagsSync = () => { useLedgerFlagsSync(); return null; };
 import "@/contexts/AppearanceContext";
 import AppLayout from "@/components/AppLayout";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import PageSkeleton from "@/components/PageSkeleton";
 import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
 import { actionHistoryUser } from "@/lib/actionHistory";
@@ -62,11 +63,7 @@ const PageSettingsPage = lazy(() => import("@/pages/PageSettings"));
 const BetaFeaturesPage = lazy(() => import("@/pages/BetaFeatures"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
-const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-[60vh]">
-    <div className="animate-spin h-7 w-7 border-[3px] border-primary border-t-transparent rounded-full" />
-  </div>
-);
+const PageLoader = () => <PageSkeleton />;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,7 +84,7 @@ const ActionHistorySync = () => {
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
+  if (loading) return <PageSkeleton fullscreen />;
   if (!user) return <Navigate to="/auth" replace />;
   return <PageAvailabilityGate><AppLayout>{children}</AppLayout></PageAvailabilityGate>;
 };
@@ -96,7 +93,7 @@ const PageAvailabilityGate = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
   const { loading, isEnabled } = usePageAccess();
   const page = pageForPath(pathname);
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
+  if (loading) return <PageSkeleton fullscreen />;
   if (page && !isEnabled(page)) return <Navigate to="/" replace />;
   return children;
 };
