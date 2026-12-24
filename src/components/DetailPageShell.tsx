@@ -12,7 +12,7 @@ interface Props {
 export default function DetailPageShell({ title, children, closeTo = '/', rightSlot }: Props) {
   const nav = useNavigate();
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="-mx-4 -mt-4">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition">
@@ -29,7 +29,7 @@ export default function DetailPageShell({ title, children, closeTo = '/', rightS
           </div>
         </div>
       </div>
-      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">{children}</div>
+      <div className="max-w-2xl mx-auto px-4 pt-3 space-y-3">{children}</div>
     </div>
   );
 }

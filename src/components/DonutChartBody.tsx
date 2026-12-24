@@ -20,7 +20,7 @@ export default function DonutChartBody({
   centerLabel,
   centerValue,
   formatAmount,
-  height = 190,
+  height = 152,
 }: Props) {
   const total = data.reduce((s, d) => s + Math.max(0, Number(d.value) || 0), 0);
   const topLegend = [...data]
@@ -28,7 +28,7 @@ export default function DonutChartBody({
     .slice(0, 6);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="relative" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -36,8 +36,8 @@ export default function DonutChartBody({
               data={data}
               cx="50%"
               cy="50%"
-              innerRadius={46}
-              outerRadius={68}
+              innerRadius={41}
+              outerRadius={60}
               paddingAngle={data.length > 1 ? 3 : 0}
               cornerRadius={6}
               strokeWidth={0}

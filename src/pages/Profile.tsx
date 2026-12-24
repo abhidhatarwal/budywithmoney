@@ -91,9 +91,9 @@ const ProfilePage = () => {
   const initials = (form.display_name || user?.email || 'U').slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-background pb-24 -mx-4 -my-4">
+    <div className="-mx-4 -mt-4">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
-        <div className="max-w-md mx-auto flex items-center justify-between px-3 py-3">
+        <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition flex items-center gap-1 text-sm">
             <span aria-hidden>←</span> Back
           </button>
@@ -101,7 +101,7 @@ const ProfilePage = () => {
           <button onClick={() => nav('/menu')} className="p-2 -mr-2 rounded-full hover:bg-muted/60 active:scale-90 transition text-sm">✕</button>
         </div>
       </div>
-    <div className="space-y-5 max-w-md mx-auto animate-float-up px-4 pt-4">
+    <div className="space-y-4 max-w-2xl mx-auto animate-float-up px-4 pt-3">
       {/* Hero card */}
       <div className="relative overflow-hidden rounded-3xl shadow-xl">
         <div className="absolute inset-0 bg-gradient-to-br from-[#065F46] via-[#047857] to-[#10B981]" />

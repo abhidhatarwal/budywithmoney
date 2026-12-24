@@ -114,7 +114,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </header>
 
-      <main className={cn('flex-1 p-4 max-w-2xl mx-auto w-full', hasBottomNav ? 'pb-28' : 'pb-8')}>
+      <main className={cn('flex-1 p-4 max-w-2xl mx-auto w-full', hasBottomNav ? 'pb-24' : 'pb-6')}>
         <div key={location.pathname} className="animate-float-up">
           {children}
         </div>

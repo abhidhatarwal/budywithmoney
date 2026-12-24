@@ -222,7 +222,7 @@ export default function Portfolio() {
   const visibleMonths = showAllMonths ? reversedMonths : reversedMonths.slice(0, 6);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="-mx-4 -mt-4">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></button>
@@ -237,7 +237,7 @@ export default function Portfolio() {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 pt-3 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center rounded-full bg-muted/70 p-0.5">
             {(['all', 'this'] as const).map(s => (
