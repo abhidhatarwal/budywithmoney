@@ -127,7 +127,10 @@ export default function BuddyAI({ financialContext, defaultCollapsed = false }: 
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shrink-0 shadow-sm">
               <Bot className="w-4 h-4 text-white" />
             </div>
-            <span className="flex-1 text-xs font-bold text-foreground">Ledgrly AI</span>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold text-foreground">Ledgrly AI</p>
+              <p className="text-[10px] text-muted-foreground">Your financial assistant</p>
+            </div>
             <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary group-hover:bg-primary/15 transition">
               Ask <ChevronDown className="w-3 h-3" />
             </span>
@@ -145,7 +148,10 @@ export default function BuddyAI({ financialContext, defaultCollapsed = false }: 
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center">
               <Bot className="w-4 h-4 text-white" />
             </div>
-            <span className="text-sm font-bold text-foreground">Ledgrly AI</span>
+            <div>
+              <span className="text-sm font-bold text-foreground">Ledgrly AI</span>
+              <p className="text-[10px] text-muted-foreground">Your financial assistant</p>
+            </div>
           </div>
           <div className="flex items-center gap-1">
             {messages.length > 0 && (

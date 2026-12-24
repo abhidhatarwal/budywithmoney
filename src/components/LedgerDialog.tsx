@@ -72,9 +72,6 @@ export default function LedgerDialog({ open, onOpenChange, type, windowStart, wi
           <DialogTitle className={`text-xl font-bold bg-gradient-to-r ${grad} bg-clip-text text-transparent`}>
             {title} Ledger
           </DialogTitle>
-          {monthLabel && (
-            <p className="text-[11px] text-muted-foreground">Showing entries for {monthLabel} only.</p>
-          )}
         </DialogHeader>
 
         <div className="space-y-3">

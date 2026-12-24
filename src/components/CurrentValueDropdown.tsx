@@ -56,7 +56,7 @@ export default function CurrentValueDropdown({ types, className = '' }: { types:
                       className="h-8 w-20 rounded-lg text-center text-xs"
                       aria-label={`Annual return rate percent for ${t}`}
                     />
-                    <span className="text-[10px] text-muted-foreground">% per year, compounded monthly</span>
+                    <span className="text-[11px] font-medium text-muted-foreground">%</span>
                   </div>
                 )}
               </div>

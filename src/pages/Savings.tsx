@@ -112,7 +112,6 @@ export default function SavingsPage() {
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Calculators</p>
-                <p className="text-xs text-muted-foreground">SIP · SWP · Lump Sum · Future · Tax · Loan</p>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />

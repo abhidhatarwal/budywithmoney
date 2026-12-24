@@ -14,7 +14,6 @@ export default function AppearancePage() {
           {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
           <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">Dark Mode</p>
-            <p className="text-[11px] text-muted-foreground">Applies to every page instantly</p>
           </div>
           <Switch checked={theme === 'dark'} onCheckedChange={toggleTheme} />
         </div>
@@ -45,10 +44,6 @@ export default function AppearancePage() {
             })}
           </div>
         </div>
-
-        <p className="text-[11px] text-muted-foreground text-center pt-2">
-          Your choice is saved on this device and applied across all 5 pages.
-        </p>
       </div>
     </DetailPageShell>
   );

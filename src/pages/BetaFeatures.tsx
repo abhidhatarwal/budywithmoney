@@ -3,7 +3,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FEATURE_DEFS, useBetaFeatures } from '@/contexts/BetaFeaturesContext';
-import { FlaskConical, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 export default function BetaFeaturesPage() {
   const { features, setFeature, resetFeatures } = useBetaFeatures();
@@ -15,20 +15,8 @@ export default function BetaFeaturesPage() {
 
   return (
     <DetailPageShell title="Beta Features" closeTo="/menu">
-      <Card className="border-0 shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15">
-        <CardContent className="p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow">
-            <FlaskConical className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold">Control what you see</p>
-            <p className="text-[11px] text-muted-foreground">Turn any feature off and it disappears from the app everywhere.</p>
-          </div>
-        </CardContent>
-      </Card>
-
       {Object.entries(groups).map(([where, list]) => (
-        <Card key={where} className="border-0 shadow-sm rounded-2xl overflow-hidden">
+        <Card key={where} className="shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-0">
             <div className="px-4 py-2 bg-muted/40">
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{where}</p>
@@ -36,10 +24,7 @@ export default function BetaFeaturesPage() {
             <div className="divide-y divide-border/40">
               {list.map(f => (
                 <div key={f.key} className="px-4 py-3 flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold">{f.label}</p>
-                    <p className="text-[11px] text-muted-foreground">{f.desc}</p>
-                  </div>
+                  <p className="flex-1 min-w-0 text-sm font-semibold">{f.label}</p>
                   <Switch checked={features[f.key]} onCheckedChange={v => setFeature(f.key, v)} />
                 </div>
               ))}

@@ -111,10 +111,7 @@ export default function FriendsPage() {
       <div className="space-y-3">
         {features.friendsActivity && <button onClick={() => nav('/friends/activity')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-br from-[#065F46]/12 via-[#10B981]/10 to-[#34D399]/15 border border-border/40 active:scale-[0.98] transition">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white text-sm font-bold">✨</div>
-          <div className="flex-1 text-left">
-            <p className="text-sm font-semibold">Friends Activity</p>
-            <p className="text-[10px] text-muted-foreground">Recent badges, trips & last-seen</p>
-          </div>
+          <p className="flex-1 text-left text-sm font-semibold">Friends Activity</p>
           <span className="text-muted-foreground">›</span>
         </button>}
         <Card className="border-0 shadow-sm rounded-2xl">
@@ -254,7 +251,6 @@ export default function FriendsPage() {
                   <Award className="w-4 h-4 mr-1" /> Share badge
                 </Button>
               </div>
-              <p className="text-[10px] text-muted-foreground text-center">Contact details are kept private.</p>
             </div>
           )}
         </DialogContent>

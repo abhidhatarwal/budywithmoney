@@ -139,10 +139,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
               <div className="w-10 h-10 rounded-2xl bg-[#10B981]/20 flex items-center justify-center">
                 <Shield className="w-5 h-5 text-[#10B981]" />
               </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">Emergency Fund</p>
-                <p className="text-[11px] text-muted-foreground">Your safety net</p>
-              </div>
+              <p className="text-sm font-bold text-foreground">Emergency Fund</p>
             </div>
             <button
               onClick={() => setHistoryOpen(true)}

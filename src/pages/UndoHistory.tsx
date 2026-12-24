@@ -57,10 +57,6 @@ export default function UndoHistory() {
   return (
     <DetailPageShell title="Undo Actions" closeTo="/menu">
       <div className="space-y-4">
-        <p className="text-xs text-muted-foreground">
-          Undo or redo your last actions (up to 50 moves). Works on transactions, budget, incoming/outgoing, savings and ledger entries.
-        </p>
-
         {/* Undo / Redo buttons */}
         <div className="grid grid-cols-2 gap-3">
           <button

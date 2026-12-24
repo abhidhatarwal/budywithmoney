@@ -107,7 +107,6 @@ export default function CustomLedgerDialog({ open, onOpenChange, customLedgerId,
       <DialogContent className={`max-w-md max-h-[88svh] overflow-y-auto rounded-3xl border-0 shadow-2xl backdrop-blur-2xl bg-gradient-to-br ${bg} animate-scale-in`}>
         <DialogHeader>
           <DialogTitle className={`text-xl font-bold bg-gradient-to-r ${grad} bg-clip-text text-transparent`}>{ledgerName}</DialogTitle>
-          {monthLabel && <p className="text-[11px] text-muted-foreground">Showing entries for {monthLabel} only.</p>}
         </DialogHeader>
 
         <div className="space-y-3">

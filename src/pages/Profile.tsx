@@ -160,7 +160,7 @@ const ProfilePage = () => {
                 <Input type="number" inputMode="decimal" value={form.monthly_salary} onChange={e => setForm(f => ({ ...f, monthly_salary: e.target.value }))} placeholder="0" className="rounded-xl" />
               </Field>
 
-              <Field icon={CalendarClock} label="Salary Date (Day of Month)" hint="Used as your monthly budget cycle start">
+              <Field icon={CalendarClock} label="Salary Date (Day of Month)">
                 <Input type="number" inputMode="numeric" min="1" max="31" value={form.salary_date} onChange={e => setForm(f => ({ ...f, salary_date: e.target.value }))} placeholder="e.g. 1, 7, 25" className="rounded-xl" />
               </Field>
             </>

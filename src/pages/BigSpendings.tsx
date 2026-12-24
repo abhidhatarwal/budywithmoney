@@ -186,10 +186,7 @@ export default function BigSpendings() {
       {/* Entries */}
       <button onClick={() => nav('/big-spendings/categories')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-card border border-border/40 active:scale-[0.98] transition">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white"><Tag className="w-4 h-4" /></div>
-        <div className="flex-1 text-left">
-          <p className="text-sm font-semibold">Manage categories</p>
-          <p className="text-[10px] text-muted-foreground">Add, rename, or delete your own categories</p>
-        </div>
+        <p className="flex-1 text-left text-sm font-semibold">Manage categories</p>
         <ChevronRight className="w-4 h-4 text-muted-foreground" />
       </button>
 

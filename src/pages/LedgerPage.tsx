@@ -201,10 +201,7 @@ export default function LedgerPage({ side }: { side: Side }) {
           <div className="flex items-center justify-between gap-3 px-1 py-1.5">
             <div className="flex items-center gap-2 min-w-0">
               <Repeat className="w-4 h-4 text-[#10B981] shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Synced across months</p>
-                <p className="text-[10px] text-muted-foreground">Carry entries to every month{recurring ? ' (always on for EMIs)' : ''}.</p>
-              </div>
+              <p className="text-sm font-semibold truncate">Synced across months</p>
             </div>
             <Switch
               checked={isSynced || recurring}
@@ -215,20 +212,14 @@ export default function LedgerPage({ side }: { side: Side }) {
           <div className="flex items-center justify-between gap-3 px-1 py-1.5 border-t border-border/50">
             <div className="flex items-center gap-2 min-w-0">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Settled (this month)</p>
-                <p className="text-[10px] text-muted-foreground">Marks all entries as settled for {label} only.</p>
-              </div>
+              <p className="text-sm font-semibold truncate">Settled (this month)</p>
             </div>
             <Switch checked={monthSettled} onCheckedChange={toggleMonthSettled} />
           </div>
           <div className="flex items-center justify-between gap-3 px-1 py-1.5 border-t border-border/50">
             <div className="flex items-center gap-2 min-w-0">
               <EyeOff className="w-4 h-4 text-muted-foreground shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Hide from calculations (this month)</p>
-                <p className="text-[10px] text-muted-foreground">Excludes this ledger from totals for {label} only.</p>
-              </div>
+              <p className="text-sm font-semibold truncate">Hide from calculations (this month)</p>
             </div>
             <Switch checked={monthHidden} onCheckedChange={toggleMonthHidden} />
           </div>

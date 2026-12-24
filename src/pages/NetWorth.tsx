@@ -203,7 +203,6 @@ export default function NetWorth() {
               <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold">All items</p>
-                  <p className="text-[10px] text-muted-foreground">Edit or remove anything — auto-tracked items can be restored later</p>
                 </div>
                 <Button size="sm" className="h-8 rounded-full text-xs gap-1" onClick={() => setManualOpen(true)}>
                   <Plus className="w-3.5 h-3.5" />Add
@@ -226,7 +225,6 @@ export default function NetWorth() {
                 <RowList list={liabilityItems.filter(i => i.included)} />
               </CardContent>
             </Card>
-            <p className="text-center text-[11px] text-muted-foreground">Tap Edit to rename, re-amount, remove or add anything.</p>
           </>
         )}
       </div>
@@ -271,15 +269,12 @@ export default function NetWorth() {
               </div>
               <Input value={editTarget.label} onChange={e => setEditTarget(s => s && { ...s, label: e.target.value })} placeholder="Name" />
               {editTarget.source === 'app' ? (
-                <>
-                  <Input
-                    type="number" inputMode="decimal"
-                    placeholder={`Auto: ${formatAmount(srcByKey(editTarget.key)?.value ?? 0)} — leave empty to keep`}
-                    value={editTarget.amount}
-                    onChange={e => setEditTarget(s => s && { ...s, amount: e.target.value })}
-                  />
-                  <p className="text-[10px] text-muted-foreground">Type an amount to override the auto-tracked value, or leave empty to keep tracking it automatically.</p>
-                </>
+                <Input
+                  type="number" inputMode="decimal"
+                  placeholder={`Auto: ${formatAmount(srcByKey(editTarget.key)?.value ?? 0)}`}
+                  value={editTarget.amount}
+                  onChange={e => setEditTarget(s => s && { ...s, amount: e.target.value })}
+                />
               ) : (
                 <Input type="number" inputMode="decimal" placeholder="Amount" value={editTarget.amount} onChange={e => setEditTarget(s => s && { ...s, amount: e.target.value })} />
               )}
