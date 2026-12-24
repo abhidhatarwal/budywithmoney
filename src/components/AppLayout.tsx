@@ -115,35 +115,53 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </main>
 
-      {hasBottomNav && (
-        <nav className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
-          <div
-            className="max-w-2xl mx-auto px-3"
-            style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
-          >
-            <div className="pointer-events-auto flex justify-around items-center bg-card/85 backdrop-blur-xl border border-border/60 dark:border-white/[0.08] shadow-lg rounded-2xl py-1.5 px-1.5">
-              {visibleTabs.map(({ path, label, icon: Icon }) => {
-                const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
-                return (
-                  <button
-                    key={path}
-                    onClick={() => navigate(path)}
+      {hasBottomNav && (() => {
+        const activeIdx = visibleTabs.findIndex(
+          ({ path }) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+        );
+        return (
+          <nav className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none bg-gradient-to-t from-background/85 via-background/35 to-transparent pt-3">
+            <div
+              className="max-w-lg mx-auto px-3.5"
+              style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))' }}
+            >
+              <div className="pointer-events-auto ios-liquid-glass rounded-full p-1.5">
+                <div className="relative flex items-center">
+                  <div
+                    aria-hidden="true"
                     className={cn(
-                      'flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl flex-1 max-w-[78px] text-[11px] transition-all duration-200 ease-out relative',
-                      active
-                        ? 'bg-primary/12 text-primary font-semibold'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 active:scale-95'
+                      'ios-liquid-pill rounded-full absolute top-0 bottom-0 left-0 pointer-events-none',
+                      activeIdx >= 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-90',
                     )}
-                  >
-                    <Icon className={cn('w-5 h-5 transition-transform duration-200', active && 'scale-105')} />
-                    <span className="truncate">{label}</span>
-                  </button>
-                );
-              })}
+                    style={{
+                      width: `${100 / visibleTabs.length}%`,
+                      transform: `translateX(${Math.max(0, activeIdx) * 100}%)`,
+                    }}
+                  />
+                  {visibleTabs.map(({ path, label, icon: Icon }, i) => {
+                    const active = i === activeIdx;
+                    return (
+                      <button
+                        key={path}
+                        onClick={() => navigate(path)}
+                        className={cn(
+                          'relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-full text-[10.5px] leading-tight transition-all duration-200 active:scale-90',
+                          active
+                            ? 'text-[#065F46] dark:text-[#34D399] font-semibold'
+                            : 'text-slate-700/80 dark:text-slate-200/75 hover:text-foreground',
+                        )}
+                      >
+                        <Icon className={cn('w-[19px] h-[19px] transition-transform duration-200', active && 'scale-105 stroke-[2.25]')} />
+                        <span className="truncate max-w-full">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        </nav>
-      )}
+          </nav>
+        );
+      })()}
 
       <BadgesDialog open={badgesOpen} onOpenChange={setBadgesOpen} badges={allBadges} />
       <ClearDataDialog open={clearOpen} onOpenChange={setClearOpen} />
