@@ -53,12 +53,7 @@ export default function PageSettingsPage() {
           <div className="overflow-hidden rounded-2xl border border-border/50 dark:border-white/[0.07] bg-card">
             <div className="flex min-h-16 items-center gap-3 px-3 py-2.5">
               <Home className="h-5 w-5 shrink-0 text-primary" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">Dashboard Button</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Show in bottom bar (top logo always opens Dashboard)
-                </p>
-              </div>
+              <span className="min-w-0 flex-1 text-sm font-medium">Dashboard Button</span>
               <Button
                 type="button"
                 variant="ghost"
