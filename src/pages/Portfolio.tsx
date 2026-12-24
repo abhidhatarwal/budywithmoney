@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllSavings, collectSavingsTypes } from '@/hooks/useSavings';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
@@ -11,7 +10,7 @@ import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import CurrentValueDropdown from '@/components/CurrentValueDropdown';
 import DonutChartBody from '@/components/DonutChartBody';
-import { ArrowLeft, Briefcase, PieChart as PieIcon, BarChart3, FileDown, EyeOff } from 'lucide-react';
+import { ArrowLeft, Briefcase, FileDown, EyeOff, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   AreaChart, Area, CartesianGrid,
@@ -29,6 +28,8 @@ export default function Portfolio() {
   const { formatAmount, symbol } = useCurrency();
   const { data: allSavings } = useAllSavings();
   const [scope, setScope] = useState<Scope>('all');
+  const [chartTab, setChartTab] = useState<'types' | 'holdings' | 'trend' | 'bar'>('types');
+  const [showAllMonths, setShowAllMonths] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { project, isAnyOn } = useCurrentValue();
   const { isHidden, isInTrend, setHidden, setInTrend, filterVisible, filterTrend } = useInvestmentPrefs();
@@ -205,33 +206,79 @@ export default function Portfolio() {
     }
   };
 
+  const heroGain = total - origTotal;
+  const showHeroGain = cvOn && origTotal > 0 && Math.abs(heroGain) > 0.005;
+  const heroGainPct = showHeroGain ? (heroGain / origTotal) * 100 : 0;
+  const showTrendDiff = cvOn && lineData.some(d => Math.abs(d.Invested - d.Original) > 0.005);
+
+  const chartTabs = [
+    ...(pieByType.length > 0 ? [{ key: 'types' as const, label: 'By Type' }] : []),
+    ...(pieByName.length > 0 ? [{ key: 'holdings' as const, label: 'Holdings' }] : []),
+    ...(scope === 'all' && lineData.length > 0 ? [{ key: 'trend' as const, label: 'Trend' }] : []),
+    ...(pieByType.length > 0 ? [{ key: 'bar' as const, label: 'Bar' }] : []),
+  ];
+  const activeChartTab = chartTabs.find(t => t.key === chartTab)?.key ?? chartTabs[0]?.key ?? null;
+  const reversedMonths = useMemo(() => [...byMonth].reverse(), [byMonth]);
+  const visibleMonths = showAllMonths ? reversedMonths : reversedMonths.slice(0, 6);
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
         <div className="max-w-2xl mx-auto flex items-center justify-between px-3 py-3 gap-2">
           <button onClick={() => nav(-1)} className="p-2 -ml-2 rounded-full hover:bg-muted/60 active:scale-90 transition"><ArrowLeft className="w-5 h-5" /></button>
           <h1 className="text-base font-semibold flex-1 text-center bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#34D399] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">Portfolio</h1>
-          <Select value={scope} onValueChange={(v: Scope) => setScope(v)}>
-            <SelectTrigger className="h-8 w-28 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="this">This Month</SelectItem>
-              <SelectItem value="all">All Time</SelectItem>
-            </SelectContent>
-          </Select>
+          <button
+            type="button"
+            onClick={() => nav('/savings')}
+            className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 active:scale-95 transition"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add
+          </button>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
-        <div className="flex justify-center"><CurrentValueDropdown types={cvTypes} /></div>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="inline-flex items-center rounded-full bg-muted/70 p-0.5">
+            {(['all', 'this'] as const).map(s => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setScope(s)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition ${
+                  scope === s
+                    ? 'bg-card text-foreground shadow-sm font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {s === 'all' ? 'All Time' : 'This Month'}
+              </button>
+            ))}
+          </div>
+          <CurrentValueDropdown types={cvTypes} />
+        </div>
 
         {/* Hero total */}
         <Card className="shadow-md rounded-3xl bg-gradient-to-br from-[#065F46]/15 via-[#10B981]/12 to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/20">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Briefcase className="w-6 h-6 text-white" /></div>
-              <div>
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow shrink-0"><Briefcase className="w-6 h-6 text-white" /></div>
+              <div className="flex-1 min-w-0">
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{heroLabel}</p>
-                <p className="text-3xl font-extrabold tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(total)}</p>
+                <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                  <p className="text-3xl font-extrabold tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(total)}</p>
+                  {showHeroGain && (
+                    <span
+                      className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                        heroGain >= 0
+                          ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {heroGain >= 0 ? '+' : ''}{formatAmount(heroGain)} ({heroGain >= 0 ? '+' : ''}{heroGainPct.toFixed(1)}%)
+                    </span>
+                  )}
+                </div>
                 {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">Original invested: {formatAmount(origTotal)}</p>}
               </div>
             </div>
@@ -299,69 +346,147 @@ export default function Portfolio() {
           )}
         </div>
 
-        {/* Pie: by type */}
-        {pieByType.length > 0 && (
+        {/* Tabbed Charts */}
+        {activeChartTab && (
           <Card className="shadow-sm rounded-2xl">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#065F46] dark:text-[#34D399]" /><p className="text-sm font-semibold">By Type</p></div>
-              <DonutChartBody
-                data={pieByType}
-                colors={COLORS}
-                centerLabel="Total"
-                centerValue={formatAmount(total)}
-                formatAmount={formatAmount}
-              />
-            </CardContent>
-          </Card>
-        )}
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-sm font-semibold">
+                  {activeChartTab === 'types'
+                    ? 'By Type'
+                    : activeChartTab === 'holdings'
+                    ? 'Top Holdings'
+                    : activeChartTab === 'trend'
+                    ? 'Monthly Invested Trend'
+                    : 'Invested by Type'}
+                </p>
+                {chartTabs.length > 1 && (
+                  <div className="inline-flex items-center rounded-full bg-muted/70 p-0.5 overflow-x-auto max-w-full">
+                    {chartTabs.map(t => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        onClick={() => setChartTab(t.key)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition ${
+                          activeChartTab === t.key
+                            ? 'bg-card text-foreground shadow-sm font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-        {/* Pie: by name */}
-        {pieByName.length > 0 && (
-          <Card className="shadow-sm rounded-2xl">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2"><PieIcon className="w-4 h-4 text-[#10B981]" /><p className="text-sm font-semibold">Top Holdings</p></div>
-              <DonutChartBody
-                data={pieByName}
-                colors={[...COLORS.slice(2), ...COLORS.slice(0, 2)]}
-                centerLabel="Top 8"
-                centerValue={formatAmount(pieByName.reduce((s, d) => s + d.value, 0))}
-                formatAmount={formatAmount}
-              />
-            </CardContent>
-          </Card>
-        )}
+              {activeChartTab === 'types' && (
+                <DonutChartBody
+                  data={pieByType}
+                  colors={COLORS}
+                  centerLabel="Total"
+                  centerValue={formatAmount(total)}
+                  formatAmount={formatAmount}
+                />
+              )}
 
-        {/* Trend over months (all-time) */}
-        {scope === 'all' && lineData.length > 0 && (
-          <Card className="shadow-sm rounded-2xl">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2"><BarChart3 className="w-4 h-4 text-emerald-500" /><p className="text-sm font-semibold">Monthly Invested Trend</p></div>
-              <ResponsiveContainer width="100%" height={220}>
-                <AreaChart data={lineData}>
-                  <defs>
-                    <linearGradient id="portfolioTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  <Area type="monotone" dataKey="Invested" stroke="#10B981" strokeWidth={2.5} fill="url(#portfolioTrendGrad)" dot={{ r: 3, fill: '#065F46' }} />
-                </AreaChart>
-              </ResponsiveContainer>
+              {activeChartTab === 'holdings' && (
+                <DonutChartBody
+                  data={pieByName}
+                  colors={[...COLORS.slice(2), ...COLORS.slice(0, 2)]}
+                  centerLabel="Top 8"
+                  centerValue={formatAmount(pieByName.reduce((s, d) => s + d.value, 0))}
+                  formatAmount={formatAmount}
+                />
+              )}
+
+              {activeChartTab === 'trend' && (
+                <div className="space-y-2">
+                  {showTrendDiff && (
+                    <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" /> Current Value
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 border-t-2 border-dashed border-slate-500" /> Original Principal
+                      </span>
+                    </div>
+                  )}
+                  <ResponsiveContainer width="100%" height={220}>
+                    <AreaChart data={lineData}>
+                      <defs>
+                        <linearGradient id="portfolioTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Tooltip formatter={(v: number) => formatAmount(v)} />
+                      {showTrendDiff && (
+                        <Area
+                          type="monotone"
+                          dataKey="Original"
+                          stroke="#64748B"
+                          strokeWidth={1.75}
+                          strokeDasharray="4 4"
+                          fill="none"
+                          dot={false}
+                        />
+                      )}
+                      <Area
+                        type="monotone"
+                        dataKey="Invested"
+                        stroke="#10B981"
+                        strokeWidth={2.5}
+                        fill="url(#portfolioTrendGrad)"
+                        dot={{ r: 3, fill: '#065F46' }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {activeChartTab === 'bar' && (
+                <ResponsiveContainer width="100%" height={210}>
+                  <BarChart data={pieByType}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip formatter={(v: number) => formatAmount(v)} />
+                    <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                      {pieByType.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </CardContent>
           </Card>
         )}
 
         {/* Past months table */}
-        {scope === 'all' && byMonth.length > 0 && (
+        {scope === 'all' && reversedMonths.length > 0 && (
           <Card className="shadow-sm rounded-2xl overflow-hidden">
             <CardContent className="p-0">
-              <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold">Past Months</p></div>
+              <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
+                <p className="text-sm font-semibold">Past Months</p>
+                {reversedMonths.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllMonths(v => !v)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    {showAllMonths ? (
+                      <>Show latest 6 <ChevronUp className="w-3.5 h-3.5" /></>
+                    ) : (
+                      <>Show all {reversedMonths.length} <ChevronDown className="w-3.5 h-3.5" /></>
+                    )}
+                  </button>
+                )}
+              </div>
               <div className="divide-y divide-border/40">
-                {[...byMonth].reverse().map(m => (
+                {visibleMonths.map(m => (
                   <div key={m.k} className="flex items-center justify-between px-4 py-2.5">
                     <div>
                       <span className="text-sm text-foreground">{MONTHS[m.month - 1]} {m.year}</span>
@@ -378,26 +503,6 @@ export default function Portfolio() {
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Bar by type */}
-        {pieByType.length > 0 && (
-          <Card className="shadow-sm rounded-2xl">
-            <CardContent className="p-4">
-              <p className="text-sm font-semibold mb-2">Invested by Type</p>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={pieByType}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip formatter={(v: number) => formatAmount(v)} />
-                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {pieByType.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
             </CardContent>
           </Card>
         )}
