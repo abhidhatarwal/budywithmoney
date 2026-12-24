@@ -7,6 +7,7 @@ export interface CloudPrefsPayload {
   betaFeatures?: unknown;
   customSavingsTypes?: string[];
   dashboardNav?: boolean;
+  appIcon?: 'light' | 'dark';
 }
 
 export const CLOUD_PREFS_EVENT = 'ledgrly:cloud-prefs';

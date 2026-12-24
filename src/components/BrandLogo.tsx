@@ -14,10 +14,10 @@ export function BrandLogo({
   className?: string;
   alt?: string;
 }) {
-  const { theme } = useAppearance();
+  const { appIcon } = useAppearance();
   return (
     <img
-      src={theme === 'dark' ? iconDark : iconLight}
+      src={appIcon === 'dark' ? iconDark : iconLight}
       alt={alt}
       className={cn('object-cover select-none', className)}
     />
