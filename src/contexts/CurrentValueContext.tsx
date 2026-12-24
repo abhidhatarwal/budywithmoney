@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { CLOUD_PREFS_EVENT, getCachedCloudPrefs, patchCloudPref, type CloudPrefsPayload } from '@/lib/cloudPrefs';
 
 /**
  * "Current Value" mode, per investment category: when a category is enabled,
  * its savings/investment totals are shown with estimated returns grown from
  * each entry's month/year at that category's return rate (compounded monthly).
- * Persisted per device. A legacy global { enabled, rate } (previous single
- * toggle) is honoured as the fallback for categories without an explicit
- * per-category setting, so existing users keep their state.
+ * Synced to Supabase preferences and cached locally.
  */
 export interface CatSetting { enabled: boolean; rate: number }
+interface StoredCv { cats: Record<string, CatSetting>; legacy: CatSetting }
 
 interface CurrentValueCtx {
   /** Setting for a category: explicit per-category value, else the legacy global. */
@@ -25,30 +26,52 @@ const Ctx = createContext<CurrentValueCtx | null>(null);
 const STORAGE_KEY = 'bwm_current_value';
 const DEFAULT_RATE = 10;
 
-function readStored(): { cats: Record<string, CatSetting>; legacy: CatSetting } {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      const rate = Number(p.rate) > 0 ? Number(p.rate) : DEFAULT_RATE;
-      const legacy: CatSetting = { enabled: !!p.enabled, rate };
-      const cats: Record<string, CatSetting> = {};
-      if (p.cats && typeof p.cats === 'object') {
-        for (const [k, v] of Object.entries(p.cats as Record<string, unknown>)) {
-          const s = v as CatSetting;
-          if (s && typeof s === 'object') {
-            cats[k] = { enabled: !!s.enabled, rate: Number(s.rate) > 0 ? Number(s.rate) : rate };
-          }
+function normalizeStored(rawObj: unknown): StoredCv {
+  if (rawObj && typeof rawObj === 'object' && !Array.isArray(rawObj)) {
+    const p = rawObj as { enabled?: unknown; rate?: unknown; cats?: unknown };
+    const rate = Number(p.rate) > 0 ? Number(p.rate) : DEFAULT_RATE;
+    const legacy: CatSetting = { enabled: !!p.enabled, rate };
+    const cats: Record<string, CatSetting> = {};
+    if (p.cats && typeof p.cats === 'object' && !Array.isArray(p.cats)) {
+      for (const [k, v] of Object.entries(p.cats as Record<string, unknown>)) {
+        const s = v as CatSetting;
+        if (s && typeof s === 'object') {
+          cats[k] = { enabled: !!s.enabled, rate: Number(s.rate) > 0 ? Number(s.rate) : rate };
         }
       }
-      return { cats, legacy };
     }
+    return { cats, legacy };
+  }
+  return { cats: {}, legacy: { enabled: false, rate: DEFAULT_RATE } };
+}
+
+function readStored(): StoredCv {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return normalizeStored(JSON.parse(raw));
   } catch { /* ignore */ }
   return { cats: {}, legacy: { enabled: false, rate: DEFAULT_RATE } };
 }
 
 export function CurrentValueProvider({ children }: { children: ReactNode }) {
-  const [stored, setStored] = useState(readStored);
+  const user = useOptionalAuth()?.user ?? null;
+  const [stored, setStored] = useState<StoredCv>(readStored);
+
+  useEffect(() => {
+    const cloud = getCachedCloudPrefs().currentValue;
+    if (cloud) setStored(normalizeStored(cloud));
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId: string; prefs: CloudPrefsPayload }>).detail;
+      if (detail?.userId === user?.id && detail.prefs.currentValue !== undefined) {
+        setStored(normalizeStored(detail.prefs.currentValue));
+      }
+    };
+    window.addEventListener(CLOUD_PREFS_EVENT, onCloud);
+    return () => window.removeEventListener(CLOUD_PREFS_EVENT, onCloud);
+  }, [user?.id]);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stored)); } catch { /* ignore */ }
@@ -60,8 +83,12 @@ export function CurrentValueProvider({ children }: { children: ReactNode }) {
   );
 
   const setCat = useCallback((type: string, s: CatSetting) => {
-    setStored(prev => ({ ...prev, cats: { ...prev.cats, [type]: s } }));
-  }, []);
+    setStored(prev => {
+      const next = { ...prev, cats: { ...prev.cats, [type]: s } };
+      patchCloudPref(user?.id, 'currentValue', next);
+      return next;
+    });
+  }, [user?.id]);
 
   const project = useCallback((amount: number, fromMonth: number, fromYear: number, type: string) => {
     if (!isFinite(amount) || amount < 0) return amount;

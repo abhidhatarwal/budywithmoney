@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -15,55 +15,71 @@ import { pageForPath } from "@/lib/pageSettings";
 import { useLedgerFlagsSync } from "@/hooks/useLedgerFlagsSync";
 // Keeps the ledger month flags (settled / hidden) synced from the cloud app-wide.
 const LedgerFlagsSync = () => { useLedgerFlagsSync(); return null; };
-import BetaFeaturesPage from "@/pages/BetaFeatures";
-import TripsPage from "@/pages/Trips";
 import "@/contexts/AppearanceContext";
 import AppLayout from "@/components/AppLayout";
-import NetWorth from "@/pages/NetWorth";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Auth from "@/pages/Auth";
-import ForgotPassword from "@/pages/ForgotPassword";
-import ResetPassword from "@/pages/ResetPassword";
 import Dashboard from "@/pages/Dashboard";
-import SalaryBudgetPage from "@/pages/SalaryBudget";
-import IncomingPage from "@/pages/Incoming";
-import TransactionsPage from "@/pages/Transactions";
-import TransactionFormPage from "@/pages/TransactionForm";
-import TransactionDetailPage from "@/pages/TransactionDetail";
-import OutgoingPage from "@/pages/Outgoing";
-import SavingsPage from "@/pages/Savings";
-import SavingsThisMonth from "@/pages/SavingsThisMonth";
-import SavingsAllTime from "@/pages/SavingsAllTime";
-import ProfilePage from "@/pages/Profile";
-import MenuPage from "@/pages/MenuPage";
-import BudgetEntryForm from "@/pages/BudgetEntryForm";
-import Founder from "@/pages/Founder";
-import LedgerPage from "@/pages/LedgerPage";
-import AppearancePage from "@/pages/AppearancePage";
-import ScanReceiptPage from "@/pages/ScanReceiptPage";
-import LedgerEntryPage from "@/pages/LedgerEntryPage";
-import Investments from "@/pages/Investments";
-import Portfolio from "@/pages/Portfolio";
-import Calculators from "@/pages/Calculators";
-import Splits from "@/pages/Splits";
-import TripPage from "@/pages/TripPage";
-import Friends from "@/pages/Friends";
-import BigSpendings from "@/pages/BigSpendings";
-import BigSpendingEntry from "@/pages/BigSpendingEntry";
-import BigSpendingCategoriesPage from "@/pages/BigSpendingCategories";
-import ShareReceive from "@/pages/ShareReceive";
-import ShareSetup from "@/pages/ShareSetup";
-import UnsettledInbox from "@/pages/UnsettledInbox";
-import FriendsActivity from "@/pages/FriendsActivity";
-import UndoHistory from "@/pages/UndoHistory";
-import PageSettingsPage from "@/pages/PageSettings";
 import { actionHistoryUser } from "@/lib/actionHistory";
 
 import WelcomeSplash from "@/components/WelcomeSplash";
 import AppLock from "@/components/AppLock";
-import NotFound from "./pages/NotFound.tsx";
 import ScrollToTop from "@/components/ScrollToTop";
 
-const queryClient = new QueryClient();
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const SalaryBudgetPage = lazy(() => import("@/pages/SalaryBudget"));
+const IncomingPage = lazy(() => import("@/pages/Incoming"));
+const TransactionsPage = lazy(() => import("@/pages/Transactions"));
+const TransactionFormPage = lazy(() => import("@/pages/TransactionForm"));
+const TransactionDetailPage = lazy(() => import("@/pages/TransactionDetail"));
+const OutgoingPage = lazy(() => import("@/pages/Outgoing"));
+const SavingsPage = lazy(() => import("@/pages/Savings"));
+const SavingsThisMonth = lazy(() => import("@/pages/SavingsThisMonth"));
+const SavingsAllTime = lazy(() => import("@/pages/SavingsAllTime"));
+const ProfilePage = lazy(() => import("@/pages/Profile"));
+const MenuPage = lazy(() => import("@/pages/MenuPage"));
+const BudgetEntryForm = lazy(() => import("@/pages/BudgetEntryForm"));
+const Founder = lazy(() => import("@/pages/Founder"));
+const LedgerPage = lazy(() => import("@/pages/LedgerPage"));
+const AppearancePage = lazy(() => import("@/pages/AppearancePage"));
+const ScanReceiptPage = lazy(() => import("@/pages/ScanReceiptPage"));
+const LedgerEntryPage = lazy(() => import("@/pages/LedgerEntryPage"));
+const Investments = lazy(() => import("@/pages/Investments"));
+const Portfolio = lazy(() => import("@/pages/Portfolio"));
+const NetWorth = lazy(() => import("@/pages/NetWorth"));
+const Calculators = lazy(() => import("@/pages/Calculators"));
+const Splits = lazy(() => import("@/pages/Splits"));
+const TripsPage = lazy(() => import("@/pages/Trips"));
+const TripPage = lazy(() => import("@/pages/TripPage"));
+const Friends = lazy(() => import("@/pages/Friends"));
+const BigSpendings = lazy(() => import("@/pages/BigSpendings"));
+const BigSpendingEntry = lazy(() => import("@/pages/BigSpendingEntry"));
+const BigSpendingCategoriesPage = lazy(() => import("@/pages/BigSpendingCategories"));
+const ShareReceive = lazy(() => import("@/pages/ShareReceive"));
+const ShareSetup = lazy(() => import("@/pages/ShareSetup"));
+const UnsettledInbox = lazy(() => import("@/pages/UnsettledInbox"));
+const FriendsActivity = lazy(() => import("@/pages/FriendsActivity"));
+const UndoHistory = lazy(() => import("@/pages/UndoHistory"));
+const PageSettingsPage = lazy(() => import("@/pages/PageSettings"));
+const BetaFeaturesPage = lazy(() => import("@/pages/BetaFeatures"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <div className="animate-spin h-7 w-7 border-[3px] border-primary border-t-transparent rounded-full" />
+  </div>
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 // Keeps the undo/redo history scoped to the signed-in user.
 const ActionHistorySync = () => {
@@ -89,8 +105,9 @@ const PageAvailabilityGate = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
         <PageAccessProvider>
@@ -106,6 +123,7 @@ const App = () => (
             <TooltipProvider>
               <Toaster />
               <Sonner />
+              <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/auth/forgot" element={<ForgotPassword />} />
@@ -154,6 +172,7 @@ const App = () => (
                 <Route path="/friends/activity" element={<ProtectedRoute><FriendsActivity /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </Suspense>
             </TooltipProvider>
             </BetaFeaturesProvider>
             </InvestmentPrefsProvider>
@@ -165,6 +184,7 @@ const App = () => (
       </AuthProvider>
     </BrowserRouter>
   </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

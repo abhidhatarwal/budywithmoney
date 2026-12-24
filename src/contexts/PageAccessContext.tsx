@@ -8,6 +8,11 @@ import {
   type PageKey,
   type PageSettings,
 } from '@/lib/pageSettings';
+import {
+  clearCloudPrefsCache,
+  hydrateCloudPrefsFromSettingsRow,
+  mergePrefsIntoSettingsPayload,
+} from '@/lib/cloudPrefs';
 
 interface PageAccessContextValue {
   settings: PageSettings;
@@ -32,6 +37,7 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
     setSettings(reset);
 
     if (!user) {
+      clearCloudPrefsCache();
       setLoading(false);
       return () => { active = false; };
     }
@@ -39,7 +45,7 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
     setLoading(true);
     const load = async () => {
       const { data, error } = await supabase
-        .from('user_page_settings' as any)
+        .from('user_page_settings')
         .select('enabled_pages')
         .eq('user_id', user.id)
         .maybeSingle();
@@ -50,22 +56,24 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
         return;
       }
 
-      const next = normalizePageSettings((data as any)?.enabled_pages);
+      const rawPages = data?.enabled_pages;
+      const next = normalizePageSettings(rawPages);
       settingsRef.current = next;
       setSettings(next);
+      hydrateCloudPrefsFromSettingsRow(user.id, rawPages);
       setLoading(false);
 
       if (!data) {
-        await supabase.from('user_page_settings' as any).upsert({
+        await supabase.from('user_page_settings').upsert({
           user_id: user.id,
-          enabled_pages: next,
+          enabled_pages: mergePrefsIntoSettingsPayload(next) as never,
         }, { onConflict: 'user_id' });
       }
     };
 
     void load();
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user]);
 
   const setEnabled = useCallback(async (key: PageKey, value: boolean) => {
     if (!user) throw new Error('Please sign in');
@@ -74,9 +82,9 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
     settingsRef.current = next;
     setSettings(next);
 
-    const { error } = await supabase.from('user_page_settings' as any).upsert({
+    const { error } = await supabase.from('user_page_settings').upsert({
       user_id: user.id,
-      enabled_pages: next,
+      enabled_pages: mergePrefsIntoSettingsPayload(next) as never,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
 
@@ -93,7 +101,7 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
   const value = useMemo<PageAccessContextValue>(() => ({
     settings,
     loading,
-    isEnabled: (key) => settings[key],
+    isEnabled: (key: PageKey) => settings[key],
     setEnabled,
   }), [settings, loading, setEnabled]);
 
@@ -101,7 +109,7 @@ export function PageAccessProvider({ children }: { children: React.ReactNode }) 
 }
 
 export function usePageAccess() {
-  const context = useContext(PageAccessContext);
-  if (!context) throw new Error('usePageAccess must be used within PageAccessProvider');
-  return context;
+  const ctx = useContext(PageAccessContext);
+  if (!ctx) throw new Error('usePageAccess must be used inside PageAccessProvider');
+  return ctx;
 }

@@ -6,14 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllSavings } from '@/hooks/useSavings';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { ArrowLeft, Calculator, Plus, Trash2 } from 'lucide-react';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-function fmtINR(n: number) {
-  if (!isFinite(n)) return '—';
-  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(n));
-}
 
 function NumField({ label, value, onChange, suffix, placeholder }: { label: string; value: string; onChange: (v: string) => void; suffix?: string; placeholder?: string }) {
   return (
@@ -47,6 +43,8 @@ function CalcCard({ title, icon, accent, children, result, ready }: { title: str
 }
 
 function SipCalc() {
+  const { formatAmount } = useCurrency();
+  const fmtVal = (n: number) => (isFinite(n) ? formatAmount(Math.round(n)) : '—');
   const [amt, setAmt] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('');
@@ -58,9 +56,9 @@ function SipCalc() {
   const invested = P * n;
   return (
     <CalcCard title="SIP Calculator" icon="📈" accent="from-[#065F46]/12 to-[#34D399]/15" ready={ready} result={[
-      { label: 'Future Value', value: fmtINR(fv) },
-      { label: 'Total Invested', value: fmtINR(invested) },
-      { label: 'Wealth Gained', value: fmtINR(fv - invested) },
+      { label: 'Future Value', value: fmtVal(fv) },
+      { label: 'Total Invested', value: fmtVal(invested) },
+      { label: 'Wealth Gained', value: fmtVal(fv - invested) },
     ]}>
       <NumField label="Monthly SIP" value={amt} onChange={setAmt} placeholder="e.g. 5000" />
       <NumField label="Return %/yr" value={rate} onChange={setRate} suffix="%" placeholder="12" />
@@ -70,6 +68,8 @@ function SipCalc() {
 }
 
 function SwpCalc() {
+  const { formatAmount } = useCurrency();
+  const fmtVal = (n: number) => (isFinite(n) ? formatAmount(Math.round(n)) : '—');
   const [corpus, setCorpus] = useState('');
   const [withdraw, setWithdraw] = useState('');
   const [rate, setRate] = useState('');
@@ -95,8 +95,8 @@ function SwpCalc() {
   }
   return (
     <CalcCard title="SWP Calculator" icon="💸" accent="from-[#10B981]/12 to-[#34D399]/15" ready={ready} result={[
-      { label: `Balance after ${years || '?'}y`, value: fmtINR(finalBal) },
-      { label: 'Total Withdrawn', value: fmtINR(W * n) },
+      { label: `Balance after ${years || '?'}y`, value: fmtVal(finalBal) },
+      { label: 'Total Withdrawn', value: fmtVal(W * n) },
       { label: 'Corpus Lasts', value: monthsLasted >= 12 * 100 ? '100+ yrs' : `${Math.floor(monthsLasted / 12)}y ${monthsLasted % 12}m` },
     ]}>
       <NumField label="Corpus" value={corpus} onChange={setCorpus} placeholder="1000000" />
@@ -108,6 +108,8 @@ function SwpCalc() {
 }
 
 function LumpsumCalc() {
+  const { formatAmount } = useCurrency();
+  const fmtVal = (n: number) => (isFinite(n) ? formatAmount(Math.round(n)) : '—');
   const [amt, setAmt] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('');
@@ -118,9 +120,9 @@ function LumpsumCalc() {
   const fv = P * Math.pow(1 + r, n);
   return (
     <CalcCard title="Lump Sum Calculator" icon="💰" accent="from-[#065F46]/12 to-[#10B981]/15" ready={ready} result={[
-      { label: 'Future Value', value: fmtINR(fv) },
-      { label: 'Invested', value: fmtINR(P) },
-      { label: 'Wealth Gained', value: fmtINR(fv - P) },
+      { label: 'Future Value', value: fmtVal(fv) },
+      { label: 'Invested', value: fmtVal(P) },
+      { label: 'Wealth Gained', value: fmtVal(fv - P) },
     ]}>
       <NumField label="Amount" value={amt} onChange={setAmt} placeholder="100000" />
       <NumField label="Return %/yr" value={rate} onChange={setRate} suffix="%" placeholder="12" />
@@ -130,6 +132,8 @@ function LumpsumCalc() {
 }
 
 function FutureCapitalCalc() {
+  const { formatAmount } = useCurrency();
+  const fmtVal = (n: number) => (isFinite(n) ? formatAmount(Math.round(n)) : '—');
   const { data: allSavings } = useAllSavings();
   const { filterVisible } = useInvestmentPrefs();
   const currentCorpus = useMemo(
@@ -174,9 +178,9 @@ function FutureCapitalCalc() {
         </div>
         <div className="rounded-xl p-3 bg-gradient-to-br from-[#065F46]/12 to-[#34D399]/15 space-y-1">
           {ready && <>
-            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Projected Wealth</span><span className="text-base font-extrabold text-[#065F46] dark:text-[#34D399]">{fmtINR(total)}</span></div>
-            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Total Invested</span><span className="text-sm font-bold">{fmtINR(invested)}</span></div>
-            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Wealth Gained</span><span className="text-sm font-bold text-emerald-600">{fmtINR(total - invested)}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Projected Wealth</span><span className="text-base font-extrabold text-[#065F46] dark:text-[#34D399]">{fmtVal(total)}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Total Invested</span><span className="text-sm font-bold">{fmtVal(invested)}</span></div>
+            <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Wealth Gained</span><span className="text-sm font-bold text-emerald-600">{fmtVal(total - invested)}</span></div>
           </>}
         </div>
       </CardContent>
@@ -233,6 +237,7 @@ function surcharge(tax: number, taxable: number, regime: 'new'|'old') {
 type IncomeRow = { id: string; label: string; amount: string };
 
 function TaxCalc() {
+  const fmtINR = (n: number) => (isFinite(n) ? new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(n)) : '—');
   const [regime, setRegime] = useState<'new' | 'old'>('new');
   const [salaried, setSalaried] = useState<'yes' | 'no'>('yes');
   const [age, setAge] = useState<'lt60'|'60-79'|'80+'>('lt60');
@@ -305,7 +310,7 @@ function TaxCalc() {
           </div>
           <div className="space-y-1">
             <label className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Age</label>
-            <Select value={age} onValueChange={(v: any) => setAge(v)}>
+            <Select value={age} onValueChange={(v: 'lt60' | '60-79' | '80+') => setAge(v)}>
               <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="lt60">&lt; 60</SelectItem>
@@ -378,6 +383,8 @@ function TaxCalc() {
 
 
 function LoanEmiCalc() {
+  const { formatAmount } = useCurrency();
+  const fmtVal = (n: number) => (isFinite(n) ? formatAmount(Math.round(n)) : '—');
   const [principal, setPrincipal] = useState('');
   const [rate, setRate] = useState('');
   const [years, setYears] = useState('');
@@ -391,9 +398,9 @@ function LoanEmiCalc() {
 
   return (
     <CalcCard title="Loan / EMI Calculator" icon="🏦" accent="from-[#065F46]/12 to-[#34D399]/15" ready={ready} result={[
-      { label: 'Monthly EMI', value: fmtINR(emi) },
-      { label: 'Total Interest', value: fmtINR(totalInterest) },
-      { label: 'Total Payment', value: fmtINR(totalPay) },
+      { label: 'Monthly EMI', value: fmtVal(emi) },
+      { label: 'Total Interest', value: fmtVal(totalInterest) },
+      { label: 'Total Payment', value: fmtVal(totalPay) },
     ]}>
       <NumField label="Loan Amount" value={principal} onChange={setPrincipal} placeholder="500000" />
       <NumField label="Interest %/yr" value={rate} onChange={setRate} suffix="%" placeholder="9" />

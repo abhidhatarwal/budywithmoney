@@ -8,13 +8,18 @@ import {
   User, Award, Globe, Moon, Sun, Heart, Trash2, LogOut, FileSpreadsheet, FileText, ChevronRight, ShieldAlert, Palette, Users, Lock, FlaskConical, Undo2, LayoutGrid,
 } from 'lucide-react';
 import AppLockDialog from '@/components/AppLockDialog';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Switch } from '@/components/ui/switch';
 import ClearDataDialog from '@/components/ClearDataDialog';
 import BadgesDialog, { type BadgeDef } from '@/components/BadgesDialog';
 import { useBadges, SYSTEM_BADGES } from '@/hooks/useBadges';
 import { useSalaryBudget, useIncoming, useOutgoing, useTransactions, useActualByCategory } from '@/hooks/useBudgetData';
 import { useMonthYear } from '@/contexts/MonthYearContext';
-import { exportAllToExcel, exportAllToPDF } from '@/lib/exportToExcel';
+import { useAllSavings } from '@/hooks/useSavings';
+import { useCurrentValue } from '@/contexts/CurrentValueContext';
+import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
+import { useNetWorthSummary } from '@/hooks/useNetWorth';
+import { savingsByType } from '@/lib/netWorth';
 import { useCustomLedgers, isEmiLedger } from '@/hooks/useCustomLedgers';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
@@ -38,12 +43,14 @@ function Row({ icon: Icon, label, onClick, right, danger }: any) {
 export default function MenuPage() {
   const nav = useNavigate();
   const { signOut, user } = useAuth();
-  const { currency, setCurrencyCode } = useCurrency();
+  const { currency, setCurrencyCode, formatAmount } = useCurrency();
   const { theme, toggleTheme } = useTheme();
   const [clearOpen, setClearOpen] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const badgesHook = useBadges();
   const { features } = useBetaFeatures();
   const { settings: pageSettings, isEnabled } = usePageAccess();
@@ -56,6 +63,10 @@ export default function MenuPage() {
   const inLedgers = useCustomLedgers('in');
   const outLedgers = useCustomLedgers('out');
   const actualMap = useActualByCategory(transactions.data);
+  const allSavings = useAllSavings();
+  const { project } = useCurrentValue();
+  const { filterVisible } = useInvestmentPrefs();
+  const netWorthSummary = useNetWorthSummary();
 
   const exportNow = async (kind: 'excel' | 'pdf') => {
     const all = [...(inLedgers.data || []), ...(outLedgers.data || [])];
@@ -99,13 +110,33 @@ export default function MenuPage() {
       planned: exportBudget.reduce((s, r) => s + Number(r.planned), 0),
       spent: Object.values(exportActualMap).reduce((s, v) => s + v, 0),
     });
+    const savingsEnabled = isEnabled('savings');
+    const visibleSavings = savingsEnabled ? filterVisible(allSavings.data || []) : [];
+    const curByCat = savingsByType(visibleSavings, (amt, m, y, t) => project(amt, m, y, t));
+    const origByCat = savingsByType(visibleSavings, (amt) => amt);
+    const investmentCategories = Object.entries(curByCat)
+      .map(([type, total]) => ({
+        type,
+        total,
+        original: origByCat[type] ?? total,
+      }))
+      .sort((a, b) => b.total - a.total);
+    const totalInvestments = investmentCategories.reduce((s, c) => s + c.total, 0);
+
     const totals = {
       totalIncoming: computed.incoming,
       totalOutgoing: computed.outgoing,
       totalPlanned: computed.planned,
       totalActual: computed.spent,
+      totalInvestments: savingsEnabled ? totalInvestments : undefined,
+      netWorth: savingsEnabled
+        ? { assets: netWorthSummary.assets, liabilities: netWorthSummary.liabilities, net: netWorthSummary.net }
+        : undefined,
+      investmentCategories: savingsEnabled ? investmentCategories : undefined,
+      formatAmount,
     };
 
+    const { exportAllToExcel, exportAllToPDF } = await import('@/lib/exportToExcel');
     if (kind === 'excel') exportAllToExcel(exportBudget, exportIncoming, exportOutgoing, exportTransactions, exportActualMap, ledgerDetail, totals);
     else exportAllToPDF(exportBudget, exportIncoming, exportOutgoing, exportTransactions, exportActualMap, ledgerDetail, totals);
   };
@@ -121,11 +152,16 @@ export default function MenuPage() {
   }));
 
   const deleteAccount = async () => {
-    if (!confirm('Permanently delete your account and all data? This cannot be undone.')) return;
-    const { error } = await supabase.functions.invoke('delete-account');
-    if (error) return toast.error('Failed to delete account');
-    toast.success('Account deleted');
-    await signOut();
+    setDeletingAccount(true);
+    try {
+      const { error } = await supabase.functions.invoke('delete-account');
+      if (error) { toast.error('Failed to delete account'); return; }
+      toast.success('Account deleted');
+      await signOut();
+    } finally {
+      setDeletingAccount(false);
+      setConfirmDeleteAccount(false);
+    }
   };
 
   return (
@@ -159,11 +195,20 @@ export default function MenuPage() {
         <Row icon={FileText} label="Export to PDF" onClick={() => exportNow('pdf')} />
         <Row icon={Heart} label="Founder" onClick={() => nav('/founder')} />
         <Row icon={Trash2} label="Clear Data" onClick={() => setClearOpen(true)} danger />
-        <Row icon={ShieldAlert} label="Delete Account" onClick={deleteAccount} danger />
+        <Row icon={ShieldAlert} label="Delete Account" onClick={() => setConfirmDeleteAccount(true)} danger />
         <Row icon={LogOut} label="Logout" onClick={signOut} danger />
       </div>
 
       <ClearDataDialog open={clearOpen} onOpenChange={setClearOpen} />
+      <ConfirmDialog
+        open={confirmDeleteAccount}
+        onOpenChange={setConfirmDeleteAccount}
+        title="Permanently delete account?"
+        description="This permanently removes your Ledgrly account and all cloud financial data. This cannot be undone."
+        confirmLabel="Delete Account"
+        busy={deletingAccount}
+        onConfirm={deleteAccount}
+      />
       <BadgesDialog open={badgesOpen} onOpenChange={setBadgesOpen} badges={[...systemDefs, ...aiOnly]} />
       {user && <AppLockDialog open={lockOpen} onOpenChange={setLockOpen} userId={user.id} />}
     </DetailPageShell>

@@ -137,7 +137,7 @@ export default function ThisMonthSavedCard({ month, year }: Props) {
     if (type === 'Other') {
       const custom = form.customName.trim();
       if (!custom) { toast.error('Enter a category name for Other'); return; }
-      addCustomSavingsType(custom);
+      addCustomSavingsType(custom, user?.id);
       type = custom;
     }
     const signed = mode === 'withdraw' ? -raw : raw;

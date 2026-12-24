@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { CLOUD_PREFS_EVENT, getCachedCloudPrefs, patchCloudPref, type CloudPrefsPayload } from '@/lib/cloudPrefs';
 import { recordAction } from '@/lib/actionHistory';
 
 export interface Savings {
@@ -19,24 +20,41 @@ export const SAVINGS_TYPES = ['PF', 'SIP', 'Stocks', 'Mutual Funds', 'FD', 'Cryp
 
 // ---- Custom investment type categories -------------------------------------
 // When a user saves an entry under "Other" with a name, that name becomes its
-// own investment type category everywhere. The list of created types is kept
-// per device so the Type dropdown offers them again even after entries change.
+// own investment type category everywhere. Synced to cloud prefs + local cache.
 const CUSTOM_TYPES_KEY = 'bwm_custom_savings_types';
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(CLOUD_PREFS_EVENT, (e: Event) => {
+    const detail = (e as CustomEvent<{ userId: string; prefs: CloudPrefsPayload }>).detail;
+    const cloudTypes = detail?.prefs?.customSavingsTypes;
+    if (Array.isArray(cloudTypes)) {
+      const merged = [...new Set([...getCustomSavingsTypes(), ...cloudTypes.filter(t => typeof t === 'string' && t.trim())])];
+      try { localStorage.setItem(CUSTOM_TYPES_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
+    }
+  });
+}
 
 export function getCustomSavingsTypes(): string[] {
   try {
+    const cloud = getCachedCloudPrefs().customSavingsTypes;
     const raw = localStorage.getItem(CUSTOM_TYPES_KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr.filter((t: unknown) => typeof t === 'string' && t.trim()) : [];
+    const localArr = raw ? JSON.parse(raw) : [];
+    const combined = [
+      ...(Array.isArray(localArr) ? localArr : []),
+      ...(Array.isArray(cloud) ? cloud : []),
+    ];
+    return [...new Set(combined.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0))];
   } catch { return []; }
 }
 
-export function addCustomSavingsType(t: string) {
+export function addCustomSavingsType(t: string, userId?: string) {
   const name = t.trim();
   if (!name || SAVINGS_TYPES.includes(name)) return;
   const cur = getCustomSavingsTypes();
   if (cur.includes(name)) return;
-  try { localStorage.setItem(CUSTOM_TYPES_KEY, JSON.stringify([...cur, name])); } catch { /* ignore */ }
+  const next = [...cur, name];
+  try { localStorage.setItem(CUSTOM_TYPES_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  patchCloudPref(userId, 'customSavingsTypes', next);
 }
 
 /** Type options for the add/edit form: defaults + custom types + types in use. */

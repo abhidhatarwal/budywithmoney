@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useSavings } from '@/hooks/useSavings';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import DetailPageShell from '@/components/DetailPageShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Trash2 } from 'lucide-react';
 
 export default function SavingsThisMonth() {
@@ -10,6 +12,7 @@ export default function SavingsThisMonth() {
   const { data, remove } = useSavings(month, year);
   const { formatAmount } = useCurrency();
   const { filterVisible } = useInvestmentPrefs();
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const rows = filterVisible(data).filter(s => s.type !== 'Emergency Fund');
   const total = rows.reduce((s, r) => s + Number(r.amount_invested), 0);
@@ -32,7 +35,7 @@ export default function SavingsThisMonth() {
                   <p className="text-[11px] text-muted-foreground">{s.type}{s.notes ? ` · ${s.notes}` : ''}</p>
                 </div>
                 <p className="text-sm font-semibold">{formatAmount(Number(s.amount_invested))}</p>
-                <button onClick={() => { if (confirm('Delete?')) remove.mutate(s.id); }} className="text-muted-foreground hover:text-destructive p-1 active:scale-90 transition">
+                <button onClick={() => setDeleteId(s.id)} className="text-muted-foreground hover:text-destructive p-1 active:scale-90 transition">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -40,6 +43,18 @@ export default function SavingsThisMonth() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onOpenChange={(v) => { if (!v) setDeleteId(null); }}
+        title="Delete savings entry?"
+        description="This removes the entry from this month's savings."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (deleteId) remove.mutate(deleteId);
+          setDeleteId(null);
+        }}
+      />
     </DetailPageShell>
   );
 }

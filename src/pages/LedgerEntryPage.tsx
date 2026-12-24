@@ -13,6 +13,7 @@ import DatePickerField from '@/components/DatePickerField';
 import { Save, Trash2, CheckCircle2, Circle, Plus, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 import AmountDialog from '@/components/AmountDialog';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { recordAction } from '@/lib/actionHistory';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -277,7 +278,7 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
               <Save className="w-5 h-5" /> {isNew ? 'Save' : 'Update'}
             </Button>
             {!isNew && (
-              <Button variant="destructive" className="h-12 rounded-2xl px-4" onClick={() => { if (confirm('Delete this entry?')) remove.mutate(); }}>
+              <Button variant="destructive" className="h-12 rounded-2xl px-4" onClick={() => setAmtDialog('delete' as never)}>
                 <Trash2 className="w-5 h-5" />
               </Button>
             )}
@@ -315,11 +316,23 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
       )}
 
       <AmountDialog
-        open={amtDialog !== null}
+        open={amtDialog === 'add' || amtDialog === 'withdraw'}
         onOpenChange={(o) => !o && setAmtDialog(null)}
         title={amtDialog === 'add' ? 'Add Amount' : 'Withdraw Amount'}
         symbol={currency.symbol}
         onSubmit={applyAdjust}
+      />
+
+      <ConfirmDialog
+        open={amtDialog === ('delete' as never)}
+        onOpenChange={(o) => !o && setAmtDialog(null)}
+        title="Delete this entry?"
+        description="This removes the ledger entry (you can undo this from Undo History)."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          setAmtDialog(null);
+          remove.mutate();
+        }}
       />
     </DetailPageShell>
   );

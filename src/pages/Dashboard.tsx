@@ -170,7 +170,7 @@ const Dashboard = () => {
   const moneyCanSpend = dashboardTotals.moneyToSpend;
 
   const cv = useCurrentValue();
-  const { filterVisible } = useInvestmentPrefs();
+  const { filterVisible, isHidden } = useInvestmentPrefs();
   const visibleSavings = useMemo(() => filterVisible(savings.data), [filterVisible, savings.data]);
   const visibleAllSavings = useMemo(() => filterVisible(allSavings.data), [filterVisible, allSavings.data]);
   const projectAmt = (r: { amount_invested: number | string; month: number; year: number; type: string }) => {
@@ -184,7 +184,10 @@ const Dashboard = () => {
       manualSavingsByType[s.type] = (manualSavingsByType[s.type] || 0) + projectAmt(s);
     }
   });
-  const txSavings = isEnabled('transactions') ? detectSavingsFromTransactions(transactions.data) : {};
+  const rawTxSavings = isEnabled('transactions') ? detectSavingsFromTransactions(transactions.data) : {};
+  const txSavings = Object.fromEntries(
+    Object.entries(rawTxSavings).filter(([type]) => !isHidden(type)),
+  );
   const mergedSavingsByType: Record<string, number> = { ...manualSavingsByType };
   for (const [type, amount] of Object.entries(txSavings)) {
     mergedSavingsByType[type] = (mergedSavingsByType[type] || 0) + amount;

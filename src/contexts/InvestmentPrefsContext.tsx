@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { CLOUD_PREFS_EVENT, getCachedCloudPrefs, patchCloudPref, type CloudPrefsPayload } from '@/lib/cloudPrefs';
 import {
   EMPTY_INVESTMENT_PREFS,
   filterTrendSavings,
@@ -35,12 +36,24 @@ function readPrefs(userId?: string): InvestmentPrefsState {
 }
 
 export function InvestmentPrefsProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const user = useOptionalAuth()?.user ?? null;
   const storageKey = `${KEY_PREFIX}${user?.id || 'anon'}`;
   const [prefs, setPrefs] = useState<InvestmentPrefsState>(() => readPrefs(user?.id));
 
   useEffect(() => {
-    setPrefs(readPrefs(user?.id));
+    const cloud = getCachedCloudPrefs().investmentPrefs;
+    setPrefs(cloud ? normalizeInvestmentPrefs(cloud) : readPrefs(user?.id));
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId: string; prefs: CloudPrefsPayload }>).detail;
+      if (detail?.userId === user?.id && detail.prefs.investmentPrefs !== undefined) {
+        setPrefs(normalizeInvestmentPrefs(detail.prefs.investmentPrefs));
+      }
+    };
+    window.addEventListener(CLOUD_PREFS_EVENT, onCloud);
+    return () => window.removeEventListener(CLOUD_PREFS_EVENT, onCloud);
   }, [user?.id]);
 
   useEffect(() => {
@@ -55,12 +68,20 @@ export function InvestmentPrefsProvider({ children }: { children: ReactNode }) {
   const isInTrend = useCallback((category: string) => isCategoryInTrend(prefs, category), [prefs]);
 
   const setHidden = useCallback((category: string, hidden: boolean) => {
-    setPrefs(prev => setCategoryHidden(prev, category, hidden));
-  }, []);
+    setPrefs(prev => {
+      const next = setCategoryHidden(prev, category, hidden);
+      patchCloudPref(user?.id, 'investmentPrefs', next);
+      return next;
+    });
+  }, [user?.id]);
 
   const setInTrend = useCallback((category: string, include: boolean) => {
-    setPrefs(prev => setCategoryInTrend(prev, category, include));
-  }, []);
+    setPrefs(prev => {
+      const next = setCategoryInTrend(prev, category, include);
+      patchCloudPref(user?.id, 'investmentPrefs', next);
+      return next;
+    });
+  }, [user?.id]);
 
   const filterVisible = useCallback(
     <T extends { type: string }>(rows: T[] | undefined) => filterVisibleSavings(rows, prefs),

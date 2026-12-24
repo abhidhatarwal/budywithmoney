@@ -35,8 +35,15 @@ if (isPreviewHost || isInIframe) {
     const updateSW = registerSW({
       immediate: true,
       onNeedRefresh() {
-        // skipWaiting+clientsClaim already cause auto-takeover; reload to apply at next idle moment
-        updateSW(true);
+        import("sonner").then(({ toast }) => {
+          toast("New Ledgrly update available", {
+            duration: 15000,
+            action: {
+              label: "Reload",
+              onClick: () => updateSW(true),
+            },
+          });
+        }).catch(() => updateSW(true));
       },
       onOfflineReady() {
         // no-op

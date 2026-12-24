@@ -1,13 +1,34 @@
 import XLSXStyled from 'xlsx-js-style';
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import autoTable, { type RowInput } from 'jspdf-autotable';
 import type { SalaryBudget, IncomingRow, OutgoingRow, Transaction } from '@/hooks/useBudgetData';
+import { pdfSafeText } from '@/lib/portfolioReport';
+
+export interface LedgerEntryExport {
+  date: string;
+  person_name: string;
+  amount: number | string;
+  notes?: string | null;
+  is_settled?: boolean;
+}
 
 export interface LedgerExport {
-  ledger: string;          // actual ledger name as shown in app (e.g. "Bank Accounts", "EMIs", "Friends")
+  ledger: string;
   side: 'in' | 'out';
-  entries: any[];
+  entries: LedgerEntryExport[];
   isEmi?: boolean;
+}
+
+export interface InvestmentCategoryExport {
+  type: string;
+  total: number;
+  original: number;
+}
+
+export interface NetWorthExportSummary {
+  assets: number;
+  liabilities: number;
+  net: number;
 }
 
 export interface ExportTotals {
@@ -15,9 +36,14 @@ export interface ExportTotals {
   totalOutgoing: number;
   totalPlanned: number;
   totalActual: number;
+  totalInvestments?: number;
+  netWorth?: NetWorthExportSummary;
+  investmentCategories?: InvestmentCategoryExport[];
+  formatAmount?: (n: number) => string;
 }
 
-const fmt = (n: number) => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 3, minimumFractionDigits: 0 });
+const defaultFmt = (n: number) =>
+  Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 3, minimumFractionDigits: 0 });
 
 // ---------- Styling helpers ----------
 const border = {
@@ -28,36 +54,54 @@ const border = {
 };
 
 const TITLE = (text: string) => ({
-  v: text, t: 's',
-  s: { font: { bold: true, sz: 18, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '3B82F6' } }, alignment: { horizontal: 'left', vertical: 'center' } },
+  v: text,
+  t: 's',
+  s: {
+    font: { bold: true, sz: 18, color: { rgb: 'FFFFFF' } },
+    fill: { fgColor: { rgb: '065F46' } },
+    alignment: { horizontal: 'left', vertical: 'center' },
+  },
 });
 
-const SECTION = (text: string, color = '6366F1') => ({
-  v: text, t: 's',
-  s: { font: { bold: true, sz: 13, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: color } }, alignment: { horizontal: 'left', vertical: 'center' }, border },
+const SECTION = (text: string, color = '065F46') => ({
+  v: text,
+  t: 's',
+  s: {
+    font: { bold: true, sz: 13, color: { rgb: 'FFFFFF' } },
+    fill: { fgColor: { rgb: color } },
+    alignment: { horizontal: 'left', vertical: 'center' },
+    border,
+  },
 });
 
-const HEAD = (text: string, color = '1E40AF') => ({
-  v: text, t: 's',
-  s: { font: { bold: true, sz: 11, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: color } }, alignment: { horizontal: 'center', vertical: 'center' }, border },
+const HEAD = (text: string, color = '065F46') => ({
+  v: text,
+  t: 's',
+  s: {
+    font: { bold: true, sz: 11, color: { rgb: 'FFFFFF' } },
+    fill: { fgColor: { rgb: color } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border,
+  },
 });
 
-const ROW = (v: any, opts: { bold?: boolean; align?: string; bg?: string; num?: boolean } = {}) => {
-  const cell: any = {
-    v: v ?? '',
-    t: opts.num ? 'n' : 's',
-    s: {
-      font: { sz: 11, bold: !!opts.bold, color: { rgb: '0F172A' } },
-      alignment: { horizontal: opts.align || (opts.num ? 'right' : 'left'), vertical: 'center', wrapText: true },
-      border,
-    },
+type ExcelCellValue = string | number | boolean | Date;
+type ExcelCell = Record<string, unknown>;
+
+const ROW = (v: ExcelCellValue, opts: { bold?: boolean; align?: string; bg?: string; num?: boolean } = {}): ExcelCell => {
+  const style: Record<string, unknown> = {
+    font: { sz: 11, bold: !!opts.bold, color: { rgb: '0F172A' } },
+    alignment: { horizontal: opts.align || (opts.num ? 'right' : 'left'), vertical: 'center', wrapText: true },
+    border,
   };
-  if (opts.bg) cell.s.fill = { fgColor: { rgb: opts.bg } };
+  if (opts.bg) style.fill = { fgColor: { rgb: opts.bg } };
+  const cell: ExcelCell = { v: v ?? '', t: opts.num ? 'n' : 's', s: style };
   if (opts.num) cell.z = '#,##0.000;[Red](#,##0.000);-';
   return cell;
 };
 
-const TOTAL = (v: any, opts: { num?: boolean; bg?: string } = {}) => ROW(v, { bold: true, num: opts.num, bg: opts.bg || 'DBEAFE', align: opts.num ? 'right' : 'left' });
+const TOTAL = (v: ExcelCellValue, opts: { num?: boolean; bg?: string } = {}) =>
+  ROW(v, { bold: true, num: opts.num, bg: opts.bg || 'D1FAE5', align: opts.num ? 'right' : 'left' });
 
 // ---------- Excel ----------
 export function exportAllToExcel(
@@ -76,7 +120,7 @@ export function exportAllToExcel(
   const totalIncoming = totals?.totalIncoming ?? incoming.reduce((s, r) => s + Number(r.amount), 0);
   const totalOutgoing = totals?.totalOutgoing ?? outgoing.reduce((s, r) => s + Number(r.amount), 0);
 
-  const rows: any[][] = [];
+  const rows: ExcelCell[][] = [];
   const merges: { s: { r: number; c: number }; e: { r: number; c: number } }[] = [];
   const rowHeights: Record<number, number> = {};
 
@@ -87,26 +131,34 @@ export function exportAllToExcel(
     rowHeights[r] = 32;
   };
   const pushSection = (title: string, color?: string) => {
-    rows.push([]); // spacer
+    rows.push([]);
     const r = rows.length;
     rows.push([SECTION(title, color), {}, {}, {}, {}, {}, {}]);
     merges.push({ s: { r, c: 0 }, e: { r, c: 6 } });
     rowHeights[r] = 24;
   };
 
-  // ---- Title ----
   pushTitle('Ledgrly — Financial Report');
-  rows.push([ROW(`Generated: ${new Date().toLocaleString()}`, { align: 'left', bg: 'F1F5F9' })]);
+  rows.push([ROW(`Generated: ${new Date().toLocaleString()}`, { align: 'left', bg: 'F8FAFC' })]);
   merges.push({ s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 6 } });
 
-  // ---- Summary ----
   pushSection('SUMMARY', '065F46');
   rows.push([HEAD('Metric', '065F46'), HEAD('Value', '065F46'), {}, HEAD('Metric', '065F46'), HEAD('Value', '065F46'), {}, {}]);
   rows.push([ROW('Total Income'), ROW(totalIncoming, { num: true, bg: 'D1FAE5' }), {}, ROW('Total Budget'), ROW(totalPlanned, { num: true, bg: 'ECFDF5' }), {}, {}]);
   rows.push([ROW('Total Outgoing'), ROW(totalOutgoing, { num: true, bg: 'F8FAFC' }), {}, ROW('Total Spent'), ROW(totalActual, { num: true, bg: 'F8FAFC' }), {}, {}]);
   rows.push([ROW('Remaining'), ROW(totalIncoming - totalOutgoing, { num: true, bg: 'D1FAE5' }), {}, ROW('Budget Left'), ROW(totalPlanned - totalActual, { num: true, bg: 'ECFDF5' }), {}, {}]);
+  if (typeof totals?.totalInvestments === 'number' || totals?.netWorth) {
+    rows.push([
+      ROW('Total Investments'),
+      ROW(totals?.totalInvestments ?? 0, { num: true, bg: 'D1FAE5' }),
+      {},
+      ROW('Net Worth'),
+      ROW(totals?.netWorth?.net ?? 0, { num: true, bg: 'ECFDF5' }),
+      {},
+      {},
+    ]);
+  }
 
-  // ---- Budget ----
   pushSection('BUDGET', '10B981');
   rows.push([HEAD('Source', '10B981'), HEAD('Planned', '10B981'), HEAD('Actual', '10B981'), HEAD('Variance', '10B981'), {}, {}, {}]);
   budget.forEach(r => {
@@ -116,19 +168,37 @@ export function exportAllToExcel(
   });
   rows.push([TOTAL('TOTAL'), TOTAL(totalPlanned, { num: true }), TOTAL(totalActual, { num: true }), TOTAL(totalPlanned - totalActual, { num: true })]);
 
-  // ---- Incoming ----
   pushSection('INCOMING', '065F46');
   rows.push([HEAD('Source', '065F46'), HEAD('Amount', '065F46'), {}, {}, {}, {}, {}]);
   incoming.forEach(r => rows.push([ROW(r.source), ROW(Number(r.amount), { num: true })]));
   rows.push([TOTAL('TOTAL INCOMING (matches dashboard)', { bg: 'A7F3D0' }), TOTAL(totalIncoming, { num: true, bg: 'A7F3D0' })]);
 
-  // ---- Outgoing ----
   pushSection('OUTGOING', '047857');
   rows.push([HEAD('Category', '047857'), HEAD('Amount', '047857'), {}, {}, {}, {}, {}]);
   outgoing.forEach(r => rows.push([ROW(r.category), ROW(Number(r.amount), { num: true })]));
   rows.push([TOTAL('TOTAL OUTGOING (matches dashboard)', { bg: 'D1FAE5' }), TOTAL(totalOutgoing, { num: true, bg: 'D1FAE5' })]);
 
-  // ---- Transactions ----
+  if (totals?.investmentCategories && totals.investmentCategories.length > 0) {
+    pushSection('INVESTMENTS', '065F46');
+    rows.push([HEAD('Category', '065F46'), HEAD('Original', '065F46'), HEAD('Current', '065F46'), {}, {}, {}, {}]);
+    totals.investmentCategories.forEach(c =>
+      rows.push([ROW(c.type), ROW(c.original, { num: true }), ROW(c.total, { num: true })]),
+    );
+    const invOrigSum = totals.investmentCategories.reduce((s, c) => s + c.original, 0);
+    const invCurrSum = totals.investmentCategories.reduce((s, c) => s + c.total, 0);
+    rows.push([TOTAL('TOTAL INVESTMENTS'), TOTAL(invOrigSum, { num: true }), TOTAL(invCurrSum, { num: true })]);
+  }
+
+  if (totals?.netWorth) {
+    pushSection('NET WORTH', '10B981');
+    rows.push([HEAD('Assets', '10B981'), HEAD('Liabilities', '10B981'), HEAD('Net Worth', '10B981'), {}, {}, {}, {}]);
+    rows.push([
+      ROW(totals.netWorth.assets, { num: true, bg: 'D1FAE5' }),
+      ROW(totals.netWorth.liabilities, { num: true, bg: 'FEE2E2' }),
+      TOTAL(totals.netWorth.net, { num: true, bg: 'D1FAE5' }),
+    ]);
+  }
+
   pushSection('TRANSACTIONS', '10B981');
   rows.push([HEAD('Date', '10B981'), HEAD('Category', '10B981'), HEAD('Amount', '10B981'), HEAD('Method', '10B981'), HEAD('Deduct From', '10B981'), HEAD('To Be Paid', '10B981'), HEAD('Notes', '10B981')]);
   transactions.forEach(t => rows.push([
@@ -136,7 +206,6 @@ export function exportAllToExcel(
     ROW(t.payment_method), ROW(t.deduct_from_name || ''), ROW(t.to_be_paid_name || ''), ROW(t.notes || ''),
   ]));
 
-  // ---- Ledgers ----
   ledgers.filter(l => l.entries.length).forEach(l => {
     const color = l.side === 'in' ? '065F46' : '10B981';
     pushSection(`${l.side === 'in' ? 'INCOMING' : 'OUTGOING'} LEDGER — ${l.ledger}${l.isEmi ? ' (Recurring)' : ''}`, color);
@@ -149,13 +218,10 @@ export function exportAllToExcel(
     rows.push([TOTAL(`TOTAL — ${l.ledger}`), {}, TOTAL(open, { num: true }), {}, {}]);
   });
 
-  // Build sheet
   const sheet = XLSXStyled.utils.aoa_to_sheet(rows);
   sheet['!merges'] = merges;
   sheet['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 28 }];
-  sheet['!rows'] = Object.entries(rowHeights).map(([r, hpt]) => ({ hpt })) as any;
-  // Apply !rows by index
-  const rowsArr: any[] = [];
+  const rowsArr: Array<{ hpt: number }> = [];
   Object.entries(rowHeights).forEach(([r, hpt]) => { rowsArr[Number(r)] = { hpt }; });
   sheet['!rows'] = rowsArr;
 
@@ -175,6 +241,8 @@ export function exportAllToPDF(
 ) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
+  const fmtRaw = totals?.formatAmount ?? defaultFmt;
+  const fmt = (n: number) => pdfSafeText(fmtRaw(n));
 
   const totalPlanned = totals?.totalPlanned ?? budget.reduce((s, r) => s + Number(r.planned), 0);
   const totalActual = totals?.totalActual ?? Object.values(actualMap).reduce((s, v) => s + v, 0);
@@ -189,7 +257,7 @@ export function exportAllToPDF(
   doc.setFontSize(11).setFont('helvetica', 'normal');
   doc.text('Financial Report', 32, 50);
   doc.setFontSize(9);
-  doc.text(`Generated ${new Date().toLocaleString()}`, pageWidth - 32, 50, { align: 'right' });
+  doc.text(pdfSafeText(`Generated ${new Date().toLocaleString()}`), pageWidth - 32, 50, { align: 'right' });
 
   const cardY = 80;
   const cardW = (pageWidth - 64 - 16) / 3;
@@ -200,6 +268,12 @@ export function exportAllToPDF(
     { label: 'Total Budget', value: totalPlanned, color: [6, 95, 70] },
     { label: 'Total Spent', value: totalActual, color: [16, 185, 129] },
     { label: 'Budget Left', value: totalPlanned - totalActual, color: [52, 211, 153] },
+    ...(typeof totals?.totalInvestments === 'number'
+      ? [{ label: 'Investments', value: totals.totalInvestments, color: [6, 95, 70] }]
+      : []),
+    ...(totals?.netWorth
+      ? [{ label: 'Net Worth', value: totals.netWorth.net, color: [16, 185, 129] }]
+      : []),
   ];
   cards.forEach((c, i) => {
     const col = i % 3;
@@ -212,21 +286,29 @@ export function exportAllToPDF(
     doc.setFillColor(c.color[0], c.color[1], c.color[2]);
     doc.roundedRect(x, y, 4, 52, 2, 2, 'F');
     doc.setTextColor(100, 116, 139).setFont('helvetica', 'normal').setFontSize(8);
-    doc.text(c.label.toUpperCase(), x + 12, y + 18);
+    doc.text(pdfSafeText(c.label.toUpperCase()), x + 12, y + 18);
     doc.setTextColor(15, 23, 42).setFont('helvetica', 'bold').setFontSize(13);
     doc.text(fmt(c.value), x + 12, y + 38);
   });
 
-  let cursorY = cardY + 60 * 2 + 16;
+  const numCardRows = Math.ceil(cards.length / 3);
+  let cursorY = cardY + 60 * numCardRows + 16;
 
-  const table = (title: string, head: string[], body: any[][], totalRow?: any[], headColor: [number, number, number] = [59, 130, 246]) => {
+  const table = (
+    title: string,
+    head: string[],
+    body: RowInput[],
+    totalRow?: RowInput,
+    headColor: [number, number, number] = [6, 95, 70],
+  ) => {
     if (cursorY > 720) { doc.addPage(); cursorY = 40; }
     doc.setTextColor(headColor[0], headColor[1], headColor[2]).setFont('helvetica', 'bold').setFontSize(13);
-    doc.text(title, 32, cursorY);
+    doc.text(pdfSafeText(title), 32, cursorY);
     cursorY += 6;
+    const allRows = totalRow ? [...body, totalRow] : body;
     autoTable(doc, {
-      head: [head],
-      body: totalRow ? [...body, totalRow] : body,
+      head: [head.map(pdfSafeText)],
+      body: allRows.map(r => (Array.isArray(r) ? r.map(c => (typeof c === 'string' ? pdfSafeText(c) : c)) : r)),
       startY: cursorY,
       margin: { left: 32, right: 32 },
       styles: { fontSize: 9, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.5 },
@@ -240,7 +322,8 @@ export function exportAllToPDF(
         }
       },
     });
-    cursorY = (doc as any).lastAutoTable.finalY + 18;
+    const lastY = (doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? cursorY + 40;
+    cursorY = lastY + 18;
   };
 
   table('Budget', ['Source', 'Planned', 'Actual', 'Variance'],
@@ -258,6 +341,28 @@ export function exportAllToPDF(
     ['TOTAL OUTGOING (dashboard)', fmt(totalOutgoing)],
     [6, 95, 70]);
 
+  if (totals?.investmentCategories && totals.investmentCategories.length > 0) {
+    const invOrig = totals.investmentCategories.reduce((s, c) => s + c.original, 0);
+    const invCurr = totals.investmentCategories.reduce((s, c) => s + c.total, 0);
+    table(
+      'Investments',
+      ['Category', 'Original', 'Current'],
+      totals.investmentCategories.map(c => [c.type, fmt(c.original), fmt(c.total)]),
+      ['TOTAL INVESTMENTS', fmt(invOrig), fmt(invCurr)],
+      [6, 95, 70],
+    );
+  }
+
+  if (totals?.netWorth) {
+    table(
+      'Net Worth Summary',
+      ['Assets', 'Liabilities', 'Net Worth'],
+      [[fmt(totals.netWorth.assets), fmt(totals.netWorth.liabilities), fmt(totals.netWorth.net)]],
+      undefined,
+      [16, 185, 129],
+    );
+  }
+
   table('Transactions', ['Date', 'Category', 'Amount', 'Method', 'Deduct From', 'To Be Paid', 'Notes'],
     transactions.map(t => [t.date, t.category_name, fmt(Number(t.amount)), t.payment_method, t.deduct_from_name || '-', t.to_be_paid_name || '-', t.notes || '']),
     undefined,
@@ -274,11 +379,11 @@ export function exportAllToPDF(
       color);
   });
 
-  const pageCount = (doc as any).internal.getNumberOfPages();
+  const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setTextColor(148, 163, 184).setFontSize(8).setFont('helvetica', 'normal');
-    doc.text('Made by Abhishek Dhatarwal for Buddies', pageWidth / 2, doc.internal.pageSize.getHeight() - 16, { align: 'center' });
+    doc.text('Ledgrly Financial Report', pageWidth / 2, doc.internal.pageSize.getHeight() - 16, { align: 'center' });
     doc.text(`Page ${i} / ${pageCount}`, pageWidth - 32, doc.internal.pageSize.getHeight() - 16, { align: 'right' });
   }
 

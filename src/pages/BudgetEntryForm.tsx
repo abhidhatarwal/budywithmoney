@@ -4,6 +4,7 @@ import { useSalaryBudget, useTransactions, useActualByCategory } from '@/hooks/u
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import DetailPageShell from '@/components/DetailPageShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ export default function BudgetEntryForm() {
 
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (!editing) return;
@@ -39,9 +41,7 @@ export default function BudgetEntryForm() {
 
   const handleDelete = () => {
     if (!editing) return;
-    if (!confirm('Delete this category?')) return;
-    remove.mutate(id!);
-    nav('/budget', { replace: true });
+    setConfirmDelete(true);
   };
 
   const actual = editing ? (actualMap[name] || 0) : 0;
@@ -76,6 +76,19 @@ export default function BudgetEntryForm() {
           {editing ? 'Save Changes' : 'Add Category'}
         </Button>
       </form>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Delete this category?"
+        description="This removes the planned category from this month's budget."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          setConfirmDelete(false);
+          if (id) remove.mutate(id);
+          nav('/budget', { replace: true });
+        }}
+      />
     </DetailPageShell>
   );
 }

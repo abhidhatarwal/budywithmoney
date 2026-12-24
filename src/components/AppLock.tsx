@@ -1,16 +1,68 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
 import { Lock, Fingerprint, Delete } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 
-const PIN_KEY = 'bwm_app_lock_pin';        // SHA-256 hex of PIN
+const PIN_KEY = 'bwm_app_lock_pin';        // v2:<saltHex>:<pbkdf2Hex> (or legacy sha256)
 const BIO_KEY = 'bwm_app_lock_bio';        // '1' if biometric enrolled
 const UNLOCK_KEY = 'bwm_app_unlocked';     // sessionStorage flag
 
+function toHex(bytes: ArrayBuffer | Uint8Array): string {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function fromHex(hex: string): Uint8Array {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
 async function sha256(s: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return toHex(buf);
+}
+
+async function pbkdf2Hash(pin: string, salt: Uint8Array): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pin),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: salt.buffer as ArrayBuffer, iterations: 100_000, hash: 'SHA-256' },
+    key,
+    256,
+  );
+  return toHex(bits);
+}
+
+async function hashPinV2(pin: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const derived = await pbkdf2Hash(pin, salt);
+  return `v2:${toHex(salt)}:${derived}`;
+}
+
+async function verifyPinAndUpgrade(pin: string, stored: string): Promise<boolean> {
+  if (!stored) return false;
+  if (stored.startsWith('v2:')) {
+    const [, saltHex, hashHex] = stored.split(':');
+    if (!saltHex || !hashHex) return false;
+    const derived = await pbkdf2Hash(pin, fromHex(saltHex));
+    return derived === hashHex;
+  }
+  const legacyHash = await sha256(pin);
+  if (legacyHash === stored) {
+    try {
+      localStorage.setItem(PIN_KEY, await hashPinV2(pin));
+    } catch { /* ignore */ }
+    return true;
+  }
+  return false;
 }
 
 export function isAppLockEnabled() {
@@ -77,8 +129,7 @@ export default function AppLock({ children }: { children: React.ReactNode }) {
 
   const submit = async (val: string) => {
     const stored = localStorage.getItem(PIN_KEY) || '';
-    const hash = await sha256(val);
-    if (hash === stored) {
+    if (await verifyPinAndUpgrade(val, stored)) {
       sessionStorage.setItem(UNLOCK_KEY, '1');
       setUnlocked(true);
     } else {
@@ -96,14 +147,14 @@ export default function AppLock({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="relative flex gap-3 mb-6">
-        {[0,1,2,3].map(i => (
+        {[0, 1, 2, 3].map(i => (
           <div key={i} className={`w-4 h-4 rounded-full border-2 border-white ${pin.length > i ? 'bg-white' : 'bg-transparent'}`} />
         ))}
       </div>
       {err && <p className="relative text-[#34D399] text-sm font-medium mb-3">{err}</p>}
 
       <div className="relative grid grid-cols-3 gap-3 px-6">
-        {['1','2','3','4','5','6','7','8','9'].map(n => (
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(n => (
           <button key={n} onClick={() => press(n)} className="w-16 h-16 rounded-full bg-white/15 backdrop-blur text-white text-2xl font-semibold active:bg-white/30 transition">{n}</button>
         ))}
         <button onClick={tryBiometric} className="w-16 h-16 rounded-full bg-white/10 backdrop-blur text-white flex items-center justify-center active:bg-white/30 disabled:opacity-30" disabled={!bioEnrolled}>
@@ -119,8 +170,7 @@ export default function AppLock({ children }: { children: React.ReactNode }) {
 // Helpers for the settings UI
 export async function setAppLockPin(pin: string) {
   if (!/^\d{4}$/.test(pin)) throw new Error('PIN must be 4 digits');
-  const hash = await sha256(pin);
-  localStorage.setItem(PIN_KEY, hash);
+  localStorage.setItem(PIN_KEY, await hashPinV2(pin));
 }
 export function disableAppLock() {
   localStorage.removeItem(PIN_KEY);
@@ -129,7 +179,8 @@ export function disableAppLock() {
 }
 export async function enrollBiometric(userId: string, label: string) {
   if (!window.PublicKeyCredential) throw new Error('Biometric not supported on this device');
-  const available = await (PublicKeyCredential as any).isUserVerifyingPlatformAuthenticatorAvailable?.();
+  const available = await (PublicKeyCredential as unknown as { isUserVerifyingPlatformAuthenticatorAvailable?: () => Promise<boolean> })
+    .isUserVerifyingPlatformAuthenticatorAvailable?.();
   if (!available) throw new Error('No biometric authenticator available');
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const userIdBytes = new TextEncoder().encode(userId);

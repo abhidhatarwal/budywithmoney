@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { CLOUD_PREFS_EVENT, getCachedCloudPrefs, patchCloudPref, type CloudPrefsPayload } from '@/lib/cloudPrefs';
 
 export type FeatureKey =
   | 'floatingCalculator'
@@ -55,14 +57,44 @@ function load(): Record<FeatureKey, boolean> {
 }
 
 export function BetaFeaturesProvider({ children }: { children: React.ReactNode }) {
+  const user = useOptionalAuth()?.user ?? null;
   const [features, setFeatures] = useState<Record<FeatureKey, boolean>>(() => load());
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(features)); } catch {}
+    const cloud = getCachedCloudPrefs().betaFeatures;
+    if (cloud && typeof cloud === 'object' && !Array.isArray(cloud)) {
+      setFeatures({ ...DEFAULTS, ...(cloud as Partial<Record<FeatureKey, boolean>>) });
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId: string; prefs: CloudPrefsPayload }>).detail;
+      if (detail?.userId === user?.id && detail.prefs.betaFeatures && typeof detail.prefs.betaFeatures === 'object') {
+        setFeatures({ ...DEFAULTS, ...(detail.prefs.betaFeatures as Partial<Record<FeatureKey, boolean>>) });
+      }
+    };
+    window.addEventListener(CLOUD_PREFS_EVENT, onCloud);
+    return () => window.removeEventListener(CLOUD_PREFS_EVENT, onCloud);
+  }, [user?.id]);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(features)); } catch { /* ignore */ }
   }, [features]);
 
-  const setFeature = useCallback((k: FeatureKey, v: boolean) => setFeatures(prev => ({ ...prev, [k]: v })), []);
-  const resetFeatures = useCallback(() => setFeatures({ ...DEFAULTS }), []);
+  const setFeature = useCallback((k: FeatureKey, v: boolean) => {
+    setFeatures(prev => {
+      const next = { ...prev, [k]: v };
+      patchCloudPref(user?.id, 'betaFeatures', next);
+      return next;
+    });
+  }, [user?.id]);
+
+  const resetFeatures = useCallback(() => {
+    const next = { ...DEFAULTS };
+    patchCloudPref(user?.id, 'betaFeatures', next);
+    setFeatures(next);
+  }, [user?.id]);
 
   const value = useMemo(() => ({ features, setFeature, resetFeatures }), [features, setFeature, resetFeatures]);
   return <BetaFeaturesContext.Provider value={value}>{children}</BetaFeaturesContext.Provider>;

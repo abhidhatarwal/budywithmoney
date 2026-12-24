@@ -13,8 +13,8 @@ import { ArrowLeft, Plus, Trash2, Save, X, ChevronRight, EyeOff, Repeat, CheckCi
 import { isEmiLedger, PROTECTED_IN, PROTECTED_OUT } from '@/hooks/useCustomLedgers';
 import { getFlag, setFlag } from '@/lib/ledgerMonthFlags';
 import { recordAction, type Op } from '@/lib/actionHistory';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { pdfSafeText } from '@/lib/portfolioReport';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { toast } from 'sonner';
 
 const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -28,6 +28,7 @@ export default function LedgerPage({ side }: { side: Side }) {
   const { formatAmount } = useCurrency();
   const { month, year, label, useCycle, salaryDate, cycleStart, cycleEnd } = useMonthYear();
   const qc = useQueryClient();
+  const [confirmDeleteLedger, setConfirmDeleteLedger] = useState(false);
 
   const winStart = useCycle && salaryDate ? cycleStart : new Date(year, month - 1, 1);
   const winEnd = useCycle && salaryDate ? cycleEnd : new Date(month === 12 ? year + 1 : year, month === 12 ? 0 : month, 1);
@@ -188,7 +189,7 @@ export default function LedgerPage({ side }: { side: Side }) {
             <div className="flex gap-2">
               <Button onClick={() => { if (nameDraft.trim() && nameDraft.trim() !== ledgerName) renameLedger.mutate(nameDraft.trim()); setRenaming(false); }} className="flex-1 rounded-lg gap-2"><Save className="w-4 h-4" /> Save</Button>
               <Button variant="outline" onClick={() => { setRenaming(false); setNameDraft(ledgerName); }} className="rounded-lg"><X className="w-4 h-4" /></Button>
-              <Button variant="destructive" onClick={() => { if (confirm('Delete this ledger and all its entries?')) deleteLedger.mutate(); }} className="rounded-lg gap-1"><Trash2 className="w-4 h-4" /> Delete</Button>
+              <Button variant="destructive" onClick={() => setConfirmDeleteLedger(true)} className="rounded-lg gap-1"><Trash2 className="w-4 h-4" /> Delete</Button>
             </div>
           </CardContent>
         </Card>
@@ -280,11 +281,23 @@ export default function LedgerPage({ side }: { side: Side }) {
           </div>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDeleteLedger}
+        onOpenChange={setConfirmDeleteLedger}
+        title={`Delete "${ledgerName}" ledger?`}
+        description="This deletes the custom ledger and all its entries across months."
+        confirmLabel="Delete Ledger"
+        onConfirm={() => {
+          setConfirmDeleteLedger(false);
+          deleteLedger.mutate();
+        }}
+      />
     </div>
   );
 }
 
-function exportLedgerPdf(opts: {
+async function exportLedgerPdf(opts: {
   title: string;
   side: Side;
   rangeLabel: string;
@@ -294,6 +307,10 @@ function exportLedgerPdf(opts: {
   formatAmount: (n: number) => string;
 }) {
   const { title, side, rangeLabel, entries, total, formatAmount } = opts;
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
 
@@ -313,26 +330,26 @@ function exportLedgerPdf(opts: {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
-  doc.text(title, 32, 40);
+  doc.text(pdfSafeText(title), 32, 40);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(`${side === 'in' ? 'Incoming Ledger' : 'Outgoing Ledger'}  ·  ${rangeLabel}`, 32, 60);
+  doc.text(pdfSafeText(`${side === 'in' ? 'Incoming Ledger' : 'Outgoing Ledger'}  ·  ${rangeLabel}`), 32, 60);
   doc.setFontSize(9);
-  doc.text(`Generated ${new Date().toLocaleString()}`, 32, 76);
+  doc.text(pdfSafeText(`Generated ${new Date().toLocaleString()}`), 32, 76);
 
   const rows = entries.map((e) => [
-    e.person_name || '-',
-    e.date || '-',
-    e.notes || '-',
+    pdfSafeText(e.person_name || '-'),
+    pdfSafeText(e.date || '-'),
+    pdfSafeText(e.notes || '-'),
     e.is_settled ? 'Settled' : 'Pending',
-    formatAmount(Number(e.amount || 0)),
+    pdfSafeText(formatAmount(Number(e.amount || 0))),
   ]);
 
   autoTable(doc, {
     startY: headerH + 18,
     head: [['Name', 'Date', 'Notes', 'Status', 'Amount']],
     body: rows,
-    foot: [['', '', '', 'Total', formatAmount(total)]],
+    foot: [['', '', '', 'Total', pdfSafeText(formatAmount(total))]],
     theme: 'grid',
     styles: { fontSize: 10, cellPadding: 8, textColor: [30, 41, 59] },
     headStyles: { fillColor: startColor as any, textColor: 255, fontStyle: 'bold' },

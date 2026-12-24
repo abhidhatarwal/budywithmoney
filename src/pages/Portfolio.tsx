@@ -10,7 +10,6 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import CurrentValueDropdown from '@/components/CurrentValueDropdown';
-import { exportPortfolioReport } from '@/lib/portfolioReport';
 import { ArrowLeft, Briefcase, PieChart as PieIcon, BarChart3, FileDown, EyeOff } from 'lucide-react';
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -175,6 +174,7 @@ export default function Portfolio() {
         .sort((a, b) => (a.year - b.year) || (a.month - b.month))
         .map(({ label: mLabel, total: mTotal, orig, count }) => ({ label: mLabel, total: mTotal, orig, count }));
 
+      const { exportPortfolioReport } = await import('@/lib/portfolioReport');
       await exportPortfolioReport({
         periodLabel: scope === 'all' ? 'All Time' : label,
         cvOn,

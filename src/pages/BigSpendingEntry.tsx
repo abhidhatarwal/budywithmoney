@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import DatePickerField from '@/components/DatePickerField';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { recordAction } from '@/lib/actionHistory';
@@ -26,6 +27,7 @@ export default function BigSpendingEntry() {
   const { currency } = useCurrency();
   const qc = useQueryClient();
   const back = '/big-spendings';
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const entryQ = useQuery({
     queryKey: ['big_spending_one', id],
@@ -132,13 +134,25 @@ export default function BigSpendingEntry() {
               <Save className="w-4 h-4" /> Save
             </Button>
             {!isNew && (
-              <Button variant="outline" onClick={() => { if (confirm('Delete this entry?')) del.mutate(); }} className="h-11 rounded-2xl gap-1.5 text-rose-600 border-rose-500/30">
+              <Button variant="outline" onClick={() => setConfirmDelete(true)} className="h-11 rounded-2xl gap-1.5 text-rose-600 border-rose-500/30">
                 <Trash2 className="w-4 h-4" /> Delete
               </Button>
             )}
           </div>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Delete this entry?"
+        description="This removes the big-spending entry from your log (you can still undo it from Undo History)."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          setConfirmDelete(false);
+          del.mutate();
+        }}
+      />
     </DetailPageShell>
   );
 }

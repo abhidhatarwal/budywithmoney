@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
@@ -34,17 +35,22 @@ export default function ClearDataDialog({ open, onOpenChange }: Props) {
   const [allMonths, setAllMonths] = useState(false);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const availablePages = PAGES.filter(p => isEnabled(p.key));
   const toggle = (k: string) => setSelected(s => ({ ...s, [k]: !s[k] }));
   const chosenPages = availablePages.filter(p => selected[p.key]);
 
-  const confirmAndClear = async () => {
+  const requestClear = () => {
     if (!user) return;
     if (chosenPages.length === 0) { toast.error('Select at least one page.'); return; }
+    setConfirmOpen(true);
+  };
+
+  const confirmAndClear = async () => {
+    if (!user || chosenPages.length === 0) return;
     const scope = allMonths ? 'ALL months' : `${MONTHS[month - 1]} ${year}`;
     const names = chosenPages.map(p => p.label).join(', ');
-    if (!confirm(`Permanently delete data for ${names} (${scope})? This cannot be undone.`)) return;
     setBusy(true);
     try {
       for (const p of chosenPages) {
@@ -110,11 +116,21 @@ export default function ClearDataDialog({ open, onOpenChange }: Props) {
               </div>
             ))}
           </div>
-          <Button variant="destructive" disabled={busy} onClick={confirmAndClear} className="w-full">
+          <Button variant="destructive" disabled={busy} onClick={requestClear} className="w-full">
             {busy ? 'Clearing…' : 'Clear Selected Data'}
           </Button>
         </div>
       </DialogContent>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Permanently clear data?"
+        description={`Delete data for ${chosenPages.map(p => p.label).join(', ')} (${allMonths ? 'ALL months' : `${MONTHS[month - 1]} ${year}`})? This cannot be undone.`}
+        confirmLabel="Clear Data"
+        busy={busy}
+        onConfirm={confirmAndClear}
+      />
     </Dialog>
   );
 }

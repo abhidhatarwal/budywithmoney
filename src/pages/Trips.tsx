@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import DatePickerField from '@/components/DatePickerField';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Plus, Trash2, MapPin, Users, Search, Archive, ArchiveRestore, Copy } from 'lucide-react';
 import { type Trip, loadTrips, saveTrips } from '@/lib/trips';
 
@@ -23,6 +24,7 @@ export default function TripsPage() {
 
   const [q, setQ] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const today = new Date().toISOString().split('T')[0];
   const [form, setForm] = useState({ name: '', people: '', startDate: today, endDate: '', budget: '', notes: '' });
@@ -56,7 +58,7 @@ export default function TripsPage() {
     nav(`/trips/${t.id}`);
   };
 
-  const remove = (id: string) => { if (confirm('Delete this trip and all its expenses?')) setTrips(prev => prev.filter(t => t.id !== id)); };
+  const remove = (id: string) => setDeleteId(id);
   const toggleArchive = (id: string) => setTrips(prev => prev.map(t => t.id === id ? { ...t, archived: !t.archived } : t));
   const duplicate = (t: Trip) => setTrips(prev => [{ ...t, id: crypto.randomUUID(), name: `${t.name} (copy)`, expenses: [], settledPairs: [], archived: false, createdAt: new Date().toISOString() }, ...prev]);
 
@@ -144,6 +146,18 @@ export default function TripsPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onOpenChange={(v) => { if (!v) setDeleteId(null); }}
+        title="Delete this trip?"
+        description="This will remove the trip and all its expenses from this device."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (deleteId) setTrips(prev => prev.filter(t => t.id !== deleteId));
+          setDeleteId(null);
+        }}
+      />
     </DetailPageShell>
   );
 }

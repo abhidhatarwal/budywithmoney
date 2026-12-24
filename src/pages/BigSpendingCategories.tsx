@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import DetailPageShell from '@/components/DetailPageShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ export default function BigSpendingCategoriesPage() {
   const [newName, setNewName] = useState('');
   const [newColor, setNewColor] = useState(PALETTE[0]);
   const [newIcon, setNewIcon] = useState('💸');
+  const [deleteCatId, setDeleteCatId] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ['big_spending_categories', user?.id],
@@ -95,12 +97,23 @@ export default function BigSpendingCategoriesPage() {
                   ))}
                 </div>
                 {dirty && <button onClick={() => update.mutate(d)} className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10"><Save className="w-4 h-4" /></button>}
-                <button onClick={() => { if (confirm('Delete category?')) del.mutate(c.id); }} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => setDeleteCatId(c.id)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
               </div>
             );
           })}
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={!!deleteCatId}
+        onOpenChange={(v) => { if (!v) setDeleteCatId(null); }}
+        title="Delete category?"
+        description="This removes the custom big-spending category."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (deleteCatId) del.mutate(deleteCatId);
+          setDeleteCatId(null);
+        }}
+      />
     </DetailPageShell>
   );
 }
