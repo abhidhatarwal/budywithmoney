@@ -4,6 +4,7 @@ import { useTransactions, useSalaryBudget, type Transaction } from '@/hooks/useB
 import { useCurrency, CURRENCIES } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCustomLedgers } from '@/hooks/useCustomLedgers';
+import { getFlag } from '@/lib/ledgerMonthFlags';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,11 +38,11 @@ export default function TransactionFormPage() {
 
   // Bank Accounts + Vouchers entries (for "Deduct From") — current month only
   const deductLedgerIds = (inLedgers.data || [])
-    .filter(l => ['bank accounts', 'vouchers'].includes(l.name.toLowerCase()))
+    .filter(l => ['bank accounts', 'vouchers'].includes(l.name.toLowerCase()) && !getFlag('removed', l.id, year, month))
     .map(l => ({ id: l.id, name: l.name }));
   // Credit Card Bills entries (for "To Be Paid") — current month only
   const paidLedgerIds = (outLedgers.data || [])
-    .filter(l => ['credit card bills'].includes(l.name.toLowerCase()))
+    .filter(l => ['credit card bills'].includes(l.name.toLowerCase()) && !getFlag('removed', l.id, year, month))
     .map(l => ({ id: l.id, name: l.name }));
 
   const { data: deductEntries } = useQuery({

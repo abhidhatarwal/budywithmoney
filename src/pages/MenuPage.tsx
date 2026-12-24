@@ -21,6 +21,7 @@ import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { useNetWorthSummary } from '@/hooks/useNetWorth';
 import { savingsByType } from '@/lib/netWorth';
 import { useCustomLedgers, isEmiLedger } from '@/hooks/useCustomLedgers';
+import { getFlag } from '@/lib/ledgerMonthFlags';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 import { calculateDashboardTotals } from '@/lib/pageSettings';
@@ -89,16 +90,17 @@ export default function MenuPage() {
       return dt >= winStart && dt < winEnd;
     };
     const ledgerDetail = all
-      .filter(l => (l.side === 'in' ? isEnabled('incoming') : isEnabled('outgoing')))
+      .filter(l => (l.side === 'in' ? isEnabled('incoming') : isEnabled('outgoing')) && !getFlag('removed', l.id, year, month))
       .map(l => {
         const emi = isEmiLedger(l.name);
+        const hiddenOrSettled = getFlag('hidden', l.id, year, month) || getFlag('settled', l.id, year, month);
         const ledgerEntries = ((entries as any[]) || []).filter(e => e.custom_ledger_id === l.id);
         return {
           ledger: l.name,
           side: l.side as 'in' | 'out',
           isEmi: emi,
           // EMI ledger is recurring → include all entries; others → window only
-          entries: emi ? ledgerEntries : ledgerEntries.filter(e => inWindow(e.date)),
+          entries: hiddenOrSettled ? [] : (emi ? ledgerEntries : ledgerEntries.filter(e => inWindow(e.date))),
         };
       });
 

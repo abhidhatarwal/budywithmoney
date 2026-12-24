@@ -187,7 +187,7 @@ export default function CashflowView({
 
   const ledgerStats = useLedgerStats(side, ledgers, winStart, winEnd);
 
-  const [, setFlagRevision] = useState(0);
+  const [flagRevision, setFlagRevision] = useState(0);
   useEffect(() => {
     const onFlag = () => setFlagRevision((v) => v + 1);
     window.addEventListener(LEDGER_FLAGS_CHANGED, onFlag);
@@ -202,10 +202,14 @@ export default function CashflowView({
 
   const isIn = side === 'in';
   const basePath = isIn ? '/incoming' : '/outgoing';
-  const emiLedger = isIn ? undefined : ledgers.find((l) => isEmiLedger(l.name));
+  const visibleLedgers = useMemo(() => {
+    void flagRevision;
+    return ledgers.filter((l) => !getFlag('removed', l.id, year, month));
+  }, [ledgers, year, month, flagRevision]);
+  const emiLedger = isIn ? undefined : visibleLedgers.find((l) => isEmiLedger(l.name));
   const regularLedgers = useMemo(
-    () => (isIn ? ledgers : ledgers.filter((l) => !isEmiLedger(l.name))),
-    [isIn, ledgers],
+    () => (isIn ? visibleLedgers : visibleLedgers.filter((l) => !isEmiLedger(l.name))),
+    [isIn, visibleLedgers],
   );
 
   const sums = ledgerStats.data?.sums || {};
@@ -530,7 +534,7 @@ export default function CashflowView({
               Ledgers
             </h2>
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-foreground/80 tabular-nums">
-              {ledgers.length}
+              {visibleLedgers.length}
             </span>
           </div>
           <span className="text-xs font-bold text-foreground tabular-nums">

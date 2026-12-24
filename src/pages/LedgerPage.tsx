@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { ArrowLeft, Plus, Trash2, Save, X, ChevronRight, EyeOff, Repeat, CheckCircle2, FileDown } from 'lucide-react';
 import { isEmiLedger, PROTECTED_IN, PROTECTED_OUT } from '@/hooks/useCustomLedgers';
 import { getFlag, setFlag } from '@/lib/ledgerMonthFlags';
-import { recordAction, type Op } from '@/lib/actionHistory';
+import { recordAction } from '@/lib/actionHistory';
 import { pdfSafeText } from '@/lib/portfolioReport';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { toast } from 'sonner';
@@ -137,25 +137,20 @@ export default function LedgerPage({ side }: { side: Side }) {
   });
   const deleteLedger = useMutation({
     mutationFn: async () => {
-      const ledgerRow = ledgerQ.data;
-      const { data: allEntries } = await supabase.from('ledger_entries' as any).select('*').eq('custom_ledger_id', id!);
-      await supabase.from('ledger_entries' as any).delete().eq('custom_ledger_id', id!);
-      const { error } = await supabase.from('custom_ledgers' as any).delete().eq('id', id!);
-      if (error) throw error;
-      if (ledgerRow) {
-        const entryList = (allEntries as any[]) || [];
-        const forwardOps: Op[] = [
-          ...entryList.map(row => ({ kind: 'delete' as const, table: 'ledger_entries', row })),
-          { kind: 'delete', table: 'custom_ledgers', row: ledgerRow },
-        ];
-        const inverseOps: Op[] = [
-          { kind: 'insert', table: 'custom_ledgers', row: ledgerRow },
-          ...entryList.map(row => ({ kind: 'insert' as const, table: 'ledger_entries', row })),
-        ];
-        recordAction(`Deleted ledger · ${ledgerRow.name}`, forwardOps, inverseOps);
-      }
+      if (!id) return;
+      const prev = getFlag('removed', id, year, month);
+      setFlag('removed', id, year, month, true);
+      recordAction(
+        `Deleted ledger ${ledgerName} (${label})`,
+        { kind: 'ledger_flag', ledgerId: id, year, month, flag: 'removed', value: true },
+        { kind: 'ledger_flag', ledgerId: id, year, month, flag: 'removed', value: prev },
+      );
     },
-    onSuccess: () => { invalidateLedger(); toast.success('Ledger deleted'); navigate(side === 'in' ? '/incoming' : '/outgoing'); },
+    onSuccess: () => {
+      invalidateLedger();
+      toast.success(`Deleted from ${label}`);
+      navigate(side === 'in' ? '/incoming' : '/outgoing');
+    },
   });
 
   const [renaming, setRenaming] = useState(false);
@@ -173,13 +168,23 @@ export default function LedgerPage({ side }: { side: Side }) {
         <button onClick={() => navigate(back)} className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground active:scale-95 px-2 py-1 rounded-lg">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
-        <button onClick={() => !isProtected && setRenaming(true)} className="text-right min-w-0 group">
-          <h1 className={`text-xl font-bold bg-gradient-to-r ${grad} bg-clip-text text-transparent truncate group-hover:opacity-80`}>{ledgerName}</h1>
-          <p className="text-[11px] text-muted-foreground">
-            {treatAsRecurring ? (recurring ? 'Recurring · all months' : 'Synced · all months') : label}
-            {!isProtected && ' · tap to edit'}
-          </p>
-        </button>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button onClick={() => !isProtected && setRenaming(true)} className="text-right min-w-0 group">
+            <h1 className={`text-xl font-bold bg-gradient-to-r ${grad} bg-clip-text text-transparent truncate group-hover:opacity-80`}>{ledgerName}</h1>
+            <p className="text-[11px] text-muted-foreground">
+              {treatAsRecurring ? (recurring ? 'Recurring · all months' : 'Synced · all months') : label}
+              {!isProtected && ' · tap to edit'}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteLedger(true)}
+            aria-label={`Delete ${ledgerName} from ${label}`}
+            className="p-2 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 active:scale-90 transition shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {renaming && (
@@ -212,14 +217,14 @@ export default function LedgerPage({ side }: { side: Side }) {
           <div className="flex items-center justify-between gap-3 px-1 py-1.5 border-t border-border/50">
             <div className="flex items-center gap-2 min-w-0">
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-              <p className="text-sm font-semibold truncate">Settled (this month)</p>
+              <p className="text-sm font-semibold truncate">Settled</p>
             </div>
             <Switch checked={monthSettled} onCheckedChange={toggleMonthSettled} />
           </div>
           <div className="flex items-center justify-between gap-3 px-1 py-1.5 border-t border-border/50">
             <div className="flex items-center gap-2 min-w-0">
               <EyeOff className="w-4 h-4 text-muted-foreground shrink-0" />
-              <p className="text-sm font-semibold truncate">Hide from calculations (this month)</p>
+              <p className="text-sm font-semibold truncate">Hide from calculations</p>
             </div>
             <Switch checked={monthHidden} onCheckedChange={toggleMonthHidden} />
           </div>
@@ -247,7 +252,7 @@ export default function LedgerPage({ side }: { side: Side }) {
 
           <div className="rounded-2xl bg-background overflow-hidden border border-border/40">
             {(entriesQ.data || []).length === 0 && (
-              <p className="text-xs text-muted-foreground text-center py-6">No entries{treatAsRecurring ? '' : ' this month'} yet.</p>
+              <p className="text-xs text-muted-foreground text-center py-6">No entries yet.</p>
             )}
             <div className="divide-y divide-border/50">
               {(entriesQ.data || []).map(e => (
@@ -266,7 +271,7 @@ export default function LedgerPage({ side }: { side: Side }) {
               ))}
             </div>
             <div className="flex items-center justify-between px-3 py-3 bg-muted/30 border-t border-border/60 text-sm font-bold">
-              <span className="text-foreground">Total{treatAsRecurring ? ' (per month)' : ''}{monthHidden ? ' · hidden this month' : ''}{monthSettled ? ' · settled' : ''}</span>
+              <span className="text-foreground">Total{treatAsRecurring ? ' (per month)' : ''}{monthHidden ? ' · hidden' : ''}{monthSettled ? ' · settled' : ''}</span>
               <span className={isIn ? 'text-emerald-600' : 'text-rose-600'}>{formatAmount(total)}</span>
             </div>
           </div>
@@ -276,9 +281,9 @@ export default function LedgerPage({ side }: { side: Side }) {
       <ConfirmDialog
         open={confirmDeleteLedger}
         onOpenChange={setConfirmDeleteLedger}
-        title={`Delete "${ledgerName}" ledger?`}
-        description="This deletes the custom ledger and all its entries across months."
-        confirmLabel="Delete Ledger"
+        title={`Delete "${ledgerName}" from ${label}?`}
+        description={`This deletes this ledger from ${label} only. Other months keep their data.`}
+        confirmLabel="Delete"
         onConfirm={() => {
           setConfirmDeleteLedger(false);
           deleteLedger.mutate();

@@ -156,7 +156,12 @@ const Dashboard = () => {
     const i = setInterval(read, 1500);
     return () => { window.removeEventListener('storage', read); clearInterval(i); };
   }, []);
-  const emiInclusion = isEnabled('outgoing') && includeEmi ? (emiTotalQ.data || 0) : 0;
+  const emiExcludedForMonth = !!emiLedgerId && (
+    monthRemovedIds.has(emiLedgerId) ||
+    monthHiddenIds.has(emiLedgerId) ||
+    monthSettledIds.has(emiLedgerId)
+  );
+  const emiInclusion = isEnabled('outgoing') && includeEmi && !emiExcludedForMonth ? (emiTotalQ.data || 0) : 0;
 
   const dashboardTotals = calculateDashboardTotals(pageSettings, {
     incoming: (incoming.data?.reduce((s, r) => s + Number(r.amount), 0) || 0) + customInTotal,
