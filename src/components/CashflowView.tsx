@@ -263,7 +263,6 @@ export default function CashflowView({
   }, [items, regularLedgers, includeEmi, emiLedger, emiEffectiveAmount, sums, year, month]);
 
   const segmentColors = isIn ? IN_SEGMENT_COLORS : OUT_SEGMENT_COLORS;
-  const topContributor = compositionSegments[0];
 
   const openRow = (row: CashflowItem) => {
     setActiveId(row.id);
@@ -357,21 +356,6 @@ export default function CashflowView({
                 </p>
               </div>
             </div>
-
-            {topContributor && grandTotal > 0 && (
-              <div className="shrink-0 text-right">
-                <span className="inline-flex items-center gap-1 rounded-full bg-background/75 dark:bg-white/[0.06] border border-border/50 px-2.5 py-1 text-[10px] font-semibold text-foreground tabular-nums max-w-[130px] truncate">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ background: segmentColors[0] }}
-                  />
-                  <span className="truncate">{topContributor.name}</span>
-                  <span className="text-muted-foreground">
-                    {((topContributor.value / grandTotal) * 100).toFixed(0)}%
-                  </span>
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Multi-segment allocation bar */}
