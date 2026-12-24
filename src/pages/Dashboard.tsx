@@ -338,10 +338,8 @@ const Dashboard = () => {
   const statsLayout = getStatsGridLayout(stats.length);
   const { features: betaFeatures } = useBetaFeatures();
   const quickActions = [
-    ...(isEnabled('transactions') ? [{ label: 'Expense', icon: Plus, path: '/transactions/new' }] : []),
-    ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan', icon: Camera, path: '/transactions/scan' }] : []),
-    ...(isEnabled('incoming') ? [{ label: 'Income', icon: ArrowDownCircle, path: '/incoming' }] : []),
-    ...(isEnabled('savings') ? [{ label: 'Save', icon: PiggyBank, path: '/savings' }] : []),
+    ...(isEnabled('transactions') ? [{ label: 'Add Expense', icon: Plus, path: '/transactions/new' }] : []),
+    ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan Receipt', icon: Camera, path: '/transactions/scan' }] : []),
   ];
   const showSavingsPie = isEnabled('savings') && savingsPieData.length > 0;
   const showExpensePie = isEnabled('transactions') && categoryData.length > 0;
