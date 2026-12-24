@@ -29,6 +29,11 @@ export default function NetWorth() {
   const { appSources, rows, totals, items, upsertAppItem, addManual, update, remove } = nw;
   const { assets, liabilities, net } = totals;
   const { assetItems, liabilityItems } = splitByKind(rows);
+  const safeAssets = Math.max(0, assets);
+  const safeLiab = Math.max(0, liabilities);
+  const ratioTotal = safeAssets + safeLiab;
+  const assetShare = ratioTotal > 0 ? (safeAssets / ratioTotal) * 100 : 0;
+  const liabShare = ratioTotal > 0 ? (safeLiab / ratioTotal) * 100 : 0;
 
   const [editing, setEditing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
@@ -117,7 +122,7 @@ export default function NetWorth() {
                   className="p-1.5 rounded-lg hover:bg-muted/60 active:scale-90"><Pencil className="w-3.5 h-3.5 text-muted-foreground" /></Button>
               </div>
             ) : (
-              <span className={`text-sm font-semibold shrink-0 ${r.kind === 'asset' ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span className={`text-sm font-semibold tabular-nums shrink-0 ${r.kind === 'asset' ? 'text-emerald-600' : 'text-rose-600'}`}>
                 {formatAmount(r.amount)}
               </span>
             )}
@@ -152,12 +157,42 @@ export default function NetWorth() {
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Scale className="w-6 h-6 text-white" /></div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Net Worth</p>
-                <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(net)}</p>
+                <p className="text-3xl font-extrabold tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(net)}</p>
               </div>
             </div>
-            <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
-              <span>Assets <b className="text-emerald-600">{formatAmount(assets)}</b></span>
-              <span>Liabilities <b className="text-rose-600">{formatAmount(liabilities)}</b></span>
+            <div className="mt-3 space-y-2">
+              <div
+                className="h-2 w-full rounded-full bg-muted/60 overflow-hidden flex gap-0.5"
+                role="img"
+                aria-label={`Assets ${assetShare.toFixed(0)}%, Liabilities ${liabShare.toFixed(0)}%`}
+              >
+                {ratioTotal > 0 && (
+                  <>
+                    {safeAssets > 0 && (
+                      <div
+                        className="h-full bg-gradient-to-r from-[#065F46] to-[#10B981] transition-all duration-300"
+                        style={{ width: `${assetShare}%` }}
+                      />
+                    )}
+                    {safeLiab > 0 && (
+                      <div
+                        className="h-full bg-rose-500 transition-all duration-300"
+                        style={{ width: `${liabShare}%` }}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground tabular-nums">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+                  Assets <b className="text-emerald-600 dark:text-[#34D399]">{formatAmount(assets)}</b>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  Liabilities <b className="text-rose-600">{formatAmount(liabilities)}</b>
+                </span>
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -40,6 +40,17 @@ function Row({ icon: Icon, label, onClick, right, danger }: any) {
   );
 }
 
+function MenuSection({ title, danger, children }: { title: string; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <p className={`px-1 text-[11px] font-semibold uppercase tracking-wider ${danger ? 'text-destructive/80' : 'text-muted-foreground'}`}>
+        {title}
+      </p>
+      <div className="space-y-2">{children}</div>
+    </section>
+  );
+}
+
 export default function MenuPage() {
   const nav = useNavigate();
   const { signOut, user } = useAuth();
@@ -166,37 +177,48 @@ export default function MenuPage() {
 
   return (
     <DetailPageShell title="Menu" closeTo="/">
-      <div className="space-y-2.5">
-        <Row icon={User} label="Profile" onClick={() => nav('/profile')} />
-        <Row icon={LayoutGrid} label="Pages" onClick={() => nav('/menu/pages')} />
-        {features.friends && <Row icon={Users} label="Friends" onClick={() => nav('/friends')} />}
-        <Row icon={Award} label="Badges" onClick={() => setBadgesOpen(true)} />
-        <Row icon={Globe} label={`Currency (${currency.code})`} onClick={() => setCurrencyOpen(v => !v)} />
-        {currencyOpen && (
-          <div className="grid grid-cols-2 gap-2 px-1">
-            {CURRENCIES.map(c => (
-              <button key={c.code} onClick={() => { setCurrencyCode(c.code); setCurrencyOpen(false); }}
-                className={`px-3 py-2 rounded-xl text-xs border ${c.code === currency.code ? 'bg-primary/10 border-primary/40' : 'border-border/40 hover:bg-muted/60'}`}>
-                <span className="font-semibold mr-1">{c.symbol}</span>{c.code}
-              </button>
-            ))}
+      <div className="space-y-5">
+        <MenuSection title="Account">
+          <Row icon={User} label="Profile" onClick={() => nav('/profile')} />
+          {features.friends && <Row icon={Users} label="Friends" onClick={() => nav('/friends')} />}
+          <Row icon={Award} label="Badges" onClick={() => setBadgesOpen(true)} />
+        </MenuSection>
+
+        <MenuSection title="Preferences">
+          <Row icon={LayoutGrid} label="Pages" onClick={() => nav('/menu/pages')} />
+          <Row icon={Globe} label={`Currency (${currency.code})`} onClick={() => setCurrencyOpen(v => !v)} />
+          {currencyOpen && (
+            <div className="grid grid-cols-2 gap-2 px-1">
+              {CURRENCIES.map(c => (
+                <button key={c.code} onClick={() => { setCurrencyCode(c.code); setCurrencyOpen(false); }}
+                  className={`px-3 py-2 rounded-xl text-xs border ${c.code === currency.code ? 'bg-primary/10 border-primary/40' : 'border-border/40 hover:bg-muted/60'}`}>
+                  <span className="font-semibold mr-1">{c.symbol}</span>{c.code}
+                </button>
+              ))}
+            </div>
+          )}
+          <Row icon={Palette} label="Appearance" onClick={() => nav('/menu/appearance')} />
+          <Row icon={FlaskConical} label="Beta Features" onClick={() => nav('/menu/beta')} />
+          <Row icon={Lock} label="App Lock" onClick={() => setLockOpen(true)} />
+          <div className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-card border border-border/40">
+            {theme === 'dark' ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
+            <span className="flex-1 text-left font-medium text-sm">Dark Mode</span>
+            <Switch checked={theme === 'dark'} onCheckedChange={toggleTheme} />
           </div>
-        )}
-        <Row icon={FlaskConical} label="Beta Features" onClick={() => nav('/menu/beta')} />
-        <Row icon={Undo2} label="Undo Actions" onClick={() => nav('/menu/undo')} />
-        <Row icon={Palette} label="Appearance" onClick={() => nav('/menu/appearance')} />
-        <Row icon={Lock} label="App Lock" onClick={() => setLockOpen(true)} />
-        <div className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-card border border-border/40">
-          {theme === 'dark' ? <Sun className="w-5 h-5 shrink-0" /> : <Moon className="w-5 h-5 shrink-0" />}
-          <span className="flex-1 text-left font-medium text-sm">Dark Mode</span>
-          <Switch checked={theme === 'dark'} onCheckedChange={toggleTheme} />
-        </div>
-        <Row icon={FileSpreadsheet} label="Export to Excel" onClick={() => exportNow('excel')} />
-        <Row icon={FileText} label="Export to PDF" onClick={() => exportNow('pdf')} />
-        <Row icon={Heart} label="Founder" onClick={() => nav('/founder')} />
-        <Row icon={Trash2} label="Clear Data" onClick={() => setClearOpen(true)} danger />
-        <Row icon={ShieldAlert} label="Delete Account" onClick={() => setConfirmDeleteAccount(true)} danger />
-        <Row icon={LogOut} label="Logout" onClick={signOut} danger />
+        </MenuSection>
+
+        <MenuSection title="Tools & Data">
+          <Row icon={Undo2} label="Undo Actions" onClick={() => nav('/menu/undo')} />
+          <Row icon={FileSpreadsheet} label="Export to Excel" onClick={() => exportNow('excel')} />
+          <Row icon={FileText} label="Export to PDF" onClick={() => exportNow('pdf')} />
+          <Row icon={Heart} label="Founder" onClick={() => nav('/founder')} />
+        </MenuSection>
+
+        <MenuSection title="Danger Zone" danger>
+          <Row icon={Trash2} label="Clear Data" onClick={() => setClearOpen(true)} danger />
+          <Row icon={ShieldAlert} label="Delete Account" onClick={() => setConfirmDeleteAccount(true)} danger />
+          <Row icon={LogOut} label="Logout" onClick={signOut} danger />
+        </MenuSection>
       </div>
 
       <ClearDataDialog open={clearOpen} onOpenChange={setClearOpen} />

@@ -384,7 +384,7 @@ const Dashboard = () => {
                 <Icon className={`w-4 h-4 ${color}`} />
                 <span className="text-xs text-muted-foreground truncate">{label}</span>
               </div>
-              <p className={`text-lg font-bold ${color}`}>{displayAmount(value, hideable)}</p>
+              <p className={`text-lg font-bold tabular-nums ${color}`}>{displayAmount(value, hideable)}</p>
             </button>
           ))}
         </div>
@@ -397,7 +397,7 @@ const Dashboard = () => {
               <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center"><Banknote className="w-5 h-5 text-emerald-500" /></div>
               <div>
                 <p className="text-xs text-muted-foreground">Money You Can Spend</p>
-                <p className={`text-2xl font-bold ${moneyCanSpend >= 0 ? 'text-emerald-500' : 'text-destructive'}`}>{formatAmount(moneyCanSpend)}</p>
+                <p className={`text-2xl font-bold tabular-nums ${moneyCanSpend >= 0 ? 'text-emerald-500' : 'text-destructive'}`}>{formatAmount(moneyCanSpend)}</p>
               </div>
             </div>
           </CardContent>
@@ -417,7 +417,7 @@ const Dashboard = () => {
                 <p className="text-xs text-muted-foreground">
                   {invCvOn ? 'Total Investments · Current Value' : 'Total Investments'}
                 </p>
-                <p className="text-2xl font-bold text-[#065F46] dark:text-[#34D399]">
+                <p className="text-2xl font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">
                   {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
                 </p>
               </div>
@@ -430,7 +430,7 @@ const Dashboard = () => {
                 <div className="flex items-center gap-2"><Activity className="w-4 h-4 text-[#10B981]" /><span className="text-sm font-semibold text-foreground">Financial Health</span></div>
                 <div className="text-center py-1">
                   <p className="text-[11px] text-muted-foreground">Monthly Savings Rate</p>
-                  <p className={`text-3xl font-extrabold ${investmentPct >= 20 ? 'text-[#10B981]' : investmentPct >= 10 ? 'text-[#065F46] dark:text-[#34D399]' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
+                  <p className={`text-3xl font-extrabold tabular-nums ${investmentPct >= 20 ? 'text-[#10B981]' : investmentPct >= 10 ? 'text-[#065F46] dark:text-[#34D399]' : 'text-destructive'}`}>{investmentPct.toFixed(1)}%</p>
                 </div>
               </CardContent>
             </Card>
@@ -447,12 +447,12 @@ const Dashboard = () => {
                 <div className="bg-teal-500/10 rounded-lg p-2 mb-3 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-foreground">Total Invested{invCvOn ? ' · Current' : ''}</span>
-                    <span className="text-sm font-bold text-teal-600">{formatAmount(totalSavings)}</span>
+                    <span className="text-sm font-bold text-teal-600 tabular-nums">{formatAmount(totalSavings)}</span>
                   </div>
                   {invCvOn && (
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] text-muted-foreground">Original invested</span>
-                      <span className="text-xs font-semibold text-muted-foreground">{formatAmount(origTotalSavings)}</span>
+                      <span className="text-xs font-semibold text-muted-foreground tabular-nums">{formatAmount(origTotalSavings)}</span>
                     </div>
                   )}
                 </div>
@@ -475,7 +475,7 @@ const Dashboard = () => {
                 <div className="bg-destructive/10 rounded-lg p-2 mb-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-foreground">Total Expenses</span>
-                    <span className="text-sm font-bold text-destructive">{formatAmount(totalExpenses)}</span>
+                    <span className="text-sm font-bold text-destructive tabular-nums">{formatAmount(totalExpenses)}</span>
                   </div>
                 </div>
                 <ResponsiveContainer width="100%" height={180}>
@@ -526,7 +526,7 @@ const Dashboard = () => {
           <div className="flex items-center gap-2 mb-3">
             <Award className="w-4 h-4 text-[#10B981]" />
             <span className="text-sm font-semibold text-foreground">Badges Earned</span>
-            <span className="ml-auto text-xs text-muted-foreground">{earnedBadges.length}</span>
+            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{earnedBadges.length}</span>
           </div>
           {earnedBadges.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-2">No badges yet — keep budgeting and chatting with Ledgrly AI!</p>

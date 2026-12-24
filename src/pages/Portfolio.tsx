@@ -59,13 +59,18 @@ export default function Portfolio() {
 
   // Category cards include hidden categories so users can tap to unhide them,
   // while all portfolio totals & charts strictly exclude hidden categories.
-  const allByType: Record<string, number> = {};
-  rawScoped.forEach(s => { allByType[s.type] = (allByType[s.type] || 0) + val(s); });
+  const allByType: Record<string, { current: number; orig: number }> = {};
+  rawScoped.forEach(s => {
+    const entry = allByType[s.type] ?? { current: 0, orig: 0 };
+    entry.current += val(s);
+    entry.orig += raw(s);
+    allByType[s.type] = entry;
+  });
   const categoryCards = Object.entries(allByType).sort((a, b) => {
     const ha = isHidden(a[0]) ? 1 : 0;
     const hb = isHidden(b[0]) ? 1 : 0;
     if (ha !== hb) return ha - hb;
-    return b[1] - a[1];
+    return b[1].current - a[1].current;
   });
 
   // Aggregations (visible categories only)
@@ -225,8 +230,8 @@ export default function Portfolio() {
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow"><Briefcase className="w-6 h-6 text-white" /></div>
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{heroLabel}</p>
-                <p className="text-3xl font-extrabold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(total)}</p>
-                {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5">Original invested: {formatAmount(origTotal)}</p>}
+                <p className="text-3xl font-extrabold tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">{formatAmount(total)}</p>
+                {cvOn && <p className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">Original invested: {formatAmount(origTotal)}</p>}
               </div>
             </div>
           </CardContent>
@@ -244,8 +249,12 @@ export default function Portfolio() {
 
         {/* Type cards */}
         <div className="grid grid-cols-2 gap-3">
-          {categoryCards.map(([t, v], i) => {
+          {categoryCards.map(([t, { current: v, orig }], i) => {
             const hidden = isHidden(t);
+            const gain = v - orig;
+            const showGainBadge = !hidden && isAnyOn([t]) && orig > 0 && Math.abs(gain) > 0.005;
+            const gainPct = showGainBadge ? (gain / orig) * 100 : 0;
+            const positive = gain >= 0;
             return (
               <button
                 key={t}
@@ -262,8 +271,21 @@ export default function Portfolio() {
                       </div>
                       {hidden && <EyeOff className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
                     </div>
-                    <p className={`text-base font-bold ${hidden ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{formatAmount(v)}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <div className="flex items-center justify-between gap-1 flex-wrap">
+                      <p className={`text-base font-bold tabular-nums ${hidden ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{formatAmount(v)}</p>
+                      {showGainBadge && (
+                        <span
+                          className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
+                            positive
+                              ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {positive ? '+' : ''}{gainPct.toFixed(1)}%
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground tabular-nums mt-0.5">
                       {hidden ? 'Hidden' : `${total > 0 ? ((v / total) * 100).toFixed(1) : 0}% of total`}
                     </p>
                   </CardContent>
@@ -338,14 +360,14 @@ export default function Portfolio() {
                   <div key={m.k} className="flex items-center justify-between px-4 py-2.5">
                     <div>
                       <span className="text-sm text-foreground">{MONTHS[m.month - 1]} {m.year}</span>
-                      {cvOn && <p className="text-[10px] text-muted-foreground">Original: {formatAmount(m.orig)}</p>}
+                      {cvOn && <p className="text-[10px] text-muted-foreground tabular-nums">Original: {formatAmount(m.orig)}</p>}
                     </div>
-                    <span className="text-sm font-semibold text-foreground">{formatAmount(m.total)}</span>
+                    <span className="text-sm font-semibold text-foreground tabular-nums">{formatAmount(m.total)}</span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between px-4 py-3 bg-[#10B981]/10 font-bold">
                   <span className="text-sm">Grand Total</span>
-                  <div className="text-right">
+                  <div className="text-right tabular-nums">
                     <span className="text-sm text-[#065F46] dark:text-[#34D399]">{formatAmount(visibleAllEntries.reduce((s, r) => s + val(r), 0))}</span>
                     {cvOn && <p className="text-[10px] font-normal text-muted-foreground">Original: {formatAmount(visibleAllEntries.reduce((s, r) => s + raw(r), 0))}</p>}
                   </div>
