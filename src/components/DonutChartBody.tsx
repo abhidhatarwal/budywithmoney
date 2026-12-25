@@ -35,20 +35,24 @@ export default function DonutChartBody({
         ]
       : sorted;
 
+  const compact = height <= 120;
+  const innerRadius = compact ? 33 : 44;
+  const outerRadius = compact ? 49 : 66;
+
   return (
     <div className="grid grid-cols-10 items-center gap-2 sm:gap-4">
       <div className="col-span-6 flex items-center justify-center">
-        <div className="relative w-full max-w-[180px]" style={{ height }}>
+        <div className={`relative w-full ${compact ? 'max-w-[140px]' : 'max-w-[180px]'}`} style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={data}
                 cx="50%"
                 cy="50%"
-                innerRadius={44}
-                outerRadius={66}
+                innerRadius={innerRadius}
+                outerRadius={outerRadius}
                 paddingAngle={data.length > 1 ? 3 : 0}
-                cornerRadius={6}
+                cornerRadius={compact ? 4 : 6}
                 strokeWidth={0}
                 dataKey="value"
                 labelLine={false}
@@ -60,11 +64,11 @@ export default function DonutChartBody({
               <Tooltip formatter={(v: number) => formatAmount(v)} />
             </PieChart>
           </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-            <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-medium truncate max-w-[78px]">
+          <div className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center ${compact ? 'px-2' : 'px-6'}`}>
+            <span className={`${compact ? 'text-[8px] max-w-[54px]' : 'text-[9px] max-w-[78px]'} uppercase tracking-wider text-muted-foreground font-medium truncate`}>
               {centerLabel}
             </span>
-            <span className="text-xs font-bold text-foreground tabular-nums truncate max-w-[86px]">
+            <span className={`${compact ? 'text-[11px] max-w-[58px]' : 'text-xs max-w-[86px]'} font-bold text-foreground tabular-nums truncate`}>
               {centerValue}
             </span>
           </div>
@@ -72,15 +76,15 @@ export default function DonutChartBody({
       </div>
 
       {legendItems.length > 0 && (
-        <div className="col-span-4 min-w-0 space-y-2 pr-1">
+        <div className={`col-span-4 min-w-0 pr-1 ${compact ? 'space-y-1.5' : 'space-y-2'}`}>
           {legendItems.map((item) => {
             const idx = data.findIndex((d) => d.name === item.name);
             const color = idx >= 0 ? colors[idx % colors.length] : '#94A3B8';
             const pct = total > 0 ? (item.value / total) * 100 : 0;
             return (
-              <div key={item.name} className="flex items-center justify-between gap-2 min-w-0 text-xs leading-tight">
+              <div key={item.name} className={`flex items-center justify-between gap-2 min-w-0 leading-tight ${compact ? 'text-[11px]' : 'text-xs'}`}>
                 <span className="flex items-center gap-1.5 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
+                  <span className={`${compact ? 'w-2 h-2' : 'w-2.5 h-2.5'} rounded-full shrink-0`} style={{ background: color }} />
                   <span className="truncate text-muted-foreground font-medium">{item.name}</span>
                 </span>
                 <span className="font-semibold text-foreground tabular-nums shrink-0">{pct.toFixed(1)}%</span>

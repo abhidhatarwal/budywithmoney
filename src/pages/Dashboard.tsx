@@ -354,7 +354,7 @@ const Dashboard = () => {
   const anyPageEnabled = hasAnyEnabledPage(pageSettings);
 
   return (
-    <div className="space-y-3.5 animate-float-up">
+    <div className="space-y-2.5 animate-float-up">
       <div className="flex items-start justify-between gap-2">
         <h1 className="text-2xl font-bold text-foreground truncate">Dashboard</h1>
         <MonthYearSelector
@@ -421,10 +421,10 @@ const Dashboard = () => {
       )}
 
       {(showSpendHero || showInvHero) && (
-        <div className={`grid ${showSpendHero && showInvHero ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
+        <div className={`grid ${showSpendHero && showInvHero ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
           {showSpendHero && (
             <Card className="shadow-md bg-gradient-to-br from-emerald-500/12 via-card to-teal-500/10 dark:from-emerald-900/25 dark:to-teal-900/20 rounded-3xl">
-              <CardContent className="p-4 sm:p-5 flex flex-col justify-between h-full gap-3">
+              <CardContent className="p-3.5 sm:p-4 flex flex-col justify-between h-full gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
                     <Banknote className="w-[18px] h-[18px] text-emerald-600 dark:text-[#34D399]" />
@@ -442,7 +442,7 @@ const Dashboard = () => {
             <button
               type="button"
               onClick={() => nav('/portfolio')}
-              className="text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 min-w-0"
+              className="text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-w-0"
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
@@ -482,9 +482,9 @@ const Dashboard = () => {
 
       {activeChart && (
         <Card className="shadow-sm bg-gradient-to-br from-card to-muted/20 rounded-2xl">
-          <CardContent className="p-4 space-y-3">
+          <CardContent className="px-3.5 py-2.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-xs font-semibold text-foreground">
                 {activeChart === 'expenses' ? 'Expense Breakdown' : activeChart === 'savings' ? 'Monthly Savings' : 'Planned vs Spent'}
               </p>
               {chartTabs.length > 1 && (
@@ -494,7 +494,7 @@ const Dashboard = () => {
                       key={t.key}
                       type="button"
                       onClick={() => setChartTab(t.key)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition ${
                         activeChart === t.key
                           ? 'bg-card text-foreground shadow-sm font-semibold'
                           : 'text-muted-foreground hover:text-foreground'
@@ -514,14 +514,14 @@ const Dashboard = () => {
                 centerLabel="Spent"
                 centerValue={formatAmount(totalExpenses)}
                 formatAmount={formatAmount}
-                height={144}
+                height={106}
               />
             )}
 
             {activeChart === 'savings' && (
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {invCvOn && (
-                  <p className="text-[11px] text-muted-foreground text-right tabular-nums">
+                  <p className="text-[10px] text-muted-foreground text-right tabular-nums">
                     Original invested: {formatAmount(origTotalSavings)}
                   </p>
                 )}
@@ -531,13 +531,13 @@ const Dashboard = () => {
                   centerLabel={invCvOn ? 'Current' : 'Saved'}
                   centerValue={formatAmount(totalSavings)}
                   formatAmount={formatAmount}
-                  height={144}
+                  height={106}
                 />
               </div>
             )}
 
             {activeChart === 'budget' && (
-              <ResponsiveContainer width="100%" height={185}>
+              <ResponsiveContainer width="100%" height={140}>
                 <BarChart data={barData} onMouseLeave={() => setHoverIdx(null)}>
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />

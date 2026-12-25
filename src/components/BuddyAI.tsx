@@ -118,7 +118,7 @@ export default function BuddyAI({ financialContext, defaultCollapsed = false }: 
   if (!expanded) {
     return (
       <Card className="shadow-sm bg-gradient-to-br from-card to-emerald-50/40 dark:to-emerald-950/20 rounded-2xl">
-        <CardContent className="p-3.5">
+        <CardContent className="px-3.5 py-2.5">
           <button
             type="button"
             onClick={() => setExpanded(true)}
