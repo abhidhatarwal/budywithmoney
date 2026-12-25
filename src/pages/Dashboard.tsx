@@ -8,7 +8,7 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { TrendingDown, ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Banknote, Award, LayoutGrid, Plus, Camera, ChevronRight } from 'lucide-react';
+import { ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Banknote, Award, LayoutGrid, Plus, Camera, ChevronRight } from 'lucide-react';
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,7 +22,7 @@ import { useCustomLedgers } from '@/hooks/useCustomLedgers';
 import { getFlaggedIds } from '@/lib/ledgerMonthFlags';
 import { usePageAccess } from '@/contexts/PageAccessContext';
 import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
-import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage } from '@/lib/pageSettings';
+import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage, PAGE_SETTINGS } from '@/lib/pageSettings';
 
 const COLORS = ['#065F46', '#10B981', '#34D399', '#047857', '#0D9488', '#6EE7B7'];
 const SAVINGS_COLORS = ['#065F46', '#10B981', '#34D399', '#059669', '#14B8A6', '#047857', '#6EE7B7'];
@@ -305,14 +305,16 @@ const Dashboard = () => {
     ...(dashboardTotals.showPlanned ? [{ label: 'Planned', value: totalPlanned, icon: PiggyBank, color: 'text-primary', hideable: false, path: '/budget' }] : []),
     ...(isEnabled('outgoing') ? [{ label: 'Outgoing', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-destructive', hideable: true, path: '/outgoing' }] : []),
     ...(dashboardTotals.showSpent ? [{ label: 'Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', hideable: false, path: '/transactions' }] : []),
-    ...(dashboardTotals.showBudgetRemaining ? [{ label: 'Budget Left', value: totalVariance, icon: TrendingDown, color: totalVariance >= 0 ? 'text-emerald-500' : 'text-destructive', hideable: false, path: '/budget' }] : []),
   ];
   const statsLayout = getStatsGridLayout(stats.length);
   const { features: betaFeatures } = useBetaFeatures();
-  const quickActions = [
-    ...(isEnabled('transactions') ? [{ label: 'Add Expense', icon: Plus, path: '/transactions/new' }] : []),
-    ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan Receipt', icon: Camera, path: '/transactions/scan' }] : []),
-  ];
+  const allPagesEnabled = PAGE_SETTINGS.every(({ key }) => isEnabled(key));
+  const quickActions = allPagesEnabled
+    ? []
+    : [
+        ...(isEnabled('transactions') ? [{ label: 'Add Expense', icon: Plus, path: '/transactions/new' }] : []),
+        ...(isEnabled('transactions') && betaFeatures.scanReceipt ? [{ label: 'Scan Receipt', icon: Camera, path: '/transactions/scan' }] : []),
+      ];
   const showSpendHero = dashboardTotals.showMoneyToSpend;
   const showInvHero = isEnabled('savings');
   const showSavingsPie = isEnabled('savings') && savingsPieData.length > 0;

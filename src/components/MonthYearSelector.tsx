@@ -26,7 +26,7 @@ const MonthYearSelector = ({
   hideAmounts,
   onHideToggle,
 }: MonthYearSelectorProps) => {
-  const { useCycle, setUseCycle, salaryDate, cycleLabel } = useMonthYear();
+  const { useCycle, setUseCycle, salaryDate } = useMonthYear();
   const { isEnabled } = usePageAccess();
   const budgetEnabled = isEnabled('budget');
   const showHide = typeof hideAmounts === 'boolean' && !!onHideToggle;
@@ -182,10 +182,6 @@ const MonthYearSelector = ({
           </div>
         )}
       </div>
-
-      {budgetEnabled && useCycle && salaryDate && (
-        <span className="text-[10px] text-muted-foreground">{cycleLabel}</span>
-      )}
     </div>
   );
 };
