@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency, CURRENCIES } from '@/contexts/CurrencyContext';
 import { useTheme } from '@/hooks/useTheme';
 import {
-  User, Award, Globe, Moon, Sun, Heart, Trash2, LogOut, FileSpreadsheet, FileText, ChevronRight, ShieldAlert, Palette, Users, Lock, FlaskConical, Undo2, LayoutGrid,
+  User, Award, Globe, Moon, Sun, Heart, Trash2, LogOut, FileSpreadsheet, FileText, ShieldAlert, Palette, Users, Lock, FlaskConical, Undo2, LayoutGrid,
 } from 'lucide-react';
 import AppLockDialog from '@/components/AppLockDialog';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -36,7 +36,7 @@ function Row({ icon: Icon, label, onClick, right, danger }: any) {
     >
       <Icon className="w-5 h-5 shrink-0" />
       <span className="flex-1 text-left font-medium text-sm">{label}</span>
-      {right ?? <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+      {right ?? null}
     </button>
   );
 }

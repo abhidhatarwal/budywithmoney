@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Shield, Plus, Minus, Pencil, Trash2, Save, X, EyeOff, ChevronRight } from 'lucide-react';
+import { Shield, Plus, Minus, Pencil, Trash2, Save, X, EyeOff } from 'lucide-react';
 import DatePickerField from '@/components/DatePickerField';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
@@ -212,31 +212,28 @@ export default function EmergencyFundCard({ month, year }: Props) {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div className="text-right">
-                <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
-                  {formatAmount(total)}
-                </p>
-                {efHidden ? (
-                  <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-                    <EyeOff className="w-2.5 h-2.5" /> Hidden
-                  </span>
-                ) : (
-                  <span
-                    className={`inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
-                      thisMonth > 0
-                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                        : thisMonth < 0
-                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                          : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {thisMonth >= 0 ? '+' : ''}
-                    {formatAmount(thisMonth)}
-                  </span>
-                )}
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            <div className="text-right shrink-0">
+              <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+                {formatAmount(total)}
+              </p>
+              {efHidden ? (
+                <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  <EyeOff className="w-2.5 h-2.5" /> Hidden
+                </span>
+              ) : (
+                <span
+                  className={`inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                    thisMonth > 0
+                      ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                      : thisMonth < 0
+                        ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {thisMonth >= 0 ? '+' : ''}
+                  {formatAmount(thisMonth)}
+                </span>
+              )}
             </div>
           </div>
 

@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import PageSkeleton from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Copy, ChevronRight } from 'lucide-react';
+import { Plus, Copy } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -98,8 +98,7 @@ const SalaryBudgetPage = () => {
             <div className="col-span-5">Category</div>
             <div className="col-span-2 text-right">Budget</div>
             <div className="col-span-2 text-right">Spent</div>
-            <div className="col-span-2 text-right">Variance</div>
-            <div className="col-span-1 text-right"></div>
+            <div className="col-span-3 text-right">Variance</div>
           </div>
 
           <div className="divide-y divide-border/60">
@@ -122,8 +121,7 @@ const SalaryBudgetPage = () => {
                     </div>
                     <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(planned)}</div>
                     <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(actual)}</div>
-                    <div className={`col-span-2 text-right text-sm font-semibold tabular-nums ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
-                    <div className="col-span-1 flex justify-end"><ChevronRight className="w-4 h-4 text-muted-foreground" /></div>
+                    <div className={`col-span-3 text-right text-sm font-semibold tabular-nums ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
                   </div>
                   {(planned > 0 || actual > 0) && (
                     <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
@@ -145,8 +143,7 @@ const SalaryBudgetPage = () => {
             <div className="col-span-5 text-foreground">Total</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalPlanned)}</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalActual)}</div>
-            <div className={`col-span-2 text-right ${totalPlanned - totalActual < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(totalPlanned - totalActual)}</div>
-            <div className="col-span-1"></div>
+            <div className={`col-span-3 text-right ${totalPlanned - totalActual < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(totalPlanned - totalActual)}</div>
           </div>
         </CardContent>
       </Card>

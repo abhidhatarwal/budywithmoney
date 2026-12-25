@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeft, Plus, Trash2, Save, X, ChevronRight, EyeOff, Repeat, CheckCircle2, FileDown } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Save, X, EyeOff, Repeat, CheckCircle2, FileDown } from 'lucide-react';
 import { isEmiLedger, PROTECTED_IN, PROTECTED_OUT } from '@/hooks/useCustomLedgers';
 import { getFlag, setFlag } from '@/lib/ledgerMonthFlags';
 import { recordAction } from '@/lib/actionHistory';
@@ -266,7 +266,6 @@ export default function LedgerPage({ side }: { side: Side }) {
                     <p className="text-[10px] text-muted-foreground truncate">{e.date}{e.notes ? ` · ${e.notes}` : ''}</p>
                   </div>
                   <div className={`text-sm font-bold shrink-0 ${isIn ? 'text-emerald-600' : 'text-rose-600'}`}>{formatAmount(Number(e.amount))}</div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                 </button>
               ))}
             </div>

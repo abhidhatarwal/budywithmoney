@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Briefcase, Calculator, ChevronRight, Flame, Scale } from 'lucide-react';
+import { Briefcase, Calculator, Flame, Scale } from 'lucide-react';
 import { useAllSavings, collectSavingsTypes } from '@/hooks/useSavings';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useMonthYear } from '@/contexts/MonthYearContext';
@@ -93,12 +93,7 @@ export default function SavingsPage() {
       : []),
   ];
 
-  const toolsGridClass =
-    toolShortcuts.length >= 3
-      ? 'grid-cols-3'
-      : toolShortcuts.length === 2
-        ? 'grid-cols-2'
-        : 'grid-cols-1';
+  const toolsGridClass = toolShortcuts.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
 
   return (
     <div className="space-y-4 animate-float-up">
@@ -142,26 +137,23 @@ export default function SavingsPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <div className="text-right">
-                    <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
-                      {formatAmount(allTimeTotal)}
-                    </p>
-                    {showGain && (
-                      <span
-                        className={`inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
-                          gain >= 0
-                            ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                        }`}
-                      >
-                        {gain >= 0 ? '+' : ''}
-                        {formatAmount(gain)} ({gain >= 0 ? '+' : ''}
-                        {gainPct.toFixed(1)}%)
-                      </span>
-                    )}
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 transition shrink-0" />
+                <div className="text-right shrink-0">
+                  <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+                    {formatAmount(allTimeTotal)}
+                  </p>
+                  {showGain && (
+                    <span
+                      className={`inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
+                        gain >= 0
+                          ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {gain >= 0 ? '+' : ''}
+                      {formatAmount(gain)} ({gain >= 0 ? '+' : ''}
+                      {gainPct.toFixed(1)}%)
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -211,20 +203,19 @@ export default function SavingsPage() {
 
       {/* Compact Tools Strip: Net Worth · Big Spendings · Calculators */}
       <div className={`grid ${toolsGridClass} gap-2.5`}>
-        {toolShortcuts.map(({ label: toolLabel, path, icon: Icon, iconBg }) => (
+        {toolShortcuts.map(({ label: toolLabel, path, icon: Icon, iconBg }, idx) => (
           <button
             key={path}
             type="button"
             onClick={() => nav(path)}
-            className="text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-card p-3 shadow-sm hover:shadow-md hover:border-[#10B981]/35 active:scale-[0.98] transition flex flex-col justify-between gap-2.5 min-w-0"
+            className={`text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-card p-3 shadow-sm hover:shadow-md hover:border-[#10B981]/35 active:scale-[0.98] transition flex items-center gap-2.5 min-w-0 ${
+              toolShortcuts.length === 3 && idx === 2 ? 'col-span-2' : ''
+            }`}
           >
-            <div className="flex items-center justify-between gap-1">
-              <div
-                className={`w-8 h-8 rounded-xl bg-gradient-to-br ${iconBg} flex items-center justify-center shadow-sm shrink-0`}
-              >
-                <Icon className="w-4 h-4 text-white" />
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <div
+              className={`w-9 h-9 rounded-xl bg-gradient-to-br ${iconBg} flex items-center justify-center shadow-sm shrink-0`}
+            >
+              <Icon className="w-4 h-4 text-white" />
             </div>
             <p className="text-xs font-bold text-foreground truncate">{toolLabel}</p>
           </button>

@@ -7,7 +7,6 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
-  ChevronRight,
   CreditCard,
   EyeOff,
   HandCoins,
@@ -496,12 +495,9 @@ export default function CashflowView({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-sm font-bold text-foreground tabular-nums">
-                        {formatAmount(amt)}
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </div>
+                    <span className="text-sm font-bold text-foreground tabular-nums shrink-0">
+                      {formatAmount(amt)}
+                    </span>
                   </button>
                 );
               })}
@@ -642,18 +638,15 @@ export default function CashflowView({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span
-                  className={`text-base font-extrabold tabular-nums ${
-                    settled || hidden
-                      ? 'text-muted-foreground line-through'
-                      : 'text-rose-600 dark:text-rose-400'
-                  }`}
-                >
-                  {formatAmount(emiEffectiveAmount)}
-                </span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground" />
-              </div>
+              <span
+                className={`text-base font-extrabold tabular-nums shrink-0 ${
+                  settled || hidden
+                    ? 'text-muted-foreground line-through'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {formatAmount(emiEffectiveAmount)}
+              </span>
             </button>
           );
         })()}

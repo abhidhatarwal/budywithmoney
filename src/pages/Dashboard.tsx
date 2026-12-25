@@ -8,7 +8,7 @@ import { useMonthYear } from '@/contexts/MonthYearContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Banknote, Award, LayoutGrid, Plus, Camera, ChevronRight } from 'lucide-react';
+import { ArrowDownCircle, ArrowUpCircle, PiggyBank, Receipt, Banknote, Award, LayoutGrid, Plus, Camera } from 'lucide-react';
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -447,16 +447,13 @@ const Dashboard = () => {
               onClick={() => nav('/portfolio')}
               className={`text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl flex flex-col justify-between min-w-0 ${stackHeroCards ? 'p-5 gap-3' : 'p-3.5 sm:p-4 gap-2'}`}
             >
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0`}>
-                    <PiggyBank className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-[#065F46] dark:text-[#34D399]`} />
-                  </div>
-                  <p className="text-xs font-semibold text-muted-foreground truncate">
-                    {invCvOn ? 'Investments · Est.' : 'Investments'}
-                  </p>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0`}>
+                  <PiggyBank className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-[#065F46] dark:text-[#34D399]`} />
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                <p className="text-xs font-semibold text-muted-foreground truncate">
+                  {invCvOn ? 'Investments · Est.' : 'Investments'}
+                </p>
               </div>
 
               <div className="flex items-baseline justify-between gap-2 min-w-0">
@@ -580,7 +577,6 @@ const Dashboard = () => {
           {earnedBadges.slice(0, 3).map(b => (
             <span key={b.id} className="text-sm leading-none">{b.icon || '🏅'}</span>
           ))}
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
         </div>
       </button>
 

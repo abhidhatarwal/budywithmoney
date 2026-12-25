@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Plus, Trash2, Sparkles, Tag, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, Sparkles, Tag } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { toast } from 'sonner';
 import { recordAction } from '@/lib/actionHistory';
@@ -187,7 +187,6 @@ export default function BigSpendings() {
       <button onClick={() => nav('/big-spendings/categories')} className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-card border border-border/40 active:scale-[0.98] transition">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center text-white"><Tag className="w-4 h-4" /></div>
         <p className="flex-1 text-left text-sm font-semibold">Manage categories</p>
-        <ChevronRight className="w-4 h-4 text-muted-foreground" />
       </button>
 
       <Card className="border-0 shadow-sm rounded-3xl">

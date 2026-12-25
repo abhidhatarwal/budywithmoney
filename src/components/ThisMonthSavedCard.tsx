@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PiggyBank, Plus, Minus, Pencil, Trash2, Save, X, ChevronRight } from 'lucide-react';
+import { PiggyBank, Plus, Minus, Pencil, Trash2, Save, X } from 'lucide-react';
 import DatePickerField from '@/components/DatePickerField';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
@@ -282,12 +282,9 @@ export default function ThisMonthSavedCard({ month, year }: Props) {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[#065F46] dark:text-[#34D399]">
-                {formatAmount(thisMonth)}
-              </p>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-            </div>
+            <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[#065F46] dark:text-[#34D399] shrink-0">
+              {formatAmount(thisMonth)}
+            </p>
           </div>
 
           {thisMonth > 0 && monthBreakdown.length > 0 && (

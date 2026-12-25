@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Filter, Camera, Receipt, Users, ChevronRight, MapPin } from 'lucide-react';
+import { Plus, Filter, Camera, Receipt, Users, MapPin } from 'lucide-react';
 import ReceiptScanner from '@/components/ReceiptScanner';
 import PageSkeleton from '@/components/PageSkeleton';
 import DatePickerField from '@/components/DatePickerField';
@@ -135,7 +135,6 @@ const TransactionsPage = () => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold">Split Records</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
         </button>
       )}
 
@@ -145,7 +144,6 @@ const TransactionsPage = () => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold">Trips</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
         </button>
       )}
 
