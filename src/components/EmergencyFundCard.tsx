@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Shield, Plus, Minus, Pencil, Trash2, History, Save, X, EyeOff } from 'lucide-react';
+import { Shield, Plus, Minus, Pencil, Trash2, Save, X, EyeOff, ChevronRight } from 'lucide-react';
 import DatePickerField from '@/components/DatePickerField';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
@@ -190,79 +190,71 @@ export default function EmergencyFundCard({ month, year }: Props) {
     upsert.mutate({ id: editing?.id, amount: signed, notes: form.notes, date: form.date });
   };
 
-  const entryCount = (entries || []).length;
-
   return (
     <>
       <Card
-        className={`rounded-3xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-gradient-to-br from-[#065F46]/10 via-card to-[#34D399]/12 dark:from-[#065F46]/30 dark:via-card dark:to-[#10B981]/15 overflow-hidden ${
+        onClick={() => setHistoryOpen(true)}
+        className={`cursor-pointer rounded-3xl border border-border/50 dark:border-white/[0.07] shadow-sm hover:shadow-md active:scale-[0.99] transition bg-gradient-to-br from-[#065F46]/10 via-card to-[#34D399]/12 dark:from-[#065F46]/30 dark:via-card dark:to-[#10B981]/15 overflow-hidden ${
           efHidden ? 'opacity-70' : ''
         }`}
       >
         <CardContent className="p-4 sm:p-5 space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-[#10B981]/15 flex items-center justify-center shrink-0">
                 <Shield className="w-4 h-4 text-[#065F46] dark:text-[#34D399]" />
               </div>
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="min-w-0">
                 <p className="text-sm font-bold text-foreground truncate">Emergency Fund</p>
-                {entryCount > 0 && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-foreground/80 tabular-nums shrink-0">
-                    {entryCount}
-                  </span>
+                {cvEnabled && !efHidden && (
+                  <p className="text-[10px] font-medium text-muted-foreground">Current Value</p>
                 )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setHistoryOpen(true)}
-              className="text-xs text-[#065F46] dark:text-[#34D399] font-semibold px-2.5 py-1 rounded-full bg-[#10B981]/15 hover:bg-[#10B981]/25 transition active:scale-95 inline-flex items-center gap-1 shrink-0"
-            >
-              <History className="w-3 h-3" /> History
-            </button>
-          </div>
-
-          <div className="flex items-baseline justify-between gap-2 flex-wrap">
-            <div className="min-w-0">
-              <p className="text-2xl sm:text-[28px] font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
-                {formatAmount(total)}
-              </p>
-              {cvEnabled && !efHidden && (
-                <p className="text-[10px] font-medium text-muted-foreground mt-0.5">Current Value</p>
-              )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="text-right">
+                <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+                  {formatAmount(total)}
+                </p>
+                {efHidden ? (
+                  <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    <EyeOff className="w-2.5 h-2.5" /> Hidden
+                  </span>
+                ) : (
+                  <span
+                    className={`inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                      thisMonth > 0
+                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                        : thisMonth < 0
+                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {thisMonth >= 0 ? '+' : ''}
+                    {formatAmount(thisMonth)}
+                  </span>
+                )}
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
             </div>
-
-            {efHidden ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                <EyeOff className="w-2.5 h-2.5" /> Hidden
-              </span>
-            ) : (
-              <span
-                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
-                  thisMonth > 0
-                    ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                    : thisMonth < 0
-                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                      : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {thisMonth >= 0 ? '+' : ''}
-                {formatAmount(thisMonth)}
-              </span>
-            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 pt-0.5">
             <Button
-              onClick={openAdd}
+              onClick={(e) => {
+                e.stopPropagation();
+                openAdd();
+              }}
               className="h-10 rounded-2xl gap-1.5 text-xs font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 text-white border-0 shadow-sm active:scale-[0.98] transition"
             >
               <Plus className="w-4 h-4" /> Add
             </Button>
             <Button
-              onClick={openWithdraw}
+              onClick={(e) => {
+                e.stopPropagation();
+                openWithdraw();
+              }}
               variant="outline"
               className="h-10 rounded-2xl gap-1.5 text-xs font-semibold border-border/60 bg-background/70 hover:bg-muted/60 active:scale-[0.98] transition"
             >

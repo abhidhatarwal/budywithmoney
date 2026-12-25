@@ -8,7 +8,6 @@ import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { useCurrentValue } from '@/contexts/CurrentValueContext';
 import { useInvestmentPrefs } from '@/contexts/InvestmentPrefsContext';
 import { Card, CardContent } from '@/components/ui/card';
-import CurrentValueDropdown from '@/components/CurrentValueDropdown';
 import MonthYearSelector from '@/components/MonthYearSelector';
 import EmergencyFundCard from '@/components/EmergencyFundCard';
 import ThisMonthSavedCard from '@/components/ThisMonthSavedCard';
@@ -120,58 +119,50 @@ export default function SavingsPage() {
       </div>
 
       {/* Portfolio Wealth Vault Hero */}
-      {features.portfolio ? (
-        <Card className="rounded-3xl border border-[#10B981]/20 shadow-md overflow-hidden bg-gradient-to-br from-[#065F46]/14 via-card to-[#34D399]/16 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15">
-          <CardContent className="p-4 sm:p-5 space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => nav('/portfolio')}
-                className="flex items-center gap-2.5 min-w-0 group text-left active:scale-[0.98] transition"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow-sm shrink-0">
-                  <Briefcase className="w-5 h-5 text-white" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition">
-                      Portfolio
-                    </p>
-                    <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition" />
+      {features.portfolio && (
+        <button
+          type="button"
+          onClick={() => nav('/portfolio')}
+          className="w-full text-left group active:scale-[0.985] transition"
+        >
+          <Card className="rounded-3xl border border-[#10B981]/20 shadow-md overflow-hidden bg-gradient-to-br from-[#065F46]/14 via-card to-[#34D399]/16 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15 hover:shadow-lg transition">
+            <CardContent className="p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow-sm shrink-0">
+                    <Briefcase className="w-5 h-5 text-white" />
                   </div>
-                  {cvOn && (
-                    <p className="text-[10px] font-semibold text-[#065F46] dark:text-[#34D399]">
-                      Estimated Value
-                    </p>
-                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground truncate">Portfolio</p>
+                    {cvOn && (
+                      <p className="text-[10px] font-semibold text-[#065F46] dark:text-[#34D399]">
+                        Estimated Value
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </button>
 
-              <CurrentValueDropdown types={cvTypes} />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => nav('/portfolio')}
-              className="w-full text-left space-y-3 group active:scale-[0.99] transition"
-            >
-              <div className="flex items-baseline gap-2.5 flex-wrap">
-                <p className="text-[30px] sm:text-3xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
-                  {formatAmount(allTimeTotal)}
-                </p>
-                {showGain && (
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
-                      gain >= 0
-                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    {gain >= 0 ? '+' : ''}
-                    {formatAmount(gain)} ({gain >= 0 ? '+' : ''}
-                    {gainPct.toFixed(1)}%)
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="text-right">
+                    <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+                      {formatAmount(allTimeTotal)}
+                    </p>
+                    {showGain && (
+                      <span
+                        className={`inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
+                          gain >= 0
+                            ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {gain >= 0 ? '+' : ''}
+                        {formatAmount(gain)} ({gain >= 0 ? '+' : ''}
+                        {gainPct.toFixed(1)}%)
+                      </span>
+                    )}
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 transition shrink-0" />
+                </div>
               </div>
 
               {allTimeTotal > 0 && portfolioMix.length > 0 && (
@@ -213,13 +204,9 @@ export default function SavingsPage() {
                   </div>
                 </div>
               )}
-            </button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex justify-end">
-          <CurrentValueDropdown types={cvTypes} />
-        </div>
+            </CardContent>
+          </Card>
+        </button>
       )}
 
       {/* Compact Tools Strip: Net Worth · Big Spendings · Calculators */}
