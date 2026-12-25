@@ -158,7 +158,7 @@ export default function LedgerPage({ side }: { side: Side }) {
   useEffect(() => { setNameDraft(ledgerName); }, [ledgerName]);
 
   const isIn = side === 'in';
-  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
+  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-rose-600 to-red-500 dark:from-rose-400 dark:to-red-400';
   const back = isIn ? '/incoming' : '/outgoing';
   const total = monthSettled ? 0 : (entriesQ.data || []).reduce((s, e) => s + (e.is_settled ? 0 : Number(e.amount)), 0);
 

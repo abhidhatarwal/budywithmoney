@@ -194,15 +194,15 @@ export default function EmergencyFundCard({ month, year }: Props) {
     <>
       <Card
         onClick={() => setHistoryOpen(true)}
-        className={`cursor-pointer rounded-3xl border border-border/50 dark:border-white/[0.07] shadow-sm hover:shadow-md active:scale-[0.99] transition bg-gradient-to-br from-[#065F46]/10 via-card to-[#34D399]/12 dark:from-[#065F46]/30 dark:via-card dark:to-[#10B981]/15 overflow-hidden ${
+        className={`cursor-pointer rounded-3xl border border-orange-500/20 shadow-sm hover:shadow-md active:scale-[0.99] transition bg-gradient-to-br from-orange-500/12 via-card to-amber-500/14 dark:from-orange-950/35 dark:via-card dark:to-amber-950/25 overflow-hidden ${
           efHidden ? 'opacity-70' : ''
         }`}
       >
         <CardContent className="p-4 sm:p-5 space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#10B981]/15 flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 text-[#065F46] dark:text-[#34D399]" />
+              <div className="w-9 h-9 rounded-xl bg-orange-500/15 flex items-center justify-center shrink-0">
+                <Shield className="w-4 h-4 text-orange-600 dark:text-amber-400" />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold text-foreground truncate">Emergency Fund</p>
@@ -213,7 +213,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
             </div>
 
             <div className="text-right shrink-0">
-              <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+              <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-amber-600 to-orange-500 dark:from-amber-300 dark:to-orange-400 bg-clip-text text-transparent">
                 {formatAmount(total)}
               </p>
               {efHidden ? (
@@ -224,7 +224,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
                 <span
                   className={`inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
                     thisMonth > 0
-                      ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                       : thisMonth < 0
                         ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                         : 'bg-muted text-muted-foreground'
@@ -243,7 +243,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
                 e.stopPropagation();
                 openAdd();
               }}
-              className="h-10 rounded-2xl gap-1.5 text-xs font-semibold bg-gradient-to-r from-[#065F46] to-[#10B981] hover:opacity-95 text-white border-0 shadow-sm active:scale-[0.98] transition"
+              className="h-10 rounded-2xl gap-1.5 text-xs font-semibold bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 hover:opacity-95 text-white border-0 shadow-sm active:scale-[0.98] transition"
             >
               <Plus className="w-4 h-4" /> Add
             </Button>
@@ -263,9 +263,9 @@ export default function EmergencyFundCard({ month, year }: Props) {
 
       {/* Add / Edit / Withdraw form */}
       <Dialog open={formOpen} onOpenChange={(v) => { if (!v) resetForm(); else setFormOpen(true); }}>
-        <DialogContent className="max-w-sm w-[95vw] rounded-3xl bg-gradient-to-br from-card via-card to-[#10B981]/10 border-0 shadow-2xl">
+        <DialogContent className="max-w-sm w-[95vw] rounded-3xl bg-gradient-to-br from-card via-card to-amber-500/10 border-0 shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-amber-600 to-orange-500 bg-clip-text text-transparent">
               {editing ? 'Edit Entry' : mode === 'add' ? 'Add to Emergency Fund' : 'Withdraw from Emergency Fund'}
             </DialogTitle>
           </DialogHeader>
@@ -307,7 +307,7 @@ export default function EmergencyFundCard({ month, year }: Props) {
                 onClick={handleSave}
                 disabled={upsert.isPending}
                 className={`flex-1 h-12 rounded-2xl gap-2 font-semibold text-white border-0 shadow-lg active:scale-95 transition-all ${
-                  mode === 'withdraw' ? 'bg-[#065F46] hover:bg-[#065F46]/90' : 'bg-gradient-to-r from-[#065F46] to-[#10B981]'
+                  mode === 'withdraw' ? 'bg-amber-700 hover:bg-amber-700/90' : 'bg-gradient-to-r from-orange-600 to-amber-500'
                 }`}
               >
                 <Save className="w-5 h-5" /> {editing ? 'Update' : 'Save'}
@@ -324,14 +324,14 @@ export default function EmergencyFundCard({ month, year }: Props) {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="max-w-md w-[95vw] max-h-[85svh] overflow-y-auto rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
+            <DialogTitle className="text-lg font-bold bg-gradient-to-r from-amber-600 to-orange-500 bg-clip-text text-transparent">
               Emergency Fund History
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
-            <div className="text-center py-3 rounded-2xl bg-[#10B981]/10">
+            <div className="text-center py-3 rounded-2xl bg-amber-500/10">
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Total Balance</p>
-              <p className="text-2xl font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">{formatAmount(total)}</p>
+              <p className="text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">{formatAmount(total)}</p>
             </div>
             {(entries || []).length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">No entries yet.</p>

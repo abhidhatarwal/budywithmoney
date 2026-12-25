@@ -25,7 +25,7 @@ import { useBetaFeatures } from '@/contexts/BetaFeaturesContext';
 import { buildFinancialContext, calculateDashboardTotals, getStatsGridLayout, hasAnyEnabledPage, PAGE_SETTINGS } from '@/lib/pageSettings';
 
 const COLORS = ['#065F46', '#10B981', '#34D399', '#047857', '#0D9488', '#6EE7B7'];
-const SAVINGS_COLORS = ['#065F46', '#10B981', '#34D399', '#059669', '#14B8A6', '#047857', '#6EE7B7'];
+const SAVINGS_COLORS = ['#B45309', '#D97706', '#EA580C', '#F59E0B', '#FB923C', '#FBBF24', '#FDE68A'];
 
 const SAVINGS_CATEGORY_MAP: Record<string, string> = {
   'pf': 'PF', 'provident fund': 'PF', 'epf': 'PF',
@@ -301,10 +301,10 @@ const Dashboard = () => {
 
   // Cards arranged dynamically based on enabled pages
   const stats = [
-    ...(isEnabled('incoming') ? [{ label: 'Incoming', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-500', hideable: true, path: '/incoming' }] : []),
-    ...(dashboardTotals.showPlanned ? [{ label: 'Planned', value: totalPlanned, icon: PiggyBank, color: 'text-primary', hideable: false, path: '/budget' }] : []),
-    ...(isEnabled('outgoing') ? [{ label: 'Outgoing', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-destructive', hideable: true, path: '/outgoing' }] : []),
-    ...(dashboardTotals.showSpent ? [{ label: 'Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', hideable: false, path: '/transactions' }] : []),
+    ...(isEnabled('incoming') ? [{ label: 'Incoming', value: totalIncoming, icon: ArrowDownCircle, color: 'text-emerald-600 dark:text-[#34D399]', bg: 'from-[#065F46]/12 via-card to-[#34D399]/15 dark:from-[#065F46]/30 dark:to-[#10B981]/15 border-[#10B981]/20', hideable: true, path: '/incoming' }] : []),
+    ...(dashboardTotals.showPlanned ? [{ label: 'Planned', value: totalPlanned, icon: PiggyBank, color: 'text-primary', bg: 'from-card to-muted/30 border-border/50 dark:border-white/[0.07]', hideable: false, path: '/budget' }] : []),
+    ...(isEnabled('outgoing') ? [{ label: 'Outgoing', value: totalOutgoing, icon: ArrowUpCircle, color: 'text-rose-600 dark:text-rose-400', bg: 'from-rose-500/15 via-card to-red-500/10 dark:from-rose-950/35 dark:to-red-950/20 border-rose-500/25', hideable: true, path: '/outgoing' }] : []),
+    ...(dashboardTotals.showSpent ? [{ label: 'Spent', value: totalActual, icon: Receipt, color: 'text-[#065F46] dark:text-[#34D399]', bg: 'from-card to-muted/30 border-border/50 dark:border-white/[0.07]', hideable: false, path: '/transactions' }] : []),
   ];
   const statsLayout = getStatsGridLayout(stats.length);
   const { features: betaFeatures } = useBetaFeatures();
@@ -406,12 +406,12 @@ const Dashboard = () => {
 
       {stats.length > 0 && (
         <div className={`grid ${statsLayout.gridClass} gap-2.5 stagger-children`}>
-          {stats.map(({ label, value, icon: Icon, color, hideable, path }, index) => (
+          {stats.map(({ label, value, icon: Icon, color, bg, hideable, path }, index) => (
             <button
               key={label}
               type="button"
               onClick={() => nav(path)}
-              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border border-border/50 dark:border-white/[0.07] shadow-sm bg-gradient-to-br from-card to-muted/30 transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-3.5`}
+              className={`text-left ${statsLayout.itemClass(index)} rounded-2xl border shadow-sm bg-gradient-to-br ${bg} transition-all duration-300 hover:shadow-md active:scale-[0.98] press-soft p-3.5`}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <Icon className={`w-3.5 h-3.5 shrink-0 ${color}`} />
@@ -451,15 +451,15 @@ const Dashboard = () => {
             <button
               type="button"
               onClick={() => nav('/portfolio')}
-              className={`text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl min-w-0 ${
+              className={`text-left border border-amber-500/25 shadow-md bg-gradient-to-br from-amber-500/18 via-orange-500/12 to-yellow-500/16 dark:from-amber-900/35 dark:via-orange-950/25 dark:to-amber-950/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl min-w-0 ${
                 stackHeroCards
                   ? 'px-4 py-4 sm:px-5 flex flex-row items-center justify-between gap-3'
                   : 'p-3.5 sm:p-4 flex flex-col justify-between gap-2'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0`}>
-                  <PiggyBank className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-[#065F46] dark:text-[#34D399]`} />
+                <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0`}>
+                  <PiggyBank className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-amber-600 dark:text-amber-400`} />
                 </div>
                 <p className={`${stackHeroCards ? 'text-sm font-bold text-foreground' : 'text-xs font-semibold text-muted-foreground'} truncate`}>
                   {invCvOn ? 'Investments · Est.' : 'Investments'}
@@ -467,16 +467,16 @@ const Dashboard = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2 min-w-0 shrink-0">
-                <p className="text-2xl sm:text-[26px] font-extrabold tracking-tight tabular-nums text-[#065F46] dark:text-[#34D399] truncate">
+                <p className="text-2xl sm:text-[26px] font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-amber-600 to-orange-500 dark:from-amber-300 dark:to-orange-400 bg-clip-text text-transparent truncate">
                   {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
                 </p>
                 {dashboardTotals.showFinancialHealth && (
                   <span
                     className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
                       investmentPct >= 20
-                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         : investmentPct >= 10
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        ? 'bg-orange-500/15 text-orange-700 dark:text-orange-300'
                         : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                     }`}
                     title="Monthly Savings Rate"
