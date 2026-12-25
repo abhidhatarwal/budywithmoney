@@ -121,13 +121,13 @@ const SalaryBudgetPage = () => {
                     </div>
                     <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(planned)}</div>
                     <div className="col-span-2 text-right text-sm font-medium text-foreground tabular-nums">{formatAmount(actual)}</div>
-                    <div className={`col-span-3 text-right text-sm font-semibold tabular-nums ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
+                    <div className={`col-span-3 text-right text-sm font-semibold tabular-nums ${variance < 0 ? 'text-muted-foreground' : 'text-emerald-500'}`}>{formatAmount(variance)}</div>
                   </div>
                   {(planned > 0 || actual > 0) && (
                     <div className="h-1.5 w-full rounded-full bg-muted/70 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          over ? 'bg-destructive' : warn ? 'bg-amber-500' : 'bg-[#10B981]'
+                          over ? 'bg-[#065F46]' : warn ? 'bg-[#059669]' : 'bg-[#10B981]'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
@@ -143,7 +143,7 @@ const SalaryBudgetPage = () => {
             <div className="col-span-5 text-foreground">Total</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalPlanned)}</div>
             <div className="col-span-2 text-right text-foreground">{formatAmount(totalActual)}</div>
-            <div className={`col-span-3 text-right ${totalPlanned - totalActual < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(totalPlanned - totalActual)}</div>
+            <div className={`col-span-3 text-right ${totalPlanned - totalActual < 0 ? 'text-muted-foreground' : 'text-emerald-500'}`}>{formatAmount(totalPlanned - totalActual)}</div>
           </div>
         </CardContent>
       </Card>

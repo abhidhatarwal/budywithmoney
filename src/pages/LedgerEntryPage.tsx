@@ -156,7 +156,7 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
   }, [form.emi_months]);
 
   const grad = side === 'in' ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
-  const accent = side === 'in' ? 'text-emerald-600' : 'text-rose-600';
+  const accent = 'text-[#065F46] dark:text-[#34D399]';
 
   const [amtDialog, setAmtDialog] = useState<null | 'add' | 'withdraw'>(null);
   const historyQ = useQuery({
@@ -297,7 +297,7 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
               {historyQ.data!.map((h) => (
                 <div key={h.id} className="flex items-center justify-between px-3 py-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className={`inline-flex w-6 h-6 rounded-full items-center justify-center text-white ${h.kind === 'add' ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+                    <span className={`inline-flex w-6 h-6 rounded-full items-center justify-center text-white ${h.kind === 'add' ? 'bg-emerald-500' : 'bg-[#065F46]'}`}>
                       {h.kind === 'add' ? <Plus className="w-3.5 h-3.5" /> : <Minus className="w-3.5 h-3.5" />}
                     </span>
                     <div>
@@ -305,7 +305,7 @@ export default function LedgerEntryPage({ side }: { side: Side }) {
                       <p className="text-[10px] text-muted-foreground">{new Date(h.created_at).toLocaleString()}</p>
                     </div>
                   </div>
-                  <p className={`font-semibold ${h.kind === 'add' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <p className={`font-semibold ${h.kind === 'add' ? 'text-emerald-600 dark:text-[#34D399]' : 'text-muted-foreground'}`}>
                     {h.kind === 'add' ? '+' : '-'}{currency.symbol}{Number(h.amount).toFixed(3)}
                   </p>
                 </div>

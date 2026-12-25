@@ -116,9 +116,9 @@ export default function Splits() {
                 <p className="text-[10px] text-muted-foreground">Owed to me</p>
                 <p className="text-lg font-extrabold text-emerald-600">{formatAmount(grandOwedToMe)}</p>
               </div>
-              <div className="rounded-xl bg-rose-500/10 p-2.5">
+              <div className="rounded-xl bg-muted/60 p-2.5">
                 <p className="text-[10px] text-muted-foreground">I owe</p>
-                <p className="text-lg font-extrabold text-rose-600">{formatAmount(grandIOwe)}</p>
+                <p className="text-lg font-extrabold text-[#065F46] dark:text-[#34D399]">{formatAmount(grandIOwe)}</p>
               </div>
             </div>
             <div className="flex items-center justify-between pt-1">
@@ -164,7 +164,7 @@ export default function Splits() {
               <CardContent className="p-0">
                 <div className="px-3 py-2 border-b border-border/40 flex items-center gap-2 bg-muted/30">
                   <p className="text-sm font-bold flex-1">{friend}</p>
-                  <p className={`text-sm font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <p className={`text-sm font-bold ${net >= 0 ? 'text-emerald-600 dark:text-[#34D399]' : 'text-muted-foreground'}`}>
                     {net >= 0 ? '+' : ''}{formatAmount(net)}
                   </p>
                   {Math.abs(net) > 0.001 && (
@@ -176,7 +176,7 @@ export default function Splits() {
                     <div key={e.id} className={`px-3 py-2 flex items-center gap-2 ${e.settled ? 'opacity-50' : ''}`}>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold truncate">
-                          <span className={e.direction === 'owes_me' ? 'text-emerald-600' : 'text-rose-600'}>
+                          <span className={e.direction === 'owes_me' ? 'text-emerald-600 dark:text-[#34D399]' : 'text-muted-foreground'}>
                             {e.direction === 'owes_me' ? 'Owes me' : 'I owe'}
                           </span>
                           {e.settled ? ' · settled' : ''}
@@ -185,7 +185,7 @@ export default function Splits() {
                         <p className="text-[10px] text-muted-foreground">{e.date}</p>
                       </div>
                       <p className="text-sm font-bold whitespace-nowrap">{formatAmount(e.amount)}</p>
-                      <button onClick={() => removeEntry(e.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-500 active:scale-90"><Trash2 className="w-4 h-4" /></button>
+                      <button onClick={() => removeEntry(e.id)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground active:scale-90"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   ))}
                 </div>

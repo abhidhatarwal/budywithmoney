@@ -120,7 +120,7 @@ export default function LedgerDialog({ open, onOpenChange, type, windowStart, wi
                   <div key={g} className="border-b border-border/60 last:border-b-0">
                     <div className="grid grid-cols-12 gap-2 px-3 py-1.5 bg-background/40 text-[10px] font-bold uppercase tracking-wider">
                       <div className="col-span-7 text-foreground/80">{g}</div>
-                      <div className={`col-span-5 text-right ${isLended ? 'text-emerald-600' : 'text-rose-600'}`}>{formatAmount(groupTotal)}</div>
+                      <div className="col-span-5 text-right text-[#065F46] dark:text-[#34D399]">{formatAmount(groupTotal)}</div>
                     </div>
                     <div className="divide-y divide-border/50">
                       {entries.map(e => (
@@ -129,7 +129,7 @@ export default function LedgerDialog({ open, onOpenChange, type, windowStart, wi
                             <p className="font-medium text-foreground truncate">{e.person_name}</p>
                             {e.notes && <p className="text-[10px] text-muted-foreground truncate">{e.notes}</p>}
                           </div>
-                          <div className={`col-span-3 text-right font-semibold ${isLended ? 'text-emerald-600' : 'text-rose-600'}`}>{formatAmount(Number(e.amount))}</div>
+                          <div className="col-span-3 text-right font-semibold text-[#065F46] dark:text-[#34D399]">{formatAmount(Number(e.amount))}</div>
                           <div className="col-span-3 text-muted-foreground">{e.date}</div>
                           <div className="col-span-2 flex justify-end gap-1">
                             <button onClick={() => ledger.update.mutate({ id: e.id, is_settled: !e.is_settled })} className="text-muted-foreground hover:text-emerald-600 active:scale-90 transition-all" title={e.is_settled ? 'Unsettle' : 'Mark settled'}>
@@ -147,7 +147,7 @@ export default function LedgerDialog({ open, onOpenChange, type, windowStart, wi
             </div>
             <div className="grid grid-cols-12 gap-2 px-3 py-2 bg-background/40 text-sm font-bold border-t border-border/60">
               <div className="col-span-7">Total Outstanding</div>
-              <div className={`col-span-5 text-right ${isLended ? 'text-emerald-600' : 'text-rose-600'}`}>{formatAmount(ledger.total)}</div>
+              <div className="col-span-5 text-right text-[#065F46] dark:text-[#34D399]">{formatAmount(ledger.total)}</div>
             </div>
           </div>
         </div>

@@ -134,7 +134,7 @@ export default function BigSpendingEntry() {
               <Save className="w-4 h-4" /> Save
             </Button>
             {!isNew && (
-              <Button variant="outline" onClick={() => setConfirmDelete(true)} className="h-11 rounded-2xl gap-1.5 text-rose-600 border-rose-500/30">
+              <Button variant="outline" onClick={() => setConfirmDelete(true)} className="h-11 rounded-2xl gap-1.5 text-muted-foreground border-border/60">
                 <Trash2 className="w-4 h-4" /> Delete
               </Button>
             )}

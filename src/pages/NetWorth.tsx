@@ -94,7 +94,7 @@ export default function NetWorth() {
             <div className="flex items-center gap-2 min-w-0">
               {r.kind === 'asset'
                 ? <Landmark className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                : <CreditCard className="w-3.5 h-3.5 text-rose-500 shrink-0" />}
+                : <CreditCard className="w-3.5 h-3.5 text-[#065F46] dark:text-[#6EE7B7] shrink-0" />}
               <div className="min-w-0">
                 <span className="text-sm truncate block">{r.label}</span>
                 {r.source === 'app' && (
@@ -116,13 +116,13 @@ export default function NetWorth() {
                   )
                 ) : (
                   <Button variant="ghost" aria-label={`Delete ${r.label}`} onClick={() => remove.mutate(r.id ?? '')}
-                    className="p-1.5 rounded-lg hover:bg-rose-500/10 active:scale-90"><Trash2 className="w-3.5 h-3.5 text-rose-500" /></Button>
+                    className="p-1.5 rounded-lg hover:bg-muted/60 active:scale-90"><Trash2 className="w-3.5 h-3.5 text-muted-foreground" /></Button>
                 )}
                 <Button variant="ghost" aria-label={`Edit ${r.label}`} onClick={() => openEdit(r)}
                   className="p-1.5 rounded-lg hover:bg-muted/60 active:scale-90"><Pencil className="w-3.5 h-3.5 text-muted-foreground" /></Button>
               </div>
             ) : (
-              <span className={`text-sm font-semibold tabular-nums shrink-0 ${r.kind === 'asset' ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span className={`text-sm font-semibold tabular-nums shrink-0 ${r.kind === 'asset' ? 'text-emerald-600 dark:text-[#34D399]' : 'text-muted-foreground'}`}>
                 {formatAmount(r.amount)}
               </span>
             )}
@@ -176,7 +176,7 @@ export default function NetWorth() {
                     )}
                     {safeLiab > 0 && (
                       <div
-                        className="h-full bg-rose-500 transition-all duration-300"
+                        className="h-full bg-[#065F46]/45 dark:bg-[#34D399]/35 transition-all duration-300"
                         style={{ width: `${liabShare}%` }}
                       />
                     )}
@@ -189,8 +189,8 @@ export default function NetWorth() {
                   Assets <b className="text-emerald-600 dark:text-[#34D399]">{formatAmount(assets)}</b>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
-                  Liabilities <b className="text-rose-600">{formatAmount(liabilities)}</b>
+                  <span className="w-2 h-2 rounded-full bg-[#065F46]/60 dark:bg-[#34D399]/40" />
+                  Liabilities <b className="text-foreground">{formatAmount(liabilities)}</b>
                 </span>
               </div>
             </div>
@@ -215,13 +215,13 @@ export default function NetWorth() {
           <>
             <Card className="shadow-sm rounded-2xl">
               <CardContent className="p-0">
-                <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-emerald-600">Assets</p></div>
+                <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-emerald-600 dark:text-[#34D399]">Assets</p></div>
                 <RowList list={assetItems.filter(i => i.included)} />
               </CardContent>
             </Card>
             <Card className="shadow-sm rounded-2xl">
               <CardContent className="p-0">
-                <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-rose-600">Liabilities</p></div>
+                <div className="px-4 py-3 border-b border-border/40"><p className="text-sm font-semibold text-[#065F46] dark:text-[#6EE7B7]">Liabilities</p></div>
                 <RowList list={liabilityItems.filter(i => i.included)} />
               </CardContent>
             </Card>
@@ -237,7 +237,7 @@ export default function NetWorth() {
             {(['asset', 'liability'] as const).map(k => (
               <Button variant="ghost" key={k} onClick={() => setForm(f => ({ ...f, kind: k }))}
                 className={`flex-1 rounded-xl py-2 text-sm font-medium border transition ${form.kind === k
-                  ? (k === 'asset' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600' : 'bg-rose-500/15 border-rose-500 text-rose-600')
+                  ? (k === 'asset' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600' : 'bg-[#065F46]/15 border-[#065F46] text-[#065F46] dark:text-[#34D399]')
                   : 'border-border text-muted-foreground'}`}>
                 {k === 'asset' ? 'Asset' : 'Liability'}
               </Button>
@@ -261,7 +261,7 @@ export default function NetWorth() {
                 {(['asset', 'liability'] as const).map(k => (
                   <Button variant="ghost" key={k} onClick={() => setEditTarget(s => s && { ...s, kind: k })}
                     className={`flex-1 rounded-xl py-2 text-sm font-medium border transition ${editTarget.kind === k
-                      ? (k === 'asset' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600' : 'bg-rose-500/15 border-rose-500 text-rose-600')
+                      ? (k === 'asset' ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600' : 'bg-[#065F46]/15 border-[#065F46] text-[#065F46] dark:text-[#34D399]')
                       : 'border-border text-muted-foreground'}`}>
                     {k === 'asset' ? 'Asset' : 'Liability'}
                   </Button>

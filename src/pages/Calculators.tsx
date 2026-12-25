@@ -331,7 +331,7 @@ function TaxCalc() {
             <div key={r.id} className="flex items-center gap-1.5">
               <Input value={r.label} onChange={e => updIncome(r.id, { label: e.target.value })} className="h-9 text-xs flex-1" placeholder="Label" />
               <Input type="number" inputMode="decimal" value={r.amount} onChange={e => updIncome(r.id, { amount: e.target.value })} className="h-9 text-xs w-28" placeholder="Amount" />
-              {incomes.length > 1 && <button type="button" onClick={() => delIncome(r.id)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-3.5 h-3.5" /></button>}
+              {incomes.length > 1 && <button type="button" onClick={() => delIncome(r.id)} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted/60"><Trash2 className="w-3.5 h-3.5" /></button>}
             </div>
           ))}
           <div className="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
@@ -372,7 +372,7 @@ function TaxCalc() {
             {rebate > 0 && <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Rebate 87A</span><span className="text-sm font-semibold text-emerald-600">−{fmtINR(rebate)}</span></div>}
             {sur > 0 && <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Surcharge</span><span className="text-sm font-semibold">{fmtINR(sur)}</span></div>}
             <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">Cess 4%</span><span className="text-sm font-semibold">{fmtINR(cess)}</span></div>
-            <div className="flex items-center justify-between pt-1 border-t border-border/40"><span className="text-[11px] font-semibold">Total Tax</span><span className="text-base font-extrabold text-rose-600">{fmtINR(totalTax)}</span></div>
+            <div className="flex items-center justify-between pt-1 border-t border-border/40"><span className="text-[11px] font-semibold">Total Tax</span><span className="text-base font-extrabold text-[#065F46] dark:text-[#34D399]">{fmtINR(totalTax)}</span></div>
             <div className="flex items-center justify-between"><span className="text-[11px] text-muted-foreground">In-Hand</span><span className="text-sm font-bold text-emerald-600">{fmtINR(inHand)}</span></div>
           </div>
         )}

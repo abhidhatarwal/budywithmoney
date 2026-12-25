@@ -12,7 +12,7 @@ import MonthYearSelector from '@/components/MonthYearSelector';
 import EmergencyFundCard from '@/components/EmergencyFundCard';
 import ThisMonthSavedCard from '@/components/ThisMonthSavedCard';
 
-const MIX_COLORS = ['#B45309', '#D97706', '#EA580C', '#F59E0B', '#FBBF24'];
+const MIX_COLORS = ['#065F46', '#047857', '#059669', '#10B981', '#34D399'];
 
 export default function SavingsPage() {
   const nav = useNavigate();
@@ -69,7 +69,7 @@ export default function SavingsPage() {
       label: 'Net Worth',
       path: '/net-worth',
       icon: Scale,
-      iconBg: 'from-amber-600 to-orange-500',
+      iconBg: 'from-[#065F46] to-[#10B981]',
     },
     ...(features.bigSpendings
       ? [
@@ -77,7 +77,7 @@ export default function SavingsPage() {
             label: 'Big Spendings',
             path: '/big-spendings',
             icon: Flame,
-            iconBg: 'from-orange-600 to-amber-500',
+            iconBg: 'from-[#047857] to-[#34D399]',
           },
         ]
       : []),
@@ -87,7 +87,7 @@ export default function SavingsPage() {
             label: 'Calculators',
             path: '/calculators',
             icon: Calculator,
-            iconBg: 'from-amber-500 to-yellow-500',
+            iconBg: 'from-[#10B981] to-[#34D399]',
           },
         ]
       : []),
@@ -100,7 +100,7 @@ export default function SavingsPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-amber-600 via-orange-500 to-yellow-500 dark:from-amber-400 dark:to-orange-400 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#34D399] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
             Savings
           </h1>
           <p className="text-[11px] font-medium text-muted-foreground mt-0.5 truncate">{label}</p>
@@ -120,17 +120,17 @@ export default function SavingsPage() {
           onClick={() => nav('/portfolio')}
           className="w-full text-left group active:scale-[0.985] transition"
         >
-          <Card className="rounded-3xl border border-amber-500/25 shadow-md overflow-hidden bg-gradient-to-br from-amber-500/18 via-orange-500/12 to-yellow-500/15 dark:from-amber-900/35 dark:via-orange-950/25 dark:to-amber-950/20 hover:shadow-lg transition">
+          <Card className="rounded-3xl border border-[#10B981]/25 shadow-md overflow-hidden bg-gradient-to-br from-[#065F46]/14 via-card to-[#34D399]/16 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15 hover:shadow-lg transition">
             <CardContent className="p-4 sm:p-5 space-y-3.5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-600 via-orange-500 to-amber-500 flex items-center justify-center shadow-sm shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#10B981] flex items-center justify-center shadow-sm shrink-0">
                     <Briefcase className="w-5 h-5 text-white" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-foreground truncate">Portfolio</p>
                     {cvOn && (
-                      <p className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                      <p className="text-[10px] font-semibold text-[#065F46] dark:text-[#34D399]">
                         Estimated Value
                       </p>
                     )}
@@ -138,15 +138,15 @@ export default function SavingsPage() {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-amber-600 to-orange-500 dark:from-amber-300 dark:to-orange-400 bg-clip-text text-transparent">
+                  <p className="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-[#065F46] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981] bg-clip-text text-transparent">
                     {formatAmount(allTimeTotal)}
                   </p>
                   {showGain && (
                     <span
                       className={`inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${
                         gain >= 0
-                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
+                          : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {gain >= 0 ? '+' : ''}
@@ -208,7 +208,7 @@ export default function SavingsPage() {
             key={path}
             type="button"
             onClick={() => nav(path)}
-            className={`text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-gradient-to-br from-card to-amber-500/10 dark:to-amber-950/20 p-3 shadow-sm hover:shadow-md hover:border-amber-500/35 active:scale-[0.98] transition flex items-center gap-2.5 min-w-0 ${
+            className={`text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-gradient-to-br from-card to-[#10B981]/10 dark:to-[#065F46]/20 p-3 shadow-sm hover:shadow-md hover:border-[#10B981]/35 active:scale-[0.98] transition flex items-center gap-2.5 min-w-0 ${
               toolShortcuts.length === 3 && idx === 2 ? 'col-span-2' : ''
             }`}
           >

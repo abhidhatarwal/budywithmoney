@@ -272,7 +272,7 @@ export default function Portfolio() {
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
                         heroGain >= 0
                           ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {heroGain >= 0 ? '+' : ''}{formatAmount(heroGain)} ({heroGain >= 0 ? '+' : ''}{heroGainPct.toFixed(1)}%)
@@ -326,7 +326,7 @@ export default function Portfolio() {
                           className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
                             positive
                               ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {positive ? '+' : ''}{gainPct.toFixed(1)}%

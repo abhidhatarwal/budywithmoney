@@ -168,7 +168,7 @@ export default function FriendsPage() {
                   <Button size="sm" variant="outline" className="h-8 rounded-xl gap-1 text-xs" onClick={() => setShareFor({ id: otherId(f), name: label(p) })}>
                     <Award className="w-3.5 h-3.5" /> Share
                   </Button>
-                  <button onClick={() => removeFriend.mutate(f.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-500"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => removeFriend.mutate(f.id)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground"><Trash2 className="w-4 h-4" /></button>
                 </div>
               );
             })}

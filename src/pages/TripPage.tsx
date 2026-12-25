@@ -204,7 +204,7 @@ export default function TripPage() {
               {trip.participants.map(p => (
                 <span key={p} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted/60 text-xs font-medium">
                   {p}
-                  <button onClick={() => removePerson(p)} className="text-muted-foreground hover:text-rose-500"><X className="w-3 h-3" /></button>
+                  <button onClick={() => removePerson(p)} className="text-muted-foreground hover:text-foreground"><X className="w-3 h-3" /></button>
                 </span>
               ))}
             </div>
@@ -275,7 +275,7 @@ export default function TripPage() {
             {trip.participants.map(p => (
               <div key={p} className="px-3 py-2 flex items-center gap-2">
                 <p className="flex-1 text-sm font-medium">{p}</p>
-                <p className={`text-sm font-bold ${(balances[p] || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <p className={`text-sm font-bold ${(balances[p] || 0) >= 0 ? 'text-emerald-600 dark:text-[#34D399]' : 'text-muted-foreground'}`}>
                   {(balances[p] || 0) >= 0 ? '+' : ''}{formatAmount(Number((balances[p] || 0).toFixed(3)))}
                 </p>
               </div>
@@ -333,7 +333,7 @@ export default function TripPage() {
                   </div>
                   <p className="text-sm font-bold">{formatAmount(e.amount)}</p>
                   <button onClick={() => startEdit(e)} className="p-1.5 rounded-lg text-primary hover:bg-primary/10"><Pencil className="w-4 h-4" /></button>
-                  <button onClick={() => removeExpense(e.id)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => removeExpense(e.id)} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted/60"><Trash2 className="w-4 h-4" /></button>
                 </div>
               ))}
             </div>
@@ -347,7 +347,7 @@ export default function TripPage() {
             {net.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">All settled</p>}
             {net.map((s, i) => (
               <div key={i} className="px-3 py-2 flex items-center gap-2">
-                <p className="flex-1 text-sm"><span className="font-semibold text-rose-600">{s.from}</span> → <span className="font-semibold text-emerald-600">{s.to}</span></p>
+                <p className="flex-1 text-sm"><span className="font-semibold text-[#065F46] dark:text-[#6EE7B7]">{s.from}</span> → <span className="font-semibold text-emerald-600 dark:text-[#34D399]">{s.to}</span></p>
                 <p className="text-sm font-bold">{formatAmount(s.amount)}</p>
                 <Button size="sm" variant="outline" className="h-7 rounded-lg text-xs gap-1" onClick={() => settlePair(s.from, s.to)}><CheckCheck className="w-3 h-3" /> Settle</Button>
               </div>

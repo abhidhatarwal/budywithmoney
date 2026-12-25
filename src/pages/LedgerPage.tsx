@@ -158,7 +158,7 @@ export default function LedgerPage({ side }: { side: Side }) {
   useEffect(() => { setNameDraft(ledgerName); }, [ledgerName]);
 
   const isIn = side === 'in';
-  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-rose-600 to-red-500 dark:from-rose-400 dark:to-red-400';
+  const grad = isIn ? 'from-[#065F46] to-[#10B981]' : 'from-[#065F46] to-[#34D399]';
   const back = isIn ? '/incoming' : '/outgoing';
   const total = monthSettled ? 0 : (entriesQ.data || []).reduce((s, e) => s + (e.is_settled ? 0 : Number(e.amount)), 0);
 
@@ -265,13 +265,13 @@ export default function LedgerPage({ side }: { side: Side }) {
                     <p className="text-sm font-semibold text-foreground truncate">{e.person_name}</p>
                     <p className="text-[10px] text-muted-foreground truncate">{e.date}{e.notes ? ` · ${e.notes}` : ''}</p>
                   </div>
-                  <div className={`text-sm font-bold shrink-0 ${isIn ? 'text-emerald-600' : 'text-rose-600'}`}>{formatAmount(Number(e.amount))}</div>
+                  <div className="text-sm font-bold shrink-0 text-[#065F46] dark:text-[#34D399]">{formatAmount(Number(e.amount))}</div>
                 </button>
               ))}
             </div>
             <div className="flex items-center justify-between px-3 py-3 bg-muted/30 border-t border-border/60 text-sm font-bold">
               <span className="text-foreground">Total{treatAsRecurring ? ' (per month)' : ''}{monthHidden ? ' · hidden' : ''}{monthSettled ? ' · settled' : ''}</span>
-              <span className={isIn ? 'text-emerald-600' : 'text-rose-600'}>{formatAmount(total)}</span>
+              <span className="text-[#065F46] dark:text-[#34D399]">{formatAmount(total)}</span>
             </div>
           </div>
         </CardContent>

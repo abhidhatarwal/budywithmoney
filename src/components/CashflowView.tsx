@@ -57,7 +57,7 @@ const fmtDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const IN_SEGMENT_COLORS = ['#065F46', '#047857', '#059669', '#10B981', '#34D399', '#6EE7B7'];
-const OUT_SEGMENT_COLORS = ['#E11D48', '#EF4444', '#F43F5E', '#DC2626', '#FB7185', '#FDA4AF'];
+const OUT_SEGMENT_COLORS = ['#065F46', '#047857', '#059669', '#0D9488', '#10B981', '#34D399'];
 
 function getInitials(label: string): string {
   const words = label.trim().split(/\s+/).filter(Boolean);
@@ -303,7 +303,7 @@ export default function CashflowView({
             className={`text-2xl font-bold tracking-tight bg-clip-text text-transparent ${
               isIn
                 ? 'bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#34D399] dark:from-[#34D399] dark:to-[#10B981]'
-                : 'bg-gradient-to-r from-rose-600 via-red-500 to-orange-500 dark:from-rose-400 dark:to-red-400'
+                : 'bg-gradient-to-r from-[#065F46] via-[#047857] to-[#10B981] dark:from-[#34D399] dark:to-[#10B981]'
             }`}
           >
             {title}
@@ -321,10 +321,10 @@ export default function CashflowView({
 
       {/* Signature Cashflow Stream Hero Card */}
       <Card
-        className={`rounded-3xl border shadow-md overflow-hidden ${
+        className={`rounded-3xl border shadow-md overflow-hidden border-[#10B981]/20 ${
           isIn
-            ? 'border-[#10B981]/20 bg-gradient-to-br from-[#065F46]/12 via-card to-[#34D399]/15 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15'
-            : 'border-rose-500/25 bg-gradient-to-br from-rose-500/15 via-red-500/10 to-card dark:from-rose-950/40 dark:via-card dark:to-red-950/25'
+            ? 'bg-gradient-to-br from-[#065F46]/12 via-card to-[#34D399]/15 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15'
+            : 'bg-gradient-to-br from-[#065F46]/14 via-card to-[#10B981]/12 dark:from-[#065F46]/35 dark:via-card dark:to-[#10B981]/15'
         }`}
       >
         <CardContent className="p-4 sm:p-5 space-y-3.5">
@@ -334,7 +334,7 @@ export default function CashflowView({
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm shrink-0 text-white ${
                   isIn
                     ? 'bg-gradient-to-br from-[#065F46] to-[#10B981]'
-                    : 'bg-gradient-to-br from-rose-600 via-red-500 to-rose-500'
+                    : 'bg-gradient-to-br from-[#065F46] to-[#059669]'
                 }`}
               >
                 <HeroIcon className="w-5 h-5" />
@@ -344,13 +344,7 @@ export default function CashflowView({
                   Total {title}
                   {!isIn && includeEmi && emiLedger ? ' · incl. EMIs' : ''}
                 </p>
-                <p
-                  className={`text-[28px] sm:text-3xl font-extrabold tracking-tight tabular-nums leading-tight truncate ${
-                    isIn
-                      ? 'text-[#065F46] dark:text-[#34D399]'
-                      : 'text-rose-600 dark:text-rose-400'
-                  }`}
-                >
+                <p className="text-[28px] sm:text-3xl font-extrabold tracking-tight tabular-nums leading-tight truncate text-[#065F46] dark:text-[#34D399]">
                   {formatAmount(grandTotal)}
                 </p>
               </div>
@@ -398,7 +392,7 @@ export default function CashflowView({
           {!isIn && emiLedger && onToggleIncludeEmi && (
             <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/40">
               <div className="flex items-center gap-2 min-w-0">
-                <CalendarClock className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <CalendarClock className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                 <span className="text-xs font-medium text-foreground truncate">Include EMIs</span>
                 <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
                   {formatAmount(emiRawAmount)}
@@ -418,7 +412,7 @@ export default function CashflowView({
           className={`h-10 rounded-2xl border-0 shadow-sm text-xs font-semibold text-white gap-1.5 active:scale-[0.98] transition ${
             isIn
               ? 'bg-gradient-to-r from-[#065F46] via-[#059669] to-[#10B981]'
-              : 'bg-gradient-to-r from-rose-600 via-red-500 to-rose-500'
+              : 'bg-gradient-to-r from-[#065F46] via-[#047857] to-[#10B981]'
           }`}
         >
           <Plus className="w-4 h-4" />
@@ -431,7 +425,7 @@ export default function CashflowView({
           onClick={() => setCreateOpen(true)}
           className="h-10 rounded-2xl border-border/60 bg-card/80 backdrop-blur-sm shadow-sm text-xs font-semibold gap-1.5 hover:bg-muted/60 active:scale-[0.98] transition"
         >
-          <BookOpen className={`w-4 h-4 ${isIn ? 'text-[#10B981]' : 'text-rose-500'}`} />
+          <BookOpen className="w-4 h-4 text-[#10B981]" />
           New Ledger
         </Button>
       </div>
@@ -466,13 +460,7 @@ export default function CashflowView({
                     onClick={() => openRow(row)}
                     className="w-full px-3.5 py-3 flex items-center gap-3 hover:bg-muted/40 active:scale-[0.995] transition text-left"
                   >
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
-                        isIn
-                          ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                      }`}
-                    >
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]">
                       {getInitials(row.name)}
                     </div>
 
@@ -487,9 +475,7 @@ export default function CashflowView({
                       </div>
                       <div className="h-1 w-full max-w-[160px] rounded-full bg-muted/70 overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            isIn ? 'bg-[#10B981]' : 'bg-gradient-to-r from-rose-500 to-red-500'
-                          }`}
+                          className="h-full rounded-full transition-all duration-300 bg-[#10B981]"
                           style={{ width: `${barWidth}%` }}
                         />
                       </div>
@@ -537,18 +523,12 @@ export default function CashflowView({
                 key={cl.id}
                 type="button"
                 onClick={() => navigate(`${basePath}/ledger/${cl.id}`)}
-                className={`text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-card p-3.5 shadow-sm hover:shadow-md ${isIn ? 'hover:border-[#10B981]/35' : 'hover:border-rose-500/35'} active:scale-[0.98] transition flex flex-col justify-between gap-2.5 min-w-0 ${
+                className={`text-left rounded-2xl border border-border/50 dark:border-white/[0.07] bg-card p-3.5 shadow-sm hover:shadow-md hover:border-[#10B981]/35 active:scale-[0.98] transition flex flex-col justify-between gap-2.5 min-w-0 ${
                   settled || hidden ? 'opacity-65 border-dashed bg-muted/40' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      isIn
-                        ? 'bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399]">
                     <Icon className="w-4 h-4" />
                   </div>
 
@@ -591,9 +571,7 @@ export default function CashflowView({
                     className={`text-base font-extrabold tabular-nums truncate ${
                       settled || hidden
                         ? 'text-muted-foreground line-through'
-                        : isIn
-                          ? 'text-[#065F46] dark:text-[#34D399]'
-                          : 'text-rose-600 dark:text-rose-400'
+                        : 'text-[#065F46] dark:text-[#34D399]'
                     }`}
                   >
                     {formatAmount(effectiveAmt)}
@@ -617,12 +595,12 @@ export default function CashflowView({
             <button
               type="button"
               onClick={() => navigate(`${basePath}/ledger/${emiLedger.id}`)}
-              className={`w-full text-left rounded-2xl border border-rose-500/25 bg-gradient-to-r from-card via-rose-500/5 to-red-500/12 dark:to-rose-950/30 p-3.5 shadow-sm hover:shadow-md active:scale-[0.99] transition flex items-center justify-between gap-3 ${
+              className={`w-full text-left rounded-2xl border border-[#10B981]/25 bg-gradient-to-r from-card via-card to-[#10B981]/10 dark:to-[#065F46]/20 p-3.5 shadow-sm hover:shadow-md active:scale-[0.99] transition flex items-center justify-between gap-3 ${
                 settled || hidden ? 'opacity-65 border-dashed' : ''
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#065F46] dark:text-[#34D399] flex items-center justify-center shrink-0">
                   <CalendarClock className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -642,7 +620,7 @@ export default function CashflowView({
                 className={`text-base font-extrabold tabular-nums shrink-0 ${
                   settled || hidden
                     ? 'text-muted-foreground line-through'
-                    : 'text-rose-600 dark:text-rose-400'
+                    : 'text-[#065F46] dark:text-[#34D399]'
                 }`}
               >
                 {formatAmount(emiEffectiveAmount)}

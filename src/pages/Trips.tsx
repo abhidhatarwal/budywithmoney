@@ -112,7 +112,7 @@ export default function TripsPage() {
                 {t.budget ? (
                   <div className="mt-2">
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className={`h-full ${pct >= 100 ? 'bg-destructive' : 'bg-[#10B981]'}`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full ${pct >= 100 ? 'bg-[#065F46]' : 'bg-[#10B981]'}`} style={{ width: `${pct}%` }} />
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-1">Budget {formatAmount(t.budget)} · {pct.toFixed(0)}% used</p>
                   </div>
@@ -123,7 +123,7 @@ export default function TripsPage() {
                 <Button variant="ghost" size="sm" className="h-7 rounded-lg text-[11px] gap-1" onClick={() => toggleArchive(t.id)}>
                   {t.archived ? <ArchiveRestore className="w-3 h-3" /> : <Archive className="w-3 h-3" />} {t.archived ? 'Restore' : 'Archive'}
                 </Button>
-                <Button variant="ghost" size="sm" className="h-7 rounded-lg text-[11px] gap-1 text-rose-500 ml-auto" onClick={() => remove(t.id)}><Trash2 className="w-3 h-3" /> Delete</Button>
+                <Button variant="ghost" size="sm" className="h-7 rounded-lg text-[11px] gap-1 text-muted-foreground ml-auto" onClick={() => remove(t.id)}><Trash2 className="w-3 h-3" /> Delete</Button>
               </div>
             </CardContent>
           </Card>

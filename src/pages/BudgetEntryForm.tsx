@@ -61,7 +61,7 @@ export default function BudgetEntryForm() {
         {editing && (
           <div className="rounded-2xl bg-gradient-to-br from-[#065F46]/10 to-[#10B981]/10 p-4 border border-border/40 grid grid-cols-2 gap-3 text-center">
             <div><p className="text-[10px] uppercase text-muted-foreground">Spent</p><p className="text-base font-bold">{formatAmount(actual)}</p></div>
-            <div><p className="text-[10px] uppercase text-muted-foreground">Variance</p><p className={`text-base font-bold ${variance < 0 ? 'text-destructive' : 'text-emerald-500'}`}>{formatAmount(variance)}</p></div>
+            <div><p className="text-[10px] uppercase text-muted-foreground">Variance</p><p className={`text-base font-bold ${variance < 0 ? 'text-muted-foreground' : 'text-emerald-500'}`}>{formatAmount(variance)}</p></div>
           </div>
         )}
         <div className="space-y-1.5">

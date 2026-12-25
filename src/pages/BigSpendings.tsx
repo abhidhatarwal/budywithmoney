@@ -208,7 +208,7 @@ export default function BigSpendings() {
                 </div>
                 <p className="text-sm font-bold shrink-0">{formatAmount(Number(r.amount))}</p>
               </button>
-              <button onClick={() => del.mutate(r.id)} className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-500">
+              <button onClick={() => del.mutate(r.id)} className="p-1.5 rounded-lg hover:bg-muted/60 text-muted-foreground">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>

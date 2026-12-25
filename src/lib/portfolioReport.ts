@@ -835,8 +835,8 @@ export async function exportPortfolioReport(d: PortfolioReportData) {
           fmtSignedAmount(totalGain, fmt),
           'Est. Return',
           `${fmtPctChange(d.originalTotal, d.total)} overall`,
-          totalGain >= 0 ? ['#ECFDF5', '#D1FAE5'] : ['#FFF1F2', '#FFE4E6'],
-          totalGain >= 0 ? '#065F46' : '#BE123C',
+          totalGain >= 0 ? ['#ECFDF5', '#D1FAE5'] : ['#F1F5F9', '#E2E8F0'],
+          totalGain >= 0 ? '#065F46' : '#334155',
         )
       : statCard(
           compact(d.byMonth.length > 0 ? d.total / d.byMonth.length : d.total, d.symbol),

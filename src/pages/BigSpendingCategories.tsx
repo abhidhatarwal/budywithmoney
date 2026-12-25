@@ -97,7 +97,7 @@ export default function BigSpendingCategoriesPage() {
                   ))}
                 </div>
                 {dirty && <button onClick={() => update.mutate(d)} className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10"><Save className="w-4 h-4" /></button>}
-                <button onClick={() => setDeleteCatId(c.id)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => setDeleteCatId(c.id)} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted/60"><Trash2 className="w-4 h-4" /></button>
               </div>
             );
           })}
