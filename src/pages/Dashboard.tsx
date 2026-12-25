@@ -317,6 +317,7 @@ const Dashboard = () => {
       ];
   const showSpendHero = dashboardTotals.showMoneyToSpend;
   const showInvHero = isEnabled('savings');
+  const stackHeroCards = !isEnabled('budget') && !isEnabled('transactions');
   const showSavingsPie = isEnabled('savings') && savingsPieData.length > 0;
   const showExpensePie = isEnabled('transactions') && categoryData.length > 0;
   const showBudgetBar = barData.length > 0;
@@ -423,17 +424,17 @@ const Dashboard = () => {
       )}
 
       {(showSpendHero || showInvHero) && (
-        <div className={`grid ${showSpendHero && showInvHero ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
+        <div className={`grid ${!stackHeroCards && showSpendHero && showInvHero ? 'grid-cols-2 gap-2.5' : 'grid-cols-1 gap-3'}`}>
           {showSpendHero && (
             <Card className="shadow-md bg-gradient-to-br from-emerald-500/12 via-card to-teal-500/10 dark:from-emerald-900/25 dark:to-teal-900/20 rounded-3xl">
-              <CardContent className="p-3.5 sm:p-4 flex flex-col justify-between h-full gap-2">
+              <CardContent className={`flex flex-col justify-between h-full ${stackHeroCards ? 'p-5 gap-3' : 'p-3.5 sm:p-4 gap-2'}`}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-                    <Banknote className="w-[18px] h-[18px] text-emerald-600 dark:text-[#34D399]" />
+                  <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0`}>
+                    <Banknote className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-emerald-600 dark:text-[#34D399]`} />
                   </div>
                   <p className="text-xs font-semibold text-muted-foreground truncate">Can Spend</p>
                 </div>
-                <p className={`text-2xl sm:text-[26px] font-extrabold tracking-tight tabular-nums truncate ${moneyCanSpend >= 0 ? 'text-emerald-600 dark:text-[#34D399]' : 'text-destructive'}`}>
+                <p className={`${stackHeroCards ? 'text-3xl' : 'text-2xl sm:text-[26px]'} font-extrabold tracking-tight tabular-nums truncate ${moneyCanSpend >= 0 ? 'text-emerald-600 dark:text-[#34D399]' : 'text-destructive'}`}>
                   {formatAmount(moneyCanSpend)}
                 </p>
               </CardContent>
@@ -444,12 +445,12 @@ const Dashboard = () => {
             <button
               type="button"
               onClick={() => nav('/portfolio')}
-              className="text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-w-0"
+              className={`text-left border border-border/50 dark:border-white/[0.07] shadow-md bg-gradient-to-br from-[#065F46]/14 via-[#10B981]/10 to-[#34D399]/14 dark:from-[#065F46]/35 dark:to-[#10B981]/20 transition-all duration-300 hover:shadow-lg active:scale-[0.98] press-soft rounded-3xl flex flex-col justify-between min-w-0 ${stackHeroCards ? 'p-5 gap-3' : 'p-3.5 sm:p-4 gap-2'}`}
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0">
-                    <PiggyBank className="w-[18px] h-[18px] text-[#065F46] dark:text-[#34D399]" />
+                  <div className={`${stackHeroCards ? 'w-10 h-10' : 'w-9 h-9'} rounded-xl bg-[#10B981]/20 flex items-center justify-center shrink-0`}>
+                    <PiggyBank className={`${stackHeroCards ? 'w-5 h-5' : 'w-[18px] h-[18px]'} text-[#065F46] dark:text-[#34D399]`} />
                   </div>
                   <p className="text-xs font-semibold text-muted-foreground truncate">
                     {invCvOn ? 'Investments · Est.' : 'Investments'}
@@ -459,7 +460,7 @@ const Dashboard = () => {
               </div>
 
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <p className="text-2xl sm:text-[26px] font-extrabold tracking-tight tabular-nums text-[#065F46] dark:text-[#34D399] truncate">
+                <p className={`${stackHeroCards ? 'text-3xl' : 'text-2xl sm:text-[26px]'} font-extrabold tracking-tight tabular-nums text-[#065F46] dark:text-[#34D399] truncate`}>
                   {hideAmounts ? '••••••' : formatAmount(allTimeInvestment)}
                 </p>
                 {dashboardTotals.showFinancialHealth && (
@@ -533,7 +534,7 @@ const Dashboard = () => {
                   centerLabel={invCvOn ? 'Current' : 'Saved'}
                   centerValue={formatAmount(totalSavings)}
                   formatAmount={formatAmount}
-                  height={106}
+                  height={stackHeroCards ? 144 : 106}
                 />
               </div>
             )}
